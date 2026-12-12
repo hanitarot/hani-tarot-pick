@@ -409,6 +409,11 @@
   });
 
   /* ---------- 세션 ---------- */
+  /* 구경 전용 모드 — 상담 링크(?t=) 없이 들어오면 상담사에게 아무것도 보내지 않는다 */
+  function guest(){ return !state.topic; }
+  function sendLabel(){ return guest() ? '결과 보기' : '카드 전달하기'; }
+  function pickDoneHint(){ return guest() ? '결과 보기를 눌러주세요' : '카드 전달하기를 눌러주세요'; }
+
   function configure(){
     state.baseCount = state.total >= 10 ? 10 : state.total >= 6 ? 6 : 3;
   }
@@ -430,7 +435,7 @@
     el('c-total').textContent = String(state.limit);
     el('c-now').textContent = '0';
     el('btn-shuffle').textContent = '셔플';
-    el('btn-send').textContent = '카드 전달하기';
+    el('btn-send').textContent = sendLabel();
     el('btn-send').disabled = true;
     if(state.question){ el('q-line').hidden = false; el('q-line').textContent = '\u201C' + state.question + '\u201D'; }
     else { el('q-line').hidden = true; }
@@ -442,7 +447,7 @@
   }
 
   function baseHint(){
-    if(state.picked.length >= state.limit) return '카드 전달하기를 눌러주세요';
+    if(state.picked.length >= state.limit) return pickDoneHint();
     if(!state.picked.length) return '\u2194 밀어서 카드를 고르세요';
     return (state.limit - state.picked.length) + '장 더 고르세요';
   }
@@ -602,7 +607,7 @@
     renderTray();
     var enough = state.picked.length >= state.minPick;
     el('btn-send').disabled = !enough;
-    el('hint').textContent = enough ? '카드 전달하기를 눌러주세요' : '한 장 더 고르세요';
+    el('hint').textContent = enough ? pickDoneHint() : '한 장 더 고르세요';
     if(navigator.vibrate) try{ navigator.vibrate(12); }catch(e){}
   }
 
@@ -715,8 +720,8 @@
       el('warn').textContent = '아직 도착하지 않았어요. 잠시 후 다시 전달해 주세요.';
       el('btn-retry').hidden = false; el('btn-retry').disabled = false;
     }else{
-      el('done-title').textContent = '카드 준비 완료';
-      el('done-sub').textContent = '이 화면을 상담사에게 보여주세요';
+      el('done-title').textContent = guest() ? '뽑은 카드' : '카드 준비 완료';
+      el('done-sub').textContent = guest() ? '결과를 확인해 보세요' : '이 화면을 상담사에게 보여주세요';
       el('warn').hidden = true; el('btn-retry').hidden = true;
     }
   }
@@ -791,13 +796,13 @@
     el('btn-retry').hidden = true;
     el('btn-retry').disabled = false;
     el('btn-send').disabled = true;
-    el('btn-send').textContent = '카드 전달하기';
+    el('btn-send').textContent = sendLabel();
     el('c-now').textContent = '0';
     el('tray').innerHTML = '';
     el('q-line').hidden = true;
     el('q-line').textContent = '';
-    el('done-title').textContent = '전달 완료';
-    el('done-sub').textContent = '카드가 상담사에게 전달되었습니다';
+    el('done-title').textContent = guest() ? '뽑은 카드' : '전달 완료';
+    el('done-sub').textContent = guest() ? '결과를 확인해 보세요' : '카드가 상담사에게 전달되었습니다';
   }
 
   function nextQuestion(){
@@ -816,7 +821,7 @@
     if(pickerMode){
       showPicker();                         // 이름만 있는 링크: 배열법만 고르게
     }else{
-      el('f-name').hidden = false;
+      el('f-name').hidden = guest();        // 구경 전용 모드: 이름 칸은 계속 숨긴다
       el('f-q').hidden = false;
       if(el('in-name')) el('in-name').value = state.name || '';
       if(el('in-q')) el('in-q').value = '';
@@ -838,8 +843,12 @@
   }
 
   syncChips();
-  /* 상담 링크(?t=) 없이 들어온 경우: 전달된다는 안내를 숨긴다 */
-  if(!state.topic && el('lead-note')) el('lead-note').hidden = true;
+  /* 상담 링크(?t=) 없이 들어온 경우: 구경 전용 — 이름 칸·전달 안내를 숨기고 버튼 문구도 바꾼다 */
+  if(!state.topic){
+    if(el('f-name')) el('f-name').hidden = true;
+    if(el('lead-note')) el('lead-note').hidden = true;
+    if(el('btn-send')) el('btn-send').textContent = sendLabel();
+  }
 })();
 </script>
 
