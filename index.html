@@ -1017,5 +1017,67 @@
   }
 })();
 </script>
+
+<!-- 방문 집계: 화면에는 아무것도 표시하지 않는다. 숫자는 상담사 콘솔(admin.html)에서만 보인다. -->
+<script>
+(function(){
+  "use strict";
+  var NS = 'hanitarot-pick';
+  var API = 'https://abacus.jasoncameron.dev/hit/' + NS + '/';
+
+  /* 한국 시간(Asia/Seoul) 기준 오늘 날짜 YYYY-MM-DD */
+  function kstDay(){
+    try{
+      var v = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Seoul', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
+      if(/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+    }catch(e){}
+    var d = new Date(Date.now() + 9 * 3600000);
+    return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2);
+  }
+
+  function store(){
+    try{ var s = window.localStorage; s.getItem('__probe'); return s; }catch(e){ return null; }
+  }
+
+  function seen(s, key){
+    try{ return !!(s && s.getItem(key)); }catch(e){ return false; }
+  }
+
+  /* 센 뒤에 표시를 남긴다 — 전송이 실패하면 다음 접속에서 다시 시도한다 */
+  function mark(s, key, sweep){
+    if(!s) return;
+    try{
+      s.setItem(key, '1');
+      if(sweep){
+        for(var i = s.length - 1; i >= 0; i--){
+          var k = s.key(i);
+          if(k && k.indexOf('hv_day_') === 0 && k !== key){ s.removeItem(k); }
+        }
+      }
+    }catch(e){}
+  }
+
+  function hit(key, done){
+    var url = API + encodeURIComponent(key) + '?t=' + Date.now();
+    try{
+      fetch(url, {mode:'cors', cache:'no-store', credentials:'omit', keepalive:true}).then(done, function(){});
+    }catch(e){
+      try{ var img = new Image(); img.src = url; img.onload = done; }catch(e2){}
+    }
+  }
+
+  function count(key, k, sweep){
+    var s = store();
+    if(seen(s, k)) return;
+    hit(key, function(){ mark(s, k, sweep); });
+  }
+
+  try{
+    var day = kstDay();
+    count('day-' + day, 'hv_day_' + day, true);
+    count('all', 'hv_all_v1', false);
+  }catch(e){}
+})();
+</script>
 </body>
 </html>

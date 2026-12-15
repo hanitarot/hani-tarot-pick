@@ -33,6 +33,19 @@
   .dot.err{background:#b06a6a}
   .rule{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:16px 0 20px}
 
+  /* 방문자 수(투데이·누적) — index.html 집계를 읽기만 한다 */
+  .visits{display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px;margin:14px 0 0;padding:8px 10px 8px 12px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.032),rgba(255,255,255,.012));font-size:11.5px;line-height:1.4;letter-spacing:.03em;color:var(--ivory-faint)}
+  .visits .lab{white-space:nowrap}
+  .visits .fig{display:inline-flex;align-items:baseline;gap:2px}
+  .visits b{font-family:var(--serif);font-size:14px;font-weight:400;color:var(--ivory);font-variant-numeric:tabular-nums}
+  .visits .unit{color:rgba(233,226,211,.38)}
+  .visits .sep{color:rgba(233,226,211,.2)}
+  .visits .date{margin-left:auto;font-size:10.5px;letter-spacing:.08em;color:rgba(233,226,211,.26);font-variant-numeric:tabular-nums}
+  .visits button{flex:0 0 auto;width:26px;height:24px;padding:0;border-radius:8px;font-size:13px;line-height:1;color:rgba(233,226,211,.45);display:inline-flex;align-items:center;justify-content:center}
+  .visits button:active{color:var(--ivory)}
+  .visits button.busy{opacity:.35}
+  .visits.err b{color:rgba(233,226,211,.5)}
+
   .card{background:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,.012));border:1px solid var(--line);border-radius:16px;padding:16px}
   .card + .card{margin-top:14px}
   .card h2{margin:0 0 12px;font-family:var(--serif);font-size:13px;font-weight:400;letter-spacing:.18em;color:var(--ivory-dim)}
@@ -241,6 +254,13 @@
     </div>
     <div class="status"><span class="dot" id="dot"></span><span id="statusText">연결 준비</span></div>
   </header>
+  <div class="visits" id="visits" aria-live="polite">
+    <span class="lab">오늘 방문(투데이)</span><span class="fig"><b id="vToday">—</b><span class="unit">명</span></span>
+    <span class="sep">·</span>
+    <span class="lab">누적</span><span class="fig"><b id="vTotal">—</b><span class="unit">명</span></span>
+    <span class="date" id="vDate"></span>
+    <button id="vRefresh" type="button" title="새로고침" aria-label="방문 수 새로고침">&#8635;</button>
+  </div>
   <div class="rule"></div>
 
   <section class="card">
@@ -1087,6 +1107,76 @@
   window.addEventListener('pageshow', function(){ wake(); });
   window.addEventListener('focus', function(){ wake(); });
   window.addEventListener('online', function(){ wake(); });
+})();
+</script>
+
+<!-- 방문자 수: index.html 방문 집계를 읽기만 한다(여기서 올리지 않는다) -->
+<script>
+(function(){
+  "use strict";
+  var NS = 'hanitarot-pick';
+  var API = 'https://abacus.jasoncameron.dev/get/' + NS + '/';
+  var box = document.getElementById('visits');
+  var eToday = document.getElementById('vToday');
+  var eTotal = document.getElementById('vTotal');
+  var eDate = document.getElementById('vDate');
+  var btn = document.getElementById('vRefresh');
+  if(!box || !eToday || !eTotal || !btn) return;
+
+  function kstDay(){
+    try{
+      var v = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Seoul', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
+      if(/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+    }catch(e){}
+    var d = new Date(Date.now() + 9 * 3600000);
+    return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2);
+  }
+
+  function fmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+  function read(key){
+    return fetch(API + encodeURIComponent(key) + '?t=' + Date.now(), {mode:'cors', cache:'no-store', credentials:'omit'})
+      .then(function(r){
+        if(r.status === 404) return 0;            /* 아직 아무도 안 온 카운터 */
+        if(!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function(j){
+        var n = (j && typeof j === 'object') ? j.value : j;
+        if(typeof n !== 'number' || !isFinite(n)) throw new Error('bad payload');
+        return n;
+      });
+  }
+
+  var busy = false;
+  function load(){
+    if(busy) return;
+    busy = true;
+    btn.classList.add('busy');
+    var day = kstDay();
+    eDate.textContent = day.slice(5).replace('-', '/') + ' 기준';
+    Promise.all([
+      read('day-' + day).catch(function(){ return null; }),
+      read('all').catch(function(){ return null; })
+    ]).then(function(v){
+      var t = v[0], a = v[1];
+      if(t !== null) eToday.textContent = fmt(t);
+      if(a !== null) eTotal.textContent = fmt(a);
+      var bad = (t === null || a === null);
+      box.classList.toggle('err', bad);
+      box.title = bad ? '방문 수를 불러오지 못했어요. ↻ 를 눌러 다시 시도해 주세요.' : '오늘·누적 방문자 수 (자동 새로고침 1분)';
+    }).catch(function(){}).then(function(){
+      busy = false;
+      btn.classList.remove('busy');
+    });
+  }
+
+  btn.addEventListener('click', load);
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) load(); });
+  window.addEventListener('focus', load);
+  window.addEventListener('pageshow', function(e){ if(e.persisted) load(); });
+  load();
+  setInterval(function(){ if(!document.hidden) load(); }, 60000);
 })();
 </script>
 </body>
