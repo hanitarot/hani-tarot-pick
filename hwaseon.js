@@ -449,11 +449,21 @@
 
   function verdictClass(v) { return v === 'YES' ? 'yes' : v === 'NO' ? 'no' : 'cond'; }
 
-  /* 카드 한 줄 핵심 — 괄호는 '·'로 펴고 백틱은 없애 읽히게 한다 */
+  /* 카드 한 줄 핵심 — keyword를 바탕으로, 판독 규칙·카드 상호참조 문구는 덜어낸다 */
+  var RULEY = /인접|판독|구분|계열|질문|주체|YES|NO|조건부|별도|무효|배열|시점|보장|확인|판별/;
   function coreOf(c) {
-    var m = (c.meaning || c.keyword || '').trim();
-    m = m.replace(/\s*\(([^)]*)\)/g, ' · $1').replace(/`/g, '').replace(/\s+/g, ' ').trim();
-    return m;
+    var k = plain(c.keyword || '');
+    var m = plain(c.meaning || '');
+    if (!k) {
+      return m.replace(/`[^`]*`/g, '').replace(/\(([^)]*)\)/g, ' · $1').replace(/\s+/g, ' ').trim();
+    }
+    if (m && m.indexOf(k) === 0) {
+      var rest = m.slice(k.length).trim().replace(/`[^`]*`/g, '');
+      rest = rest.replace(/\(([^)]*)\)/g, function (_, p) { return RULEY.test(p) ? '' : ' · ' + p; });
+      rest = rest.replace(/^[\s·,\-—]+/, '').replace(/[\s·,]+$/, '').replace(/\s+/g, ' ').trim();
+      if (rest && rest.length <= 60 && !RULEY.test(rest)) return k + ' · ' + rest;
+    }
+    return k;
   }
   function plain(s) { return String(s || '').replace(/[`*]/g, '').replace(/\s+/g, ' ').trim(); }
   /* 맛보기용 문장 — 긴 괄호 설명은 덜어내 한 줄로 읽히게 한다 */
