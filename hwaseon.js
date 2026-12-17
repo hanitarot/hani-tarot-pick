@@ -543,10 +543,13 @@
     return k;
   }
   function plain(s) { return String(s || '').replace(/[`*]/g, '').replace(/\s+/g, ' ').trim(); }
-  /* 맛보기용 문장 — 판독 규칙 괄호(YES/NO·인접 등)는 덜어내고, 긴 괄호 설명은 생략한다 */
+  /* 맛보기용 문장 — 판독 규칙 괄호(YES/NO·인접 등)는 덜어내고, 긴 괄호 설명은 생략한다.
+     괄호 안에 '카드·우선·보조' 같은 상담사 메모가 섞인 경우도 내담자 화면에서는 빼고 보여 준다
+     ('기본 자금이 들어옴(반대로 여건이 마르면 식는 현실적 카드)' 같은). */
+  var NOTE = /인접|판독|구분|계열|질문|주체|YES|NO|조건부|별도|무효|배열|시점|보장|확인|판별|카드|\s옆|보조|우선/;
   function readText(s) {
     var t = plain(s);
-    var cut = t.replace(/\(([^)]*)\)/g, function (_, p) { return RULEY.test(p) ? '' : '(' + p + ')'; })
+    var cut = t.replace(/\(([^)]*)\)/g, function (_, p) { return NOTE.test(p) ? '' : '(' + p + ')'; })
                .replace(/\s+/g, ' ').replace(/\s+([,.])/g, '$1').trim();
     if (cut.length >= 8) t = cut;
     if (RULEY.test(t)) {
