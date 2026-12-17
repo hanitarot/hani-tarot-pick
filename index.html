@@ -824,7 +824,7 @@
 
   /* 손을 뗀 뒤 가장 가까운 한 장에 또렷하게 걸리게 한다(스냅 미지원·관성 큰 브라우저 대비) */
   function snapToNearest(){
-    if(!SP.step || drag.on) return;
+    if(!SP.step || drag.on || pressing) return;
     var i = Math.max(0, centerIndex() - 1);
     var max = Math.max(0, SP.trackW - SP.view);
     var left = Math.max(0, Math.min(max, SP.pad + i * SP.step + SP.cardW / 2 - SP.view / 2));
@@ -860,10 +860,12 @@
   /* 터치·마우스: 8px 넘게 움직이면 탭이 아니라 스크롤로 본다 */
   var TAP_SLOP = 8;
   var drag = { on:false, x:0, sl:0 };
+  var pressing = false;          // 손가락이 닿아 있는 동안에는 보정 스냅을 멈춘다
   var tap = { x:0, y:0, moved:false };
 
   wrap.addEventListener('pointerdown', function(e){
     initAudio();
+    pressing = true;
     tap.x = e.clientX; tap.y = e.clientY; tap.moved = false;
     if(e.pointerType === 'mouse' && e.button === 0){
       drag.on = true; drag.x = e.clientX; drag.sl = wrap.scrollLeft;
@@ -881,7 +883,7 @@
       }
     }
   }, { passive:false });
-  function endDrag(){ var wasMouse = drag.on; drag.on = false; wrap.classList.remove('dragging'); if(wasMouse) snapToNearest(); }
+  function endDrag(){ pressing = false; var wasMouse = drag.on; drag.on = false; wrap.classList.remove('dragging'); if(wasMouse) snapToNearest(); }
   window.addEventListener('pointerup', endDrag);
   window.addEventListener('pointercancel', function(){ tap.moved = true; endDrag(); });
 
