@@ -193,8 +193,8 @@
       if (closed.length) out.push('연락 없음 쪽 — ' + names(closed.map(function (k) { return byNum(cards, k); })) + ' 쪽은 직접 답이 오지 않는 자리다.');
       if (byNum(cards, 5)) out.push('구설 — 직접 연락보다 주변 소식이나 남의 말이 먼저 돈다.');
       if (byNum(cards, 4)) out.push('고삐 — 상대가 내 하루를 캐묻고 조이려는 통제가 앞서, 기다리던 안부 연락은 오지 않는다.');
-      if (byNum(cards, 16)) out.push('보쌈 — 상대 의사 무시하고 밀어붙이는 연락.');
-      if (byNum(cards, 23)) out.push('삼거리 — 연락할까 말까 갈림길에서 망설이는 중.');
+      if (byNum(cards, 16)) out.push('보쌈 — 상대가 내 사정은 안 보고 자기 할 말만 쏟아내거나 억지 만남을 요구하는 연락.');
+      if (byNum(cards, 23)) out.push('삼거리 — 상대가 연락할까 말까 갈림길에서 망설이는 중.');
       if (byNum(cards, 35)) out.push('온돌 — 편안한 안부 톡, 마음 풀린 연락. 배려로 느끼기도 한다.');
       if (byNum(cards, 41)) out.push('참회 — 미안하다는 사과 연락의 여지.');
       if (hasAny([14, 32])) out.push('밀정·아지랑이 — 직접 연락은 없고 주변 말이나 소식만 맴도는 쪽.');
