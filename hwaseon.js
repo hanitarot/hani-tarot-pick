@@ -25,17 +25,20 @@
     49: '합가 — 생활 결합이지 행복 보장은 아니다'
   };
 
-  /* 조건부 10장 — 인접 카드에 따라 갈리는 문장 */
+  /* 조건부 10장 — 인접 카드에 따라 갈리는 문장
+     앞 문장("여지가 남았다"·"문이 열렸다")을 뒤집지 않고 이어지게, 모두 이어지는 말투(~는 쪽)로 쓴다 */
   var BRANCH = {
-    9: { yes: '숙성 뒤 고치를 깨고 나온다', no: '동굴에 더 깊이 틀어박힌다' },
-    22: { yes: '현실 조건·궁합 합의를 통과한다', no: '조건 미달로 계산기 두드리다 거절한다' },
-    23: { yes: '한쪽으로 정리하고 결정을 끝낸다', no: '양다리·결단 회피로 둘 다 잃는다' },
-    25: { yes: '일반 장애를 넘어 긍정으로 풀린다', no: '혼자만의 기대에 그친다' },
-    30: { yes: '한쪽이 굽혀 팽팽한 줄다리기가 끝난다', no: '자존심만 세우다 양쪽 다 지쳐 깨진다' },
-    31: { yes: '물 주고 키우면 싹이 튼다', no: '방치돼 썩거나 자라지 못한다' },
-    34: { yes: '숨겨 둔 말과 감정을 꺼내 실제로 전한다', no: '끝내 보내지 못하고 속으로만 간직한다' },
-    40: { yes: '제3자·소개를 통해 실제 만남·계약이 성사된다', no: '자리만 스치고 연결이 무산된다' },
-    46: { yes: '인사를 튼 뒤 실제 관계로 발전한다', no: '인사만 트고 스쳐 지나간다' }
+    9: { yes: '숙성 뒤 고치를 깨고 나오는 쪽', no: '동굴에 더 깊이 틀어박히는 쪽' },
+    20: { yes: '다시 붙는 불이 실제 움직임으로 이어지는 쪽이에요',
+          no: '작은 여지는 남아 있어도 실체 없이 흩어져 현실적인 진전으로 이어지긴 어려운 흐름이에요' },
+    22: { yes: '현실 조건과 궁합 합의를 통과하는 쪽', no: '조건이 안 맞아 계산기만 두드리다 접는 쪽' },
+    23: { yes: '한쪽으로 정리하고 결정을 끝내는 쪽', no: '결단을 미루다 둘 다 놓치는 쪽' },
+    25: { yes: '일반 장애를 넘어 긍정으로 풀리는 쪽', no: '혼자만의 기대에 그치는 쪽' },
+    30: { yes: '한쪽이 굽혀 팽팽한 줄다리기가 끝나는 쪽', no: '자존심만 세우다 양쪽 다 지쳐 깨지는 쪽' },
+    31: { yes: '물 주고 키우면 싹이 트는 쪽', no: '방치돼 썩거나 자라지 못하는 쪽' },
+    34: { yes: '숨겨 둔 말과 감정을 꺼내 실제로 전하는 쪽', no: '끝내 보내지 못하고 속으로만 간직하는 쪽' },
+    40: { yes: '제3자와 소개의 다리를 통해 실제 만남으로 이어지는 쪽', no: '자리만 스치고 연결이 무산되는 쪽' },
+    46: { yes: '인사를 튼 뒤 실제 관계로 발전하는 쪽', no: '인사만 트고 스쳐 지나가는 쪽' }
   };
 
   function has(list, num) { return list.indexOf(num) >= 0; }
@@ -118,25 +121,15 @@
 
       if (lv && rv && lv !== rv) {
         o.res = rv;
-        o.why = '엇갈림(앞 ' + lv + ' · 뒤 ' + rv + ') — 뒤 카드 흐름을 따른다';
-        o.branch = (num === 20)
-          ? (lv === 'NO' ? '미련에서 의지 회복' : '살리려다 다시 식음')
-          : (BRANCH[num] ? BRANCH[num][rv === 'YES' ? 'yes' : 'no'] : '');
+        o.why = '엇갈림 — 앞 ' + lv + ' · 뒤 ' + rv + ', 뒤 카드 흐름을 따른다';
+        o.branch = BRANCH[num] ? BRANCH[num][rv === 'YES' ? 'yes' : 'no'] : '';
         return;
       }
 
       var v = lv || rv;
       o.res = v;
-      o.why = (L && R ? '양옆 ' : '옆 ') + v + ' (' + (L ? L.card.name : '') + (L && R ? '·' : '') + (R ? R.card.name : '') + ')';
-      if (num === 20) {
-        if (L && R && lv === 'YES' && rv === 'YES') o.branch = '양옆 YES — 재점화·의지 발현';
-        else if (L && R && lv === 'NO' && rv === 'NO') o.branch = '양옆 NO — 행동 없는 미련';
-        else if (lv === 'NO' && rv === 'YES') o.branch = '앞 NO·뒤 YES — 미련에서 의지 회복';
-        else if (lv === 'YES' && rv === 'NO') o.branch = '앞 YES·뒤 NO — 살리려다 다시 식음';
-        else o.branch = BRANCH[20] ? BRANCH[20][v === 'YES' ? 'yes' : 'no'] : '';
-      } else if (BRANCH[num]) {
-        o.branch = BRANCH[num][v === 'YES' ? 'yes' : 'no'];
-      }
+      o.why = (L && R ? '양옆 ' : '옆 ') + v + ' — ' + (L ? L.card.name : '') + (L && R ? '·' : '') + (R ? R.card.name : '');
+      if (BRANCH[num]) o.branch = BRANCH[num][v === 'YES' ? 'yes' : 'no'];
     });
 
     /* 사약 · 옥새 룰 */
@@ -150,10 +143,10 @@
         if (o.res === 'YES') { o.voided = true; o.res = 'NO'; o.why = '사약 상쇄로 무효'; }
       });
       lines.push('50 사약이 배열을 닫았다 — 같은 배열의 일반 YES·조건부는 무효화되고 최종은 종결·손실 쪽으로 덮인다.');
-      lines.push('다만 사약은 현실 결과의 종결일 뿐, 상대 감정이 완전히 소멸했다는 뜻까지 자동으로 포함하지는 않는다(감정 잔존은 앞 카드로 읽는다).');
+      lines.push('다만 사약은 현실 결과의 종결일 뿐, 상대 감정이 완전히 소멸했다는 뜻까지 자동으로 포함하지는 않는다 — 감정 잔존은 앞 카드로 읽는다.');
     }
     if (seal) {
-      lines.push('1 옥새는 질문 대상(연락·재회·합격·계약)의 공식 확정이지, 상대의 애정 자체를 보장하는 만능 카드는 아니다.');
+      lines.push('1 옥새는 질문 대상인 연락·재회·합격·계약의 공식 확정이지, 상대의 애정 자체를 보장하는 만능 카드는 아니다.');
     }
 
     /* 최종 판정 */
@@ -195,26 +188,29 @@
     function contactLines() {
       var out = [];
       var opened = [15, 46, 34].filter(function (k) { return byNum(cards, k) && resOf(k) === 'YES'; });
-      if (opened.length) out.push('연락 성립 쪽 — ' + names(opened.map(function (k) { return byNum(cards, k); })) + '은(는) 실제 연락·대화로 이어진다.');
+      if (opened.length) out.push('연락 성립 쪽 — ' + names(opened.map(function (k) { return byNum(cards, k); })) + ' 쪽이 실제 연락·대화로 이어진다.');
       var closed = [13, 37, 50].filter(function (k) { return byNum(cards, k); });
-      if (closed.length) out.push('연락 없음 쪽 — ' + names(closed.map(function (k) { return byNum(cards, k); })) + '은(는) 직접 답이 오지 않는 카드다.');
-      if (byNum(cards, 5)) out.push('구설 — 직접 연락 대신 주변 소식·SNS 흔적이 먼저 돈다.');
+      if (closed.length) out.push('연락 없음 쪽 — ' + names(closed.map(function (k) { return byNum(cards, k); })) + ' 쪽은 직접 답이 오지 않는 자리다.');
+      if (byNum(cards, 5)) out.push('구설 — 직접 연락보다 주변 소식이나 남의 말이 먼저 돈다.');
       if (byNum(cards, 4)) out.push('고삐 — 연락은 오는데 간섭·통제가 섞인 연락.');
       if (byNum(cards, 16)) out.push('보쌈 — 상대 의사 무시하고 밀어붙이는 연락.');
       if (byNum(cards, 23)) out.push('삼거리 — 연락할까 말까 갈림길에서 망설이는 중.');
       if (byNum(cards, 35)) out.push('온돌 — 편안한 안부 톡, 마음 풀린 연락. 배려로 느끼기도 한다.');
       if (byNum(cards, 41)) out.push('참회 — 미안하다는 사과 연락의 여지.');
-      if (hasAny([14, 32])) out.push('밀정·아지랑이 — 직접 연락 없이 염탐·SNS 흔적·주변 소식만 맴돈다.');
+      if (hasAny([14, 32])) out.push('밀정·아지랑이 — 직접 연락은 없고 주변 말이나 소식만 맴도는 쪽.');
       return out;
     }
     function reunionLines() {
       var out = [];
       var up = [41, 49, 43, 33].filter(function (k) { return byNum(cards, k); });
       var down = [50, 18, 13].filter(function (k) { return byNum(cards, k); });
-      if (up.length) out.push('재회 쪽 — ' + names(up.map(function (k) { return byNum(cards, k); })) + '. 단 재회는 조건부라 카드가 좋아도 상대가 움직여야 성립한다.');
-      if (down.length) out.push('재회 없음 쪽 — ' + names(down.map(function (k) { return byNum(cards, k); })) + '은(는) 문이 닫힌 카드다.');
+      if (up.length) out.push('재회 쪽 — ' + names(up.map(function (k) { return byNum(cards, k); })) + '. 다만 재회는 상대가 움직여야 성립하는 쪽이라 카드가 좋아도 마음만으로는 안 된다.');
+      if (down.length) out.push('재회 없음 쪽 — ' + names(down.map(function (k) { return byNum(cards, k); })) + ' 쪽은 문이 닫힌 자리다.');
       if (byNum(cards, 46)) out.push('통성명 — 재회 성립이 아니라 다시 얼굴 보고 연락하게 되는 시작점까지만.');
-      if (!out.length) out.push('재회를 단정할 카드가 없다 — 아래 카드별 「연락·재회」 해석으로 흐름을 본다.');
+      if (!out.length) cards.forEach(function (c) {
+        var r = readOf(c, 'reunion');
+        if (r && r.t && out.length < 3) out.push(c.name + ' — ' + r.t);
+      });
       return out;
     }
     function pickNums(nums) {
@@ -226,19 +222,19 @@
       var picks = cards.filter(function (c) { return mindRead(c); }).slice(0, 4);
       picks.forEach(function (c) { out.push(c.name + ' — ' + mindRead(c).t); });
       if (byNum(cards, 14) || byNum(cards, 45)) out.push('밀정·탈이 붙었으면 애정보다 계산·연기 쪽을 먼저 의심한다 — 말과 행동이 따로 노는지 본다.');
-      if (!out.length) out.push('속마음 문장이 붙은 카드가 없다 — 카드별 해석으로 대신 본다.');
+      if (!out.length) out.push('속마음 쪽을 짚는 자리가 뚜렷하지 않다.');
       return out.slice(0, 4);
     }
     /* 새로운 연애 — 솔로·썸·새 인연 유입과 진전 가능성 */
     function newLoveLines() {
       var out = [];
       if (byNum(cards, 40)) out.push('중매 — 소개·주선으로 새 인연이 닿는 자리. 다리는 놓여도 성사는 당사자 몫이다.');
-      if (byNum(cards, 46)) out.push('통성명 — 새 이성과 처음 인사를 트는 만남. YES 인접이면 썸으로 이어지고 NO 인접이면 스쳐 지나간다.');
-      if (byNum(cards, 43) && hasAny([42, 12, 14, 2])) out.push('첫날밤 + ' + pickNums([42, 12, 14, 2]) + ' — 끌림이 먼저 앞서고 진지함·책임은 비어 있는 구도(어장·편의 관계)로 읽는다.');
+      if (byNum(cards, 46)) out.push('통성명 — 새 이성과 처음 인사를 트는 만남, 여기서 붙느냐는 다음 흐름에 달렸다.');
+      if (byNum(cards, 43) && hasAny([42, 12, 14, 2])) out.push('첫날밤 + ' + pickNums([42, 12, 14, 2]) + ' — 끌림은 있는데 책임과 상호성은 약한 쪽, 진도는 한쪽만 앞선다.');
       else if (byNum(cards, 43) && hasAny([39, 49, 33])) out.push('첫날밤 + ' + pickNums([39, 49, 33]) + ' — 끌림이 공식 관계·생활 결합으로 이어지는 쪽.');
       var picks = cards.filter(function (c) { return newLoveRead(c); }).slice(0, out.length ? 2 : 4);
       picks.forEach(function (c) { out.push(c.name + ' — ' + newLoveRead(c).t); });
-      if (!out.length) out.push('새 인연 유입을 짚을 카드가 없다 — 카드별 「새로운 연애」 해석으로 본다.');
+      if (!out.length) out.push('새 인연 쪽을 짚는 자리가 뚜렷하지 않다.');
       return out.slice(0, 4);
     }
     /* 연애 중 — 지금 연인과의 관계 흐름·갈등·안정 */
@@ -249,35 +245,44 @@
       if (byNum(cards, 38) && byNum(cards, 6)) out.push('장원 + 깨진 거울 — 밖에선 인정받는 사이지만 안에선 한쪽이 위축돼 있다.');
       var up = [35, 36, 49, 33, 28, 39].filter(function (k) { return byNum(cards, k); });
       var down = [44, 19, 18, 50, 37, 10, 21, 42].filter(function (k) { return byNum(cards, k); });
-      if (up.length) out.push('안정 쪽 — ' + pickNums(up) + '이(가) 관계를 받쳐 준다.');
-      if (down.length) out.push('갈등·균열 쪽 — ' + pickNums(down) + '이(가) 관계를 흔든다.');
+      if (up.length) out.push('안정 쪽 — ' + pickNums(up) + ' 쪽이 관계를 받쳐 준다.');
+      if (down.length) out.push('갈등·균열 쪽 — ' + pickNums(down) + ' 쪽이 관계를 흔든다.');
       var picks = cards.filter(function (c) { return coupleRead(c); }).slice(0, 2);
       picks.forEach(function (c) { out.push(c.name + ' — ' + coupleRead(c).t); });
-      if (!out.length) out.push('연애 중 판독에 붙는 카드가 뚜렷하지 않다 — 카드별 해석으로 본다.');
+      if (!out.length) out.push('연애 중에 붙는 자리가 뚜렷하지 않다.');
       return out.slice(0, 4);
     }
+    /* 금전 — 돈·수입·지출만 본다. 커리어·업무 이야기는 직장/일 축에서 본다 */
     function moneyLines() {
       var out = [];
-      var up = [8, 36, 38].filter(function (k) { return byNum(cards, k); });
-      var down = [2, 12, 14].filter(function (k) { return byNum(cards, k); });
-      if (up.length) out.push('돈이 들어오는 쪽 — ' + names(up.map(function (k) { return byNum(cards, k); })) + '.');
-      if (down.length) out.push('돈이 새거나 착취당하는 쪽 — ' + names(down.map(function (k) { return byNum(cards, k); })) + '.');
-      if (byNum(cards, 23)) out.push('삼거리 — 이직 vs 잔류 기로, 하나를 골라야 돈이 모인다.');
-      if (byNum(cards, 12)) out.push('머슴 — 박봉·업무 과다·착취 직장.');
-      if (byNum(cards, 38)) out.push('장원 — 면접·시험 최종 합격 쪽.');
-      if (!out.length) out.push('금전 축에 붙는 카드가 뚜렷하지 않다.');
+      var up = [8, 36, 49, 41, 27, 40].filter(function (k) { return byNum(cards, k); });
+      var down = [2, 50, 12, 14, 42, 4, 32].filter(function (k) { return byNum(cards, k); });
+      if (up.length) out.push('돈이 들어오는 쪽 — ' + pickNums(up) + '.');
+      if (down.length) out.push('돈이 새거나 묶이는 쪽 — ' + pickNums(down) + '.');
+      if (byNum(cards, 23)) out.push('삼거리 — 이 돈을 어디에 넣을지 못 정해 묶여 있다.');
+      if (byNum(cards, 43)) out.push('첫날밤 — 새 거래와 빠르게 손잡고 지출이 앞선다, 조건 확인이 필요하다.');
+      if (!out.length) cards.forEach(function (c) {
+        var r = readOf(c, 'money');
+        if (r && r.t && out.length < 3) out.push(c.name + ' — ' + r.t);
+      });
       return out;
     }
 
+    /* 직장/일 — 커리어·이직·업무·합격만 본다. 자금·지출 이야기는 금전 축에서 본다 */
     function workLines() {
       var out = [];
-      if (byNum(cards, 12)) out.push('머슴 — 박봉·업무 과다·착취당하는 자리. 내 몫과 대우부터 따져야 한다.');
-      if (byNum(cards, 23)) out.push('삼거리 — 이직 vs 잔류 기로. 하나를 골라야 돈과 자리가 모인다.');
+      if (byNum(cards, 12)) out.push('머슴 — 박봉에 업무 과다, 내 몫과 대우부터 따져야 한다.');
+      if (byNum(cards, 23)) out.push('삼거리 — 이직과 잔류 기로, 하나를 골라야 자리가 잡힌다.');
       if (byNum(cards, 38)) out.push('장원 — 면접·시험 최종 합격 쪽.');
-      if (byNum(cards, 2)) out.push('가뭄 — 매출·현금 흐름이 말라 붙잡을 여력이 없다.');
-      if (hasAny([8, 36])) out.push(names([8, 36].filter(function (k) { return byNum(cards, k); }).map(function (k) { return byNum(cards, k); })) + ' — 성과·수입이 실제로 들어오는 쪽.');
+      if (byNum(cards, 39)) out.push('족두리 — 정직원 전환과 공식 직위로 자리가 확정된다.');
+      if (byNum(cards, 2)) out.push('가뭄 — 하던 일을 붙잡을 기력이 바닥나 손을 놓게 된다.');
+      if (hasAny([8, 36])) out.push(pickNums([8, 36]) + ' — 성과와 처우가 실제로 받쳐 주는 쪽.');
       if (byNum(cards, 4)) out.push('고삐 — 위약금·독소조항·갑의 통제에 발이 묶인다.');
-      if (!out.length) out.push('직장·일에 붙는 카드가 뚜렷하지 않다 — 카드별 「돈·일」 해석으로 본다.');
+      if (byNum(cards, 44)) out.push('칼부림 — 직장 내 정면 충돌과 퇴사 싸움으로 판이 흔들린다.');
+      if (!out.length) cards.forEach(function (c) {
+        var r = readOf(c, 'work');
+        if (r && r.t && out.length < 3) out.push(c.name + ' — ' + r.t);
+      });
       return out;
     }
 
@@ -292,10 +297,10 @@
 
     /* ---------- 조합 ---------- */
     var combos = [];
-    if (byNum(cards, 5) && hasAny([14, 45, 37])) combos.push('구설 + ' + names([14, 45, 37].filter(function (k) { return byNum(cards, k); }).map(function (k) { return byNum(cards, k); })) + ' — 단순 소문이 아니라 제3자가 의도를 가지고 말을 옮기거나 갈라놓는 개입.');
+    if (byNum(cards, 5) && hasAny([14, 45, 37])) combos.push('구설 + ' + names([14, 45, 37].filter(function (k) { return byNum(cards, k); }).map(function (k) { return byNum(cards, k); })) + ' — 주변 말이나 의심이 사이에 끼어드는 흐름.');
     if (byNum(cards, 8) && byNum(cards, 2)) combos.push('노다지 + 가뭄 — 수확은 크지만 오래 갈 기반이 메마르다.');
-    if (byNum(cards, 27)) combos.push('신문고 — 대화·문제 제기·말로 꺼내 두드리는 행동형. 질문자가 움직일 때만 YES. (상대가 먼저 움직이는지는 보조 카드로 본다)');
-    if (byNum(cards, 47)) combos.push('투호 — 목표를 정해 직접 접근·실행하는 행동형. 질문자가 움직일 때만 YES.');
+    if (byNum(cards, 27)) combos.push('신문고 — 대화·문제 제기·말로 꺼내 두드리는 행동형. 내가 먼저 말을 꺼낼 때만 움직임이 생긴다.');
+    if (byNum(cards, 47)) combos.push('투호 — 목표를 정해 직접 접근·실행하는 행동형. 내가 먼저 움직일 때만 열린다.');
     if (byNum(cards, 28) && byNum(cards, 5)) combos.push('실타래 + 구설 — 엉킨 말이 풀리는 쪽과 소문이 도는 쪽이 함께 있다. 누구 말이 도는지부터 확인.');
 
     /* ---------- 속도 ---------- */
@@ -303,9 +308,9 @@
     var slow = cards.filter(function (c) { return has(SLOW, c.num); });
     var mid = cards.filter(function (c) { return has(MID, c.num); });
     var speed = '';
-    if (fast.length && (final === 'YES' || fast.length > slow.length)) speed = '빠른 결 — ' + names(fast) + ' (수일~2주 안에 움직임이 보이는 쪽, 달로 단정하지 않는다)';
-    else if (slow.length > mid.length) speed = '느린 결 — ' + names(slow) + ' (숙성·고착·엇갈림, 시간이 걸리는 쪽)';
-    else speed = '중간 결 — ' + names(mid.slice(0, 5)) + ' (대화와 조율이 필요한 흐름)';
+    if (fast.length && (final === 'YES' || fast.length > slow.length)) speed = '빠른 결 — ' + names(fast) + ' 쪽이라 흐름이 이르게 드러난다, 날짜로 단정하지는 않는다';
+    else if (slow.length > mid.length) speed = '느린 결 — ' + names(slow) + ' 쪽이라 숙성·고착·엇갈림으로 시간이 걸린다';
+    else speed = '중간 결 — ' + names(mid.slice(0, 5)) + ' 쪽이라 대화와 조율이 흐름을 바꾼다';
 
     /* ---------- 주의 ---------- */
     var cautions = [];
@@ -313,9 +318,9 @@
     if (act.length) cautions.push(names(act) + ' — 행동형 YES. 질문자가 행동 주체일 때만 YES이고, "상대가 먼저 연락할까"처럼 상대의 자발적 행동을 묻는 질문에서는 자동 YES로 읽지 않는다.');
     var q = cards.filter(function (c) { return QUALITY[c.num]; });
     if (q.length) cautions.push('YES의 질 구분 — ' + q.map(function (c) { return QUALITY[c.num]; }).join(' / '));
-    if (mortal.length) cautions.push('치명타·단절 — ' + names(mortal) + '. 일반 장애와 등급이 다르다(문전박대·부러진 비녀·자객·칼부림·사약).');
+    if (mortal.length) cautions.push('치명타·단절 — ' + names(mortal) + '. 일반 장애와 등급이 다르다.');
     var subj = cards.filter(function (c) { return has(SUBJECT, c.num); });
-    if (subj.length) cautions.push('주어 기준 — ' + names(subj) + '은(는) 속마음 배열이면 상대, 내 상태·행동 배열이면 나로 주어를 맞춰 읽는다.');
+    if (subj.length) cautions.push('주어 기준 — ' + names(subj) + ' 쪽은 속마음 배열이면 상대, 내 상태·행동 배열이면 나로 주어를 맞춰 읽는다.');
     cautions.push('화선 오라클은 보조덱 — 축별은 타로로 보고, 여기서는 관계 흐름만 잡는다. 건강·가족·임신·이사·소송은 억지로 끼워 넣지 않는다.');
 
     return {
@@ -513,8 +518,8 @@
   }
 
   /* 주제가 직장/일·금전일 때 연애 전용 어휘가 새지 않게 막는다 —
-     ('직장·일' 리딩에 '풋풋하고 수줍은 설렘'이 붙는 식) 카드 핵심 대신 그 카드의 돈·일 문장을 쓴다. */
-  var LOVEWORDS = /설렘|호감|어장|연애|썸|연인|애정|고백|스킨십|재회|삼각|환승|이별|바람 ?피/;
+     ('직장·일' 리딩에 '풋풋하고 수줍은 설렘'이 붙는 식) 카드 핵심 대신 그 카드의 금전·직장/일 문장을 쓴다. */
+  var LOVEWORDS = /설렘|호감|어장|연애|썸|연인|애정|고백|스킨십|재회|삼각|환승|이별|바람 ?피|관계로|인사|사귀|만남/;
   function isBiz(sKey) { return sKey === 'work' || sKey === 'money'; }
   function bizLine(c, sKey) {
     var r = readOf(c, sKey) || readOf(c, 'money') || readOf(c, 'work');
@@ -527,6 +532,26 @@
     43: '첫날밤 — 빨리 손잡는 속도이지 조건·책임의 확정은 아니다',
     33: '연리지 — 끊기지 않는 연결이지 좋은 조건의 보장은 아니다'
   };
+  /* 일·돈 리딩에서는 관계·감정이 섞인 지침이 그대로 나가지 않게 막고,
+     축에 맞는 카드 문장에 현실 지침 한 줄을 붙인다 */
+  var BIZBAD = /상대|마음|관계|연인|고백|데이트|설렘|호감|끌림|열기|가까워지|사귀|이성|스킨십|재회|이별|썸/;
+  var MONEYW = /자금|매출|현금|목돈|대출|보증금|월급|수입|지출|투자|돈|재물|자산|성과급/;
+  var CAREERW = /면접|합격|승진|이직|퇴사|직장|업무|동료|연봉|회사|야근|커리어|출근/;
+  var BIZ_TIP = { money: '들어오고 나가는 돈부터 정리하고 큰 지출은 미루세요',
+                  work: '조건과 대우부터 확인하고 말로 정해 두세요' };
+  var BIZ_TIP_NO = { money: '지금은 들어오는 돈부터 지키고 새로 거는 건 미루세요',
+                     work: '지금은 새로 벌이지 말고 하던 자리를 지키는 쪽으로 두세요' };
+  function closeGuide(c, sKey, dir) {
+    var g = plain(c.guide || '').trim();
+    if (!isBiz(sKey)) return g;
+    var bad = dir === 'no'
+      || BIZBAD.test(g)
+      || (sKey === 'work' && MONEYW.test(g))
+      || (sKey === 'money' && CAREERW.test(g));
+    if (!bad) return g;
+    var line = bizLine(c, sKey);
+    return (line ? line + ' — ' : '') + (dir === 'no' ? BIZ_TIP_NO[sKey] : BIZ_TIP[sKey]);
+  }
 
   /* 카드가 말하는 방향 — 조건부는 확정된 결과를 따른다 */
   function cardDir(o) {
@@ -630,7 +655,7 @@
     if (key === 'newlove') return newLoveRead(c);
     if (key === 'couple') return coupleRead(c);
     var wants = { contact:['연락'], reunion:['재회','연락'],
-                  money:['돈','금전','일'], work:['돈','일'] }[key] || [];
+                  money:['금전'], work:['직장'] }[key] || [];
     if (!wants.length) return null;          // 종합 — 카드 핵심을 보여 준다
     for (var i = 0; i < wants.length; i++) {
       for (var j = 0; j < reads.length; j++) {
@@ -717,7 +742,8 @@
                  : (o1.branch && !LOVEWORDS.test(o1.branch)) ? o1.branch
                  : bizLine(c1, sKey);
           } else {
-            comb = o0.branch || o1.branch || coreOf(c1);
+            var r1 = readOf(c1, sKey);
+            comb = o0.branch || o1.branch || (r1 ? readText(r1.t) : '') || coreOf(c1);
           }
         }
         /* 마지막 줄에 쓸 카드와 방향 — 앞줄을 만든 카드가 흐름을 말한다.
@@ -748,19 +774,43 @@
         var r0 = readOf(c0, sKey === 'all' ? 'contact' : sKey);
         var why = r0 ? readText(r0.t) : (biz ? bizLine(c0, sKey) : coreOf(c0));
         if (cards.length === 2) {
-          var attach = '거기에 ' + a.cards[1].c.name + '까지 붙어 ' + comb;
-          /* 첫 카드의 조건부 판정이 곧 이유일 때는 같은 말을 두 번 하지 않는다 */
-          why = o0.branch ? attach : (why ? why + ' — ' + attach : attach);
+          /* 두 장 방향이 갈리면 '거기에 …까지 붙어'로 덧붙이지 않고,
+             결론 쪽 카드 문장을 앞에 두고 반대 카드 기색만 섞여 있다고 이어 준다 */
+          var d0 = cardDir(o0), d1 = cardDir(a.cards[1]);
+          var clash = !o0.branch && !a.cards[1].branch && d0 !== 'hold' && d1 !== 'hold' && d0 !== d1;
+          if (clash) {
+            var sk = (sKey === 'all') ? 'contact' : sKey;
+            var misc = (closeCard === c0) ? a.cards[1].c : c0;
+            var rf = readOf(closeCard, sk), rm = readOf(misc, sk);
+            var flowRead = rf ? readText(rf.t) : (why || coreOf(closeCard));
+            var miscRead = rm ? readText(rm.t) : coreOf(misc);
+            why = flowRead + ' — 다만 ' + misc.name + ' 쪽 기색도 섮여 있다, ' + miscRead;
+          } else {
+            var attach = '거기에 ' + a.cards[1].c.name + '까지 붙어 ' + comb;
+            /* 첫 카드의 조건부 판정이 곧 이유일 때는 같은 말을 두 번 하지 않는다.
+               다만 닫힌 쪽으로 확정되면 왜 막히는지 붙인 카드 문장을 덧붙인다 */
+            if (o0.branch) {
+              why = attach;
+              if (fdir === 'no') {
+                var rb = readOf(a.cards[1].c, (sKey === 'all') ? 'contact' : sKey);
+                if (rb && rb.t) why = attach + ' — ' + readText(rb.t);
+              }
+            } else {
+              why = why ? why + ' — ' + attach : attach;
+            }
+          }
         }
         if (why) lines.push({ t: why });
         /* ③ 현실 행동 조언 — 결론 쪽 카드의 지침, 두 장 방향이 갈리면 반대 카드 기색만 뒤에 얹는다 */
         var guide = '';
         if (cards.length === 2 && tone === 'hold') {
-          guide = '두 장 모두 갈리는 카드 — 본 상담에서 앞뒤 흐름으로 확정하는 게 정확해요';
+          guide = '두 장 모두 결론이 갈리는 자리 — 본 상담에서 앞뒤 흐름으로 마저 짚는 게 낫습니다';
         } else {
-          guide = cardClose(closeCard);
-          if (biz && LOVEWORDS.test(guide)) guide = bizLine(closeCard, sKey);
+          if (biz) guide = closeGuide(closeCard, sKey, fdir);
+          else if (fdir === 'no' && closeCard.verdict === '조건부' && closeCard.guide_no) guide = plain(closeCard.guide_no);
+          else guide = cardClose(closeCard);
           var w = otherO ? plain(otherO.c.warn || '') : '';
+          if (biz && BIZBAD.test(w)) w = '';
           if (w && fdir !== 'hold') {
             guide += ', 다만 ' + w + (fdir === 'yes'
               ? '이 보이면 그 부분만 유의하고 원하는 방향은 놓지 말고 밀고 나가세요'

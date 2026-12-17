@@ -373,7 +373,7 @@
     </div>
     <!-- 체험판 → 본 상담 유도 -->
     <div id="consult-box" hidden>
-      <p class="consult-lead" id="consult-lead">이 리딩은 큰 방향만 짚은 거예요, 내 상황에서의 정확한 시기와 상대 변수·풀어낼 방법은 타로 본 상담에서 이어서 짚어드려요</p>
+      <p class="consult-lead" id="consult-lead">이 리딩은 큰 방향만 짚은 거예요, 앞으로의 구체적인 흐름과 상대 변수, 현실적인 방향은 타로 본 상담에서 이어서 짚어드려요</p>
       <p class="consult-note" id="consult-note">더 궁금하면 채널 누르기</p>
       <button class="btn ghost price-btn" id="btn-price" type="button">상담 가격표 보기</button>
       <a class="btn accent consult-btn" id="btn-consult" href="http://pf.kakao.com/_HuttG" target="_blank" rel="noopener noreferrer">카카오톡 채널 상담하기</a>
@@ -405,7 +405,7 @@
 
 <script src="vendor/mqtt.min.js"></script>
 <script src="transport.js"></script>
-<script src="hwaseon.js?v=20261218g"></script>
+<script src="hwaseon.js?v=20261218h"></script>
 <script>
 (function(){
   "use strict";
@@ -1257,16 +1257,26 @@
     if(window.HWASEON && HWASEON.resolveSubject){
       key = HWASEON.resolveSubject(HWASEON.subjectKey(state.subject), state.question);
     }
-    var m = {
-      contact: '이 리딩은 큰 방향만 짚은 거예요, 내 상황에서 연락이 닿는 정확한 시기와 상대 변수는 타로 본 상담에서 이어서 짚어드려요',
-      reunion: '이 리딩은 큰 방향만 짚은 거예요, 재회가 되는 시기와 걸리는 조건을 푸는 방법까지 타로 본 상담에서 이어서 짚어드려요',
-      mind:    '이 리딩은 큰 방향만 짚은 거예요, 상대의 진짜 속마음과 움직일 시기·변수는 타로 본 상담에서 이어서 짚어드려요',
-      newlove: '이 리딩은 큰 방향만 짚은 거예요, 새 인연이 들어오는 시기와 방향은 타로 본 상담에서 이어서 짚어드려요',
-      couple:  '이 리딩은 큰 방향만 짚은 거예요, 관계가 풀리는 시기와 걸리는 지점을 푸는 방법까지 타로 본 상담에서 이어서 짚어드려요',
-      money:   '이 리딩은 큰 방향만 짚은 거예요, 돈이 들어오는 시기와 막히는 지점은 타로 본 상담에서 이어서 짚어드려요',
-      work:    '이 리딩은 큰 방향만 짚은 거예요, 일이 풀리는 시기와 걸리는 지점은 타로 본 상담에서 이어서 짚어드려요'
-    }[key];
-    return m || '이 리딩은 큰 방향만 짚은 거예요, 내 상황에서의 정확한 시기와 상대 변수·풀어낼 방법은 타로 본 상담에서 이어서 짚어드려요';
+    /* 판정 방향에 따라 문구를 가른다 — 닫힌 자리에 '앞으로의 흐름·시기'를 약속하지 않는다 */
+    var tone = 'cond';
+    if(window.HWASEON && HWASEON.analyze && state.base && state.base.length){
+      try{ tone = HWASEON.analyze(state.base, { question: state.question, subject: state.subject }).tone || 'cond'; }catch(e){}
+    }
+    if(tone === 'no'){
+      return '이 리딩은 큰 방향만 짚은 거예요, 지금 흐름이 왜 막혔는지, 풀릴 여지가 있는지 아니면 정리하는 쪽이 나을지 내 상황에 맞춰 타로 본 상담에서 이어서 짚어드려요';
+    }
+    var open = {
+      all:     '이 리딩은 큰 방향만 짚은 거예요, 앞으로의 구체적인 흐름과 상대 변수, 현실적인 방향은 타로 본 상담에서 이어서 짚어드려요',
+      contact: '이 리딩은 큰 방향만 짚은 거예요, 연락이 닿는 구체적인 흐름과 상대 변수, 현실적인 방향은 타로 본 상담에서 이어서 짚어드려요',
+      reunion: '이 리딩은 큰 방향만 짚은 거예요, 재회로 가는 구체적인 흐름과 상대 변수, 현실적인 방향은 타로 본 상담에서 이어서 짚어드려요',
+      mind:    '이 리딩은 큰 방향만 짚은 거예요, 상대의 진짜 속마음과 움직이는 흐름, 현실적인 방향은 타로 본 상담에서 이어서 짚어드려요',
+      newlove: '이 리딩은 큰 방향만 짚은 거예요, 새 인연이 들어오는 구체적인 흐름과 현실적인 방향은 타로 본 상담에서 이어서 짚어드려요',
+      couple:  '이 리딩은 큰 방향만 짚은 거예요, 관계가 풀리는 구체적인 흐름과 걸리는 지점, 현실적인 방향은 타로 본 상담에서 이어서 짚어드려요',
+      money:   '이 리딩은 큰 방향만 짚은 거예요, 돈이 들어오는 구체적인 흐름과 현실적인 방향은 타로 본 상담에서 이어서 짚어드려요',
+      work:    '이 리딩은 큰 방향만 짚은 거예요, 일이 풀리는 구체적인 흐름과 현실적인 방향은 타로 본 상담에서 이어서 짚어드려요'
+    };
+    if(tone === 'yes') return open[key] || open.all;
+    return '이 리딩은 큰 방향만 짚은 거예요, 흐름이 어느 쪽으로 갈리는지와 상대 변수, 현실적인 방향은 타로 본 상담에서 이어서 짚어드려요';
   }
 
   /* 상세 해석 — 체험판에서는 바로 보여주고, 상담 링크(?t=)에서는 내담자 화면에 띄우지 않는다
