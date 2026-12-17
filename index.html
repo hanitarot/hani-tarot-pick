@@ -34,18 +34,19 @@
   }
   .app{max-width:520px;margin:0 auto;padding:22px 20px calc(26px + env(safe-area-inset-bottom));min-height:100%;position:relative;z-index:1}
 
-  /* 수묵 그림자 안개 배경 */
-  #mist{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+  /* 수묵 그림자 안개 배경 — 상단 제목 자리에는 번지지 않게 위를 덮어 둔다 */
+  #mist{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;
+    -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,0) 0,rgba(0,0,0,.3) 110px,#000 210px);
+            mask-image:linear-gradient(180deg,rgba(0,0,0,0) 0,rgba(0,0,0,.3) 110px,#000 210px)}
   body::before{
     content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
     background:
-      radial-gradient(58% 42% at 16% 6%, rgba(233,226,211,.05), transparent 62%),
       radial-gradient(52% 40% at 86% 72%, rgba(138,63,63,.07), transparent 66%),
       radial-gradient(70% 55% at 50% 108%, rgba(0,0,0,.55), transparent 70%);
   }
   .top{display:flex;align-items:center;justify-content:center;padding:6px 0 2px}
   .brand{display:flex;align-items:center;gap:9px;font-family:var(--serif);font-size:15px;letter-spacing:.3em;color:var(--ivory)}
-  .brand svg{width:15px;height:15px;opacity:.8}
+  .brand svg{width:15px;height:15px;max-width:15px;max-height:15px;opacity:.8;flex:0 0 15px}
   .brand .tag{letter-spacing:.02em;font-family:var(--sans);font-size:10.5px;color:var(--ivory-faint);border-left:1px solid var(--line);padding-left:9px;margin-left:2px}
   .rule{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:16px 0 24px}
   .screen{display:none;animation:fade .45s ease both}
@@ -99,14 +100,20 @@
   .btn.ghost:active{background:rgba(255,255,255,.04)}
   .btn-row{display:flex;gap:10px;margin-top:16px}
   .btn-row .btn{flex:1}
-  .consult-btn{display:block;text-align:center;text-decoration:none;margin-top:0;font-size:15px;letter-spacing:.02em;padding:17px 20px;box-shadow:0 14px 34px -20px rgba(138,63,63,.95)}
-  .sns-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-  .sns{display:block;text-align:center;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:11px 6px;font-size:11.5px;letter-spacing:.03em;color:var(--ivory-dim);background:rgba(255,255,255,.02)}
-  .sns:active{background:rgba(255,255,255,.06)}
+  .consult-btn{display:block;text-align:center;text-decoration:none;margin-top:0;font-size:15.5px;letter-spacing:.02em;padding:18px 20px;box-shadow:0 14px 34px -20px rgba(138,63,63,.95)}
+  /* SNS는 큰 버튼 옆에서 조용한 한 줄 링크로만 둔다 */
+  .sns-links{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px 7px;margin:15px 0 2px;font-size:10.5px;letter-spacing:.02em;line-height:1.4}
+  .sns-links a{color:rgba(233,226,211,.42);text-decoration:none;border-bottom:1px solid rgba(233,226,211,.12);padding-bottom:1px}
+  .sns-links a:active{color:rgba(233,226,211,.72);border-bottom-color:rgba(233,226,211,.3)}
+  .sns-links .dot{color:rgba(233,226,211,.18);font-size:9px}
   .consult-lead{text-align:center;font-size:12.5px;line-height:1.7;color:var(--ivory-dim);margin:16px 2px 8px;letter-spacing:.01em}
   .consult-note{text-align:center;font-family:var(--serif);font-size:13.5px;color:var(--ivory);margin:0 0 11px;letter-spacing:.02em}
   /* 체험판 결과 — 카카오 채널 버튼 위 작은 가격표 버튼과 메뉴판 팝업 */
   .price-btn{padding:11px 14px;font-size:12.5px;letter-spacing:.04em;margin:0 0 8px}
+  /* 조건부 카드 → 흐름 확인용 1장 더 뽑기 안내 */
+  .extra-box{margin:16px 0 0;padding:14px 14px 12px;border:1px solid rgba(203,186,141,.3);border-radius:14px;background:rgba(203,186,141,.07)}
+  .extra-lead{font-family:var(--serif);font-size:12.5px;line-height:1.75;color:rgba(233,226,211,.84);margin:0 0 11px;text-align:center;letter-spacing:.01em}
+  .extra-btn{font-size:13.5px;padding:13px 16px;letter-spacing:.02em;margin:0}
   .menu-modal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:18px}
   .menu-modal[hidden]{display:none}
   .menu-back{position:absolute;inset:0;background:rgba(8,7,6,.82);backdrop-filter:blur(3px)}
@@ -173,7 +180,7 @@
     box-shadow:0 6px 16px -8px rgba(0,0,0,.9);
   }
   .edge.show{opacity:1;transform:none;pointer-events:auto}
-  .edge svg{width:18px;height:18px}
+  .edge svg{width:18px;height:18px;max-width:18px;max-height:18px}
   .edge-l{left:6px}
   .edge-r{right:6px}
 
@@ -246,7 +253,7 @@
 <div class="app">
   <header class="top">
     <div class="brand">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 2.4a10 10 0 1 0 6 15.2A8 8 0 0 1 15.6 2.4z" fill="#e9e2d3"/></svg>
+      <svg width="15" height="15" viewBox="0 0 24 24" style="width:15px;height:15px" aria-hidden="true" focusable="false"><path d="M15.6 2.4a10 10 0 1 0 6 15.2A8 8 0 0 1 15.6 2.4z" fill="#e9e2d3"/></svg>
       <span>HANITAROT</span>
       <span class="tag">타로 심리 상담</span>
     </div>
@@ -303,8 +310,8 @@
     <div class="question" id="q-line" hidden></div>
     <div class="spread-outer">
       <div class="spread-wrap" id="spreadWrap"><div class="spread" id="spread"></div></div>
-      <button class="edge edge-l" id="edgeL" type="button" aria-label="왼쪽 카드 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <button class="edge edge-r" id="edgeR" type="button" aria-label="오른쪽 카드 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="edge edge-l" id="edgeL" type="button" aria-label="왼쪽 카드 보기"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="edge edge-r" id="edgeR" type="button" aria-label="오른쪽 카드 보기"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
     <div class="spread-ind" id="spreadInd">
       <span class="ind-num" id="indNum">1 / 78</span>
@@ -327,17 +334,22 @@
     <div class="revealed" id="revealed"></div>
     <!-- 화선 오라클 간단 리딩 (체험판은 바로, 상담 링크는 상담사 콘솔에서) -->
     <section class="hw-read" id="reading" hidden></section>
+    <!-- 첫 카드가 조건부면 흐름 확인용 1장 추가 뽑기 -->
+    <div class="extra-box" id="extra-box" hidden>
+      <p class="extra-lead" id="extra-lead">조건부 카드가 나와 결론이 갈렸어요 — 흐름 확인을 위해 1장을 더 뽑아 주세요</p>
+      <button class="btn accent extra-btn" id="btn-extra" type="button">흐름 확인용 1장 더 뽑기</button>
+    </div>
     <!-- 체험판 → 본 상담 유도 -->
     <div id="consult-box" hidden>
       <p class="consult-lead" id="consult-lead">내 실제 상황·상대 속마음까지 정확히 짚어 보려면 본 상담에서 이어집니다</p>
       <p class="consult-note" id="consult-note">더 궁금하면 채널 누르기</p>
       <button class="btn ghost price-btn" id="btn-price" type="button">상담 가격표 보기</button>
       <a class="btn accent consult-btn" id="btn-consult" href="http://pf.kakao.com/_HuttG" target="_blank" rel="noopener noreferrer">카카오톡 채널 상담하기</a>
-      <div class="sns-grid">
-        <a class="sns" href="https://www.instagram.com/lhan21_h/" target="_blank" rel="noopener noreferrer">인스타 · 본계</a>
-        <a class="sns" href="https://www.instagram.com/hanitaro_t_21/" target="_blank" rel="noopener noreferrer">인스타 · 타로후기</a>
-        <a class="sns" href="https://www.threads.com/@lhan21_h" target="_blank" rel="noopener noreferrer">스레드 · 본계</a>
-        <a class="sns" href="https://www.threads.com/@hanitaro_t_21" target="_blank" rel="noopener noreferrer">스레드 · 타로</a>
+      <div class="sns-links">
+        <a href="https://www.instagram.com/lhan21_h/" target="_blank" rel="noopener noreferrer">인스타 · 본계</a><span class="dot" aria-hidden="true">·</span>
+        <a href="https://www.instagram.com/hanitaro_t_21/" target="_blank" rel="noopener noreferrer">인스타 · 타로후기</a><span class="dot" aria-hidden="true">·</span>
+        <a href="https://www.threads.com/@lhan21_h" target="_blank" rel="noopener noreferrer">스레드 · 본계</a><span class="dot" aria-hidden="true">·</span>
+        <a href="https://www.threads.com/@hanitaro_t_21" target="_blank" rel="noopener noreferrer">스레드 · 타로</a>
       </div>
     </div>
 
@@ -466,7 +478,9 @@
     minPick: 3,
     last: null,
     sent: false,         // 지금 뽑은 카드를 전달했는지
-    takenIdx: []
+    takenIdx: [],
+    extraUsed: false,    // 조건부 카드로 흐름 확인용 1장을 더 뽑았는지(1회 한정)
+    extraOffer: false    // 결과 화면에 '1장 더 뽑기' 안내를 띄울지
   };
 
   var el = function(id){ return document.getElementById(id); };
@@ -1001,10 +1015,41 @@
   function finishSend(ok){
     renderResult();
     setDone(ok);
+    state.extraOffer = canOfferExtra();
+    if(el('extra-box')) el('extra-box').hidden = !state.extraOffer;
     if(el('consult-box')) el('consult-box').hidden = !guest();
     show('result');
     if(ok === false){ el('btn-retry').hidden = false; el('btn-retry').disabled = false; }
   }
+
+  /* 체험판 화선 1장에서 첫 카드가 조건부면 흐름 확인용 1장을 더 뽑게 한다(최대 2장, 1회 한정) */
+  function canOfferExtra(){
+    return guest() && state.deck === 'hwaseon' && state.base.length === 1 &&
+      !!state.base[0] && state.base[0].verdict === '조건부' && !state.extraUsed;
+  }
+
+  /* 결과 화면의 '1장 더 뽑기' — 이미 뽑은 카드는 트레이에 두고 2장째만 고르게 한다 */
+  function beginExtra(){
+    if(!state.extraOffer) return;
+    state.extraUsed = true;
+    state.extraOffer = false;
+    if(el('extra-box')) el('extra-box').hidden = true;
+    if(el('reading')){ el('reading').hidden = true; el('reading').innerHTML = ''; }
+    state.baseCount = 2;
+    state.limit = 2;
+    state.minPick = 2;
+    el('c-total').textContent = '2';
+    el('c-now').textContent = String(state.picked.length);
+    el('greet').textContent = (state.name ? withNim(state.name) + ', ' : '') + '한 장만 더 골라주세요';
+    el('hint').textContent = '조건부 카드가 나와 흐름 확인을 위해 1장 더 뽑아 주세요';
+    el('btn-send').textContent = sendLabel();
+    el('btn-send').disabled = true;
+    renderTray();
+    show('draw');
+    buildSpread();
+    toast('1장 더 뽑으면 흐름이 잡혀요');
+  }
+  if(el('btn-extra')) el('btn-extra').addEventListener('click', beginExtra);
 
   function setDone(ok){
     if(ok === true){
@@ -1166,6 +1211,9 @@
     el('q-line').textContent = '';
     el('done-title').textContent = guest() ? '뽑은 카드' : '전달 완료';
     el('done-sub').textContent = guest() ? '결과를 확인해 보세요' : '카드가 상담사에게 전달되었습니다';
+    state.extraUsed = false;
+    state.extraOffer = false;
+    if(el('extra-box')) el('extra-box').hidden = true;
     if(el('consult-box')) el('consult-box').hidden = true;
   }
 

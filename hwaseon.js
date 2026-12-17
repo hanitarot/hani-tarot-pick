@@ -388,6 +388,9 @@
     '.hw-sec li{position:relative;padding-left:9px;font-size:11.5px;line-height:1.72;color:rgba(233,226,211,.66);margin:0 0 3px}',
     '.hw-sec li::before{content:"";position:absolute;left:0;top:.68em;width:3px;height:3px;border-radius:50%;background:rgba(233,226,211,.34)}',
     '.hw-sec li b{color:rgba(233,226,211,.9);font-weight:400}',
+    '.hw-sec.big li{font-size:12.6px;line-height:1.82;color:rgba(233,226,211,.8);margin:0 0 7px;padding-left:10px}',
+    '.hw-sec.big li::before{top:.78em}',
+    '.hw-sec.big li b{color:#efe8d8}',
     '.hw-cards{margin-top:14px;border-top:1px solid rgba(233,226,211,.12);padding-top:12px}',
     '.hw-cards-sum{cursor:pointer;font-size:11px;letter-spacing:.06em;color:rgba(233,226,211,.55);list-style:none;padding:2px 0}',
     '.hw-cards-sum::-webkit-details-marker{display:none}',
@@ -425,14 +428,19 @@
     return e;
   }
 
-  function section(box, title, items) {
+  function section(box, title, items, big) {
     if (!items || !items.length) return;
-    var sec = el('div', 'hw-sec');
+    var sec = el('div', 'hw-sec' + (big ? ' big' : ''));
     sec.appendChild(el('h4', null, title));
     var ul = el('ul');
     items.forEach(function (t) {
       var li = el('li');
-      li.appendChild(document.createTextNode(t));
+      if (t && typeof t === 'object') {          // {b: 라벨, t: 문장}
+        if (t.b) li.appendChild(el('b', null, t.b));
+        if (t.t) li.appendChild(document.createTextNode((t.b ? ' · ' : '') + t.t));
+      } else {
+        li.appendChild(document.createTextNode(t));
+      }
       ul.appendChild(li);
     });
     sec.appendChild(ul);
@@ -440,6 +448,65 @@
   }
 
   function verdictClass(v) { return v === 'YES' ? 'yes' : v === 'NO' ? 'no' : 'cond'; }
+
+  /* 카드 한 줄 핵심 — 괄호는 '·'로 펴고 백틱은 없애 읽히게 한다 */
+  function coreOf(c) {
+    var m = (c.meaning || c.keyword || '').trim();
+    m = m.replace(/\s*\(([^)]*)\)/g, ' · $1').replace(/`/g, '').replace(/\s+/g, ' ').trim();
+    return m;
+  }
+  function plain(s) { return String(s || '').replace(/[`*]/g, '').replace(/\s+/g, ' ').trim(); }
+  /* 맛보기용 문장 — 긴 괄호 설명은 덜어내 한 줄로 읽히게 한다 */
+  function readText(s) {
+    var t = plain(s);
+    if (t.length > 60) {
+      var cut = t.replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+      if (cut.length >= 10) t = cut;
+    }
+    return t;
+  }
+
+  /* 체험판 1~2장 포인트 — 판정 등급을 드러내지 않고 방향만 말한다 (주제 × 흐름) */
+  var GUIDE = {
+    all:     { yes: '전체로는 열린 쪽 — 미뤄 둔 한 가지를 지금 꺼내면 흐름이 붙어요',
+               no: '전체로는 닫힌 쪽 — 새로 벌이기보다 지금 가진 걸 지키는 쪽이 낫습니다',
+               hold: '카드 한 장으로는 결론이 갈리는 자리 — 한 장 더 뽑으면 방향이 잡혀요' },
+    contact: { yes: '연락은 닿는 쪽 — 길게 쓰지 말고 한 줄 안부로 문만 열어 두세요',
+               no: '연락은 이 카드에서 닫힌 쪽 — 연락을 늘릴수록 소모만 남습니다',
+               hold: '연락이 오갈지 갈리는 자리 — 지금 보내는 한 통이 방향을 바꿔요' },
+    reunion: { yes: '재회는 열린 쪽이지만 상대가 움직여야 성립하는 조건 — 내가 먼저 조건을 맞추려 하지 마세요',
+               no: '재회 문은 닫힌 쪽 — 연락부터 다시 트기보다 내 생활을 먼저 세우는 게 순서예요',
+               hold: '재회는 아직 갈리는 중 — 한 장 더 뽑으면 어느 쪽으로 기우는지 보여요' },
+    mind:    { yes: '상대 마음은 열려 있는 쪽 — 말보다 행동에서 먼저 드러납니다',
+               no: '상대 속내는 닫힌 쪽 — 달래려 들면 오히려 계산으로 읽혀요',
+               hold: '겉으로 보이는 것과 속이 다를 수 있는 자리 — 확인하지 않으면 내 추측만 남습니다' },
+    newlove: { yes: '새 인연은 들어오는 쪽 — 자리를 만들어 두면 만남이 붙어요',
+               no: '지금은 새 인연이 스쳐 가는 시기 — 억지로 잡으려 하면 오래 못 갑니다',
+               hold: '새 인연이 붙을지 갈리는 자리 — 내가 나설지 기다릴지가 결과를 가릅니다' },
+    couple:  { yes: '관계는 버티는 쪽 — 지금은 크게 건드리지 말고 생활 리듬을 맞추는 게 이득이에요',
+               no: '관계가 흔들리는 쪽 — 말로 풀려 하기보다 한 번 떨어져서 보는 게 낫습니다',
+               hold: '관계가 갈리는 자리 — 지금 한마디가 방향을 정합니다' },
+    money:   { yes: '돈은 들어오는 쪽 — 들어올 자리는 잡되 새 지출은 미루세요',
+               no: '돈이 새는 쪽 — 결제 전에 한 번 더 보고, 빌려주는 돈은 없다고 보세요',
+               hold: '금전은 갈리는 자리 — 들어올 돈과 나갈 돈을 따로 계산해 보세요' },
+    work:    { yes: '일은 풀리는 쪽 — 지금 잡은 자리나 제안은 밀고 나가도 됩니다',
+               no: '일은 막히는 쪽 — 지금 옮기거나 새로 벌이면 손실이 먼저 옵니다',
+               hold: '일은 갈리는 자리 — 결정을 미루고 조건부터 확인하세요' }
+  };
+
+  /* 질문 주제 라벨 — 리딩 줄 앞에 붙는 짧은 이름 */
+  var LBL = { all: '종합', contact: '연락운', reunion: '재회', mind: '속마음',
+              newlove: '새로운 연애', couple: '연애 중', money: '금전', work: '직장/일' };
+
+  /* 질문 주제에 맞는 카드 문장 고르기 (1~2장 맛보기용) — 종합은 속마음, 없으면 첫 문장 */
+  function readOf(c, subject) {
+    if (subjectKey(subject) === 'all') return mindRead(c) || (c.reads || [])[0] || null;
+    var r = readFor(c, subject);
+    if (r && r.k) return r;
+    var rs = c.reads || [];
+    for (var i = 0; i < rs.length; i++) if (rs[i].k) return rs[i];
+    return r || rs[0] || null;
+  }
 
   /* 질문 주제에 맞는 카드 리딩 한 줄 고르기 (1장 맛보기용) */
   function readFor(c, subject) {
@@ -511,25 +578,41 @@
       if (!noV) top0.appendChild(el('span', 'hw-verdict ' + a.tone, (cards.length === 1 ? '' : '종합 ') + a.final));
       box.appendChild(top0);
       if (!noV) box.appendChild(el('p', 'hw-reason', a.reason));
-      if (cards.length === 1) {
-        /* 1장 맛보기 — 질문 주제에 맞는 1~2줄 + 조건부면 본 상담 안내 */
+      if (cards.length <= 2) {
+        /* 맛보기 — 카드 핵심 + 주제별 흐름 + 포인트로 2~3줄 (2장이면 두 장 조합까지 한 줄 더) */
         var o0 = a.cards[0], c0 = o0.c;
-        if (!noV) box.querySelector('.hw-reason').textContent =
-          c0.name + ' — ' + c0.verdict + (c0.grade ? ' · ' + c0.grade : '') + (c0.keyword ? ' · ' + c0.keyword : '');
-        var r0 = readFor(c0, opts.subject);
-        var specific = subjectKey(opts.subject) !== 'all' && !!a.axisTitle;
-        var one = [];
-        if (r0) one.push(specific ? r0.t : ((r0.k ? r0.k + ' — ' : '') + r0.t));
-        else one.push('핵심 — ' + (c0.keyword || c0.meaning || c0.name));
-        var oneTitle = specific ? a.axisTitle + ' 한 줄' : '카드가 말하는 것';
-        section(box, oneTitle, one.slice(0, 2));
-        if (o0.base === '조건부') {
-          section(box, '조건부 카드', ['이 카드는 주변 흐름에 따라 달라질 수 있어요 — 본 상담에서 전체 흐름을 확인하는 게 좋습니다.']);
-        } else if (QUALITY[c0.num]) {
-          section(box, '주의', [QUALITY[c0.num]]);
-        } else if (!noV && c0.verdict === 'NO' && c0.grade === '치명타') {
-          section(box, '주의', ['치명타·단절 카드 — 일반 장애와 등급이 다르게 읽는다.']);
+        var sKey = subjectKey(opts.subject);
+        if (!GUIDE[sKey]) sKey = 'all';
+        var g = GUIDE[sKey] || GUIDE.all;
+        var toneOf = function (o) { return o.res === 'YES' ? 'yes' : o.res === 'NO' ? 'no' : 'hold'; };
+        if (!noV) {
+          var rsn = box.querySelector('.hw-reason');
+          if (rsn) rsn.textContent = c0.name + ' — ' + c0.verdict + (c0.grade ? ' · ' + c0.grade : '') + (c0.keyword ? ' · ' + c0.keyword : '');
         }
+        var lines = [{ t: coreOf(c0) }];
+        if (cards.length === 2) {
+          var o1 = a.cards[1], c1 = o1.c;
+          var comb = o0.branch || o1.branch || coreOf(c1);
+          lines.push({ t: '거기에 ' + c1.name + '까지 붙어 — ' + comb });
+        }
+        if (sKey === 'all') {
+          var rA = readOf(c0, 'contact');
+          if (rA) lines.push({ b: LBL.contact, t: readText(rA.t) });
+          if (cards.length === 1) {
+            var rB = readOf(c0, 'mind');
+            if (rB && rB !== rA) lines.push({ b: LBL.mind, t: readText(rB.t) });
+          }
+        } else {
+          var r0 = readOf(c0, sKey);
+          if (r0) lines.push({ b: LBL[sKey] || r0.k, t: readText(r0.t) });
+        }
+        lines.push({ t: g[toneOf(o0)] });
+        var rTitle = (sKey === 'all')
+          ? (cards.length === 2 ? '두 장이 말하는 것' : '카드가 말하는 것')
+          : a.axisTitle + ' 흐름';
+        section(box, rTitle, lines, true);
+        if (QUALITY[c0.num]) section(box, '주의', [QUALITY[c0.num]]);
+        else if (!noV && c0.verdict === 'NO' && c0.grade === '치명타') section(box, '주의', ['치명타·단절 카드 — 일반 장애와 등급이 다르게 읽는다.']);
         return a;
       }
       var compact = a.cards.map(function (o) {
@@ -573,6 +656,8 @@
     SUBJECTS: SUBJECTS,
     axisOf: axisOf,
     subjectKey: subjectKey,
+    readOf: readOf,
+    coreOf: coreOf,
     COND_NUMS: COND_NUMS,
     STRONG_NO: STRONG_NO
   };
