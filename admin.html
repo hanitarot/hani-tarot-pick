@@ -150,6 +150,9 @@
     .entry{padding:15px 10px 13px}
   }
   .tag{display:inline-block;margin-left:7px;padding:2px 7px;border-radius:999px;border:1px solid rgba(138,63,63,.7);background:rgba(138,63,63,.18);color:#e0bcbc;font-family:var(--sans);font-size:9.5px;letter-spacing:.1em;vertical-align:middle}
+  /* 체험판(공개 링크) 수신 — 유료 상담 기록과 한눈에 구분되게 금빛 배지 */
+  .tag.trial{border-color:rgba(203,186,141,.85);background:rgba(203,186,141,.22);color:#ecd9a8;letter-spacing:.08em}
+  .tag.subj{border-color:rgba(233,226,211,.3);background:rgba(233,226,211,.07);color:rgba(233,226,211,.72)}
   .hintline{font-size:11px;line-height:1.65;color:var(--ivory-faint);letter-spacing:.02em;margin:8px 1px 0}
   .empty{color:var(--ivory-faint);font-size:12.5px;line-height:1.9;text-align:center;padding:26px 10px;letter-spacing:.02em}
   .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);background:rgba(233,226,211,.94);color:#15161a;font-size:12.5px;padding:11px 18px;border-radius:999px;opacity:0;transition:.28s;pointer-events:none;z-index:60}
@@ -310,6 +313,7 @@
     <div class="warnbox" id="topicWarn" hidden></div>
     <div class="btnrow" style="align-items:center;margin-top:16px">
       <span class="toggle"><input type="checkbox" id="sound"><i></i>새 카드 알림음</span>
+      <span class="toggle"><input type="checkbox" id="trialFeed" checked><i></i>체험판 수신</span>
       <button class="dim" id="btn-test" style="flex:0 0 auto">테스트 전송</button>
       <button class="dim" id="btn-clear" style="flex:0 0 auto">기록 삭제</button>
     </div>
@@ -382,6 +386,7 @@
 (function(){
   "use strict";
   var LS_TOPIC = 'ht_topic', LS_HISTORY = 'ht_history', LS_SOUND = 'ht_sound', LS_SEEN = 'ht_seen';
+  var LS_TRIAL = 'ht_trial';   // 체험판 피드 수신 ON/OFF (기본 ON)
   var el = function(id){ return document.getElementById(id); };
   var PATH = location.pathname.replace(/admin\.html?$/,'');
   var BASE = location.origin + PATH;
@@ -596,10 +601,21 @@
       d.className = 'entry' + (i === 0 && h._fresh ? ' fresh' : '');
       var top = document.createElement('div'); top.className = 'entry-top';
       var who = document.createElement('div'); who.className = 'who';
-      who.textContent = h.name ? h.name : '이름 없음';
+      who.textContent = h.trial ? '체험판 방문' : (h.name ? h.name : '이름 없음');
+      if(h.trial){
+        var tt = document.createElement('span'); tt.className = 'tag trial'; tt.textContent = '체험판';
+        who.appendChild(tt);
+      }
       if(h.deck === 'hwaseon'){
         var dtag = document.createElement('span'); dtag.className = 'tag'; dtag.textContent = '화선';
         who.appendChild(dtag);
+      }
+      if(h.subject && h.subject !== 'all' && window.HWASEON){
+        var st = document.createElement('span'); st.className = 'tag subj';
+        var sl = '종합';
+        (HWASEON.SUBJECTS || []).forEach(function(s){ if(s.k === h.subject) sl = s.t; });
+        st.textContent = '주제 · ' + sl + (h.trial ? ' (질문 맞춤)' : '');
+        who.appendChild(st);
       }
       if(h.kind === 'extra' || h._extraAt){
         var tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = '추가카드';
@@ -676,12 +692,16 @@
 
       var extraN = extra.length;
       var remainExtra = EXTRAS_MAX - extraN;
-      /* 화선 오라클 — 뽑힌 배열의 상세 해석·조합 판독을 기록 아래에 바로 붙인다 */
+      /* 화선 오라클 — 뽑힌 배열의 상세 해석·조합 판독을 기록 아래에 바로 붙인다.
+         체험판 기록은 내담자가 본 간단 리딩 그대로 보여 준다. */
       if(h.deck === 'hwaseon' && base.length && window.HWASEON){
         var readBox = document.createElement('div');
         readBox.className = 'hw-read';
         d.appendChild(readBox);
-        try{ HWASEON.render(readBox, base, { question: h.question || '', mode: 'console', collapse: true }); }
+        try{
+          if(h.trial) HWASEON.render(readBox, base, { question: h.question || '', subject: h.subject || 'all', compact: true, noVerdict: true, title: '체험판 간단 리딩' });
+          else HWASEON.render(readBox, base, { question: h.question || '', subject: h.subject || 'all', mode: 'console', collapse: true });
+        }
         catch(e){ if(readBox.parentNode) readBox.parentNode.removeChild(readBox); }
       }
       if(base.length && remainExtra > 0){
@@ -810,12 +830,13 @@
 
   function noteTime(sec){ return parseInt(sec, 10) || 0; }
 
-  /* 메시지 한 건 처리. 같은 메시지(같은 sid·ts)는 버린다. */
-  function ingest(id, raw, sec){
+  /* 메시지 한 건 처리. 같은 메시지(같은 sid·ts)는 버린다. source='trial' 이면 체험판 피드에서 온 것 */
+  function ingest(id, raw, sec, source){
     if(!id || seen[id]) return false;
     var data;
     try{ data = JSON.parse(raw); }catch(e){ return false; }
     if(!data || data.app !== 'hanitarot-pick') return false;
+    if(source === 'trial' && !trialOn) return false;        // 체험판 수신을 끈 상태
     for(var i = 0; i < history.length; i++){
       if(history[i] && history[i].id === id){ rememberSeen(id); return false; }
     }
@@ -840,17 +861,46 @@
     rtTopic = topic;
     setStatus('접속 중', 'wait');
     rt = HANITRANSPORT.subscribe(topic, function(text, sec){
-      ingest(messageId(text, sec), text, sec);
+      ingest(messageId(text, sec), text, sec, 'private');
     }, function(state, broker){
       if(state === 'on') setStatus('실시간 수신 중', 'on');
       else if(state === 'wait') setStatus('재연결 중', 'wait');
       else setStatus('일부 브로커 끊김', 'err');
     });
   }
+
+  /* ---------- 체험판 피드 (공개 링크 index.html 에서 뽑은 카드) ----------
+     비밀 토픽과 별개인 고정 토픽을 함께 듣는다. 기본 ON, 화면에서 끌 수 있다. */
+  var trialOn = localStorage.getItem(LS_TRIAL) !== '0';
+  var rtTrial = null;
+
+  function trialTopic(){ return (window.HANITRANSPORT && HANITRANSPORT.TRIAL_TOPIC) || 'trial-feed-2026'; }
+
+  function connectTrial(){
+    if(!trialOn){
+      if(rtTrial){ try{ rtTrial.close(); }catch(e){} rtTrial = null; }
+      return;
+    }
+    if(rtTrial || !window.HANITRANSPORT) return;
+    rtTrial = HANITRANSPORT.subscribe(trialTopic(), function(text, sec){
+      ingest(messageId(text, sec), text, sec, 'trial');
+    }, function(){});
+  }
+
+  if(el('trialFeed')){
+    el('trialFeed').checked = trialOn;
+    el('trialFeed').addEventListener('change', function(){
+      trialOn = this.checked;
+      localStorage.setItem(LS_TRIAL, trialOn ? '1' : '0');
+      connectTrial();
+      toast(trialOn ? '체험판 카드도 함께 받습니다' : '체험판 수신을 껐어요');
+    });
+  }
   function pollNow(){ if(rtTopic !== topic) connect(); }   // 토픽이 바뀌었으면 다시 붙는다
   function wake(){
     if(document.hidden) return;
     if(rtTopic !== topic) connect();
+    connectTrial();
   }
   function setStatus(text, kind){
     el('statusText').textContent = text;
@@ -859,6 +909,26 @@
   }
 
   function onCard(entry){
+    /* 체험판 — 같은 세션(sid)에서 1장 → 2장으로 다시 오면 새 기록을 만들지 않고 그 기록을 갱신한다 */
+    if(entry.trial && entry.sid){
+      for(var t = 0; t < history.length; t++){
+        if(history[t] && history[t].trial && history[t].sid === entry.sid){
+          var rec = history[t];
+          if(entry.cards && entry.cards.length) rec.cards = entry.cards;
+          if(entry.question) rec.question = entry.question;
+          if(entry.subject) rec.subject = entry.subject;
+          if(entry.reading) rec.reading = entry.reading;
+          rec.count = entry.count || (rec.cards || []).length;
+          rec.ts = entry.ts;
+          rec._extraAt = entry.ts;
+          rec._fresh = true;
+          history.splice(t, 1);
+          history.unshift(rec);
+          saveHistory(); renderFeed();
+          return;
+        }
+      }
+    }
     if(entry.kind === 'extra' && entry.sid){
       var target = null;
       for(var i = 0; i < history.length; i++){
@@ -882,10 +952,17 @@
     entry._fresh = true;
     history.unshift(entry);
     if(history.length > 80) history.length = 80;
+    /* 공개 체험판 기록은 많이 들어오므로 최근 40건만 남긴다 */
+    var trialKept = 0;
+    history = history.filter(function(h){
+      if(!h.trial) return true;
+      trialKept++;
+      return trialKept <= 40;
+    });
     saveHistory();
     renderFeed();
     if(soundOn) chime();
-    document.title = '● ' + (entry.name || '새 카드') + ' · HANITARoT';
+    if(!entry.trial) document.title = '● ' + (entry.name || '새 카드') + ' · HANITARoT';
   }
 
   /* ---------- 내가 추가카드 뽑기 (상담사 직접 뽑기) ---------- */
@@ -1177,6 +1254,7 @@
   loadHistory();
   renderSpreadSelect();
   connect();
+  connectTrial();
 
   /* 화면 복귀(앱 전환·탭 전환·뒤로가기 캐시·포커스·네트워크 복구)마다 연결을 확인한다 */
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) wake(); });

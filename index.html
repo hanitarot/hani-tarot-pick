@@ -378,9 +378,9 @@
       <button class="btn ghost price-btn" id="btn-price" type="button">상담 가격표 보기</button>
       <a class="btn accent consult-btn" id="btn-consult" href="http://pf.kakao.com/_HuttG" target="_blank" rel="noopener noreferrer">카카오톡 채널 상담하기</a>
       <div class="sns-links">
-        <a href="https://www.instagram.com/lhan21_h/" target="_blank" rel="noopener noreferrer">인스타 · 본계</a><span class="dot" aria-hidden="true">·</span>
+        <a href="https://www.instagram.com/lhan21_h/" target="_blank" rel="noopener noreferrer">인스타 · 개인</a><span class="dot" aria-hidden="true">·</span>
         <a href="https://www.instagram.com/hanitaro_t_21/" target="_blank" rel="noopener noreferrer">인스타 · 타로후기</a><span class="dot" aria-hidden="true">·</span>
-        <a href="https://www.threads.com/@lhan21_h" target="_blank" rel="noopener noreferrer">스레드 · 본계</a><span class="dot" aria-hidden="true">·</span>
+        <a href="https://www.threads.com/@lhan21_h" target="_blank" rel="noopener noreferrer">스레드 · 개인</a><span class="dot" aria-hidden="true">·</span>
         <a href="https://www.threads.com/@hanitaro_t_21" target="_blank" rel="noopener noreferrer">스레드 · 타로</a>
       </div>
     </div>
@@ -1031,12 +1031,38 @@
     transmit(data);
   }
 
+  /* 체험판(비밀 토픽 없는 공개 링크) — 뽑은 카드를 상담사 콘솔로 조용히 흘려보낸다.
+     내담자 화면에는 전송 중·완료 같은 표시를 내지 않고, 실패해도 결과 화면은 그대로 뜨다. */
+  function publishTrialFeed(data){
+    if(!window.HANITRANSPORT || !HANITRANSPORT.publish) return;
+    var topic = HANITRANSPORT.TRIAL_TOPIC;
+    if(!topic) return;
+    var out = {
+      app:'hanitarot-pick', v:2, kind:'trial', trial:true,
+      deck: data.deck, spread: data.spread, sid: data.sid,
+      name: state.name || '', question: data.question || '',
+      subject: 'all', count: data.count, cards: data.cards,
+      reading: '', ts: data.ts, tz: data.tz
+    };
+    if(state.deck === 'hwaseon' && window.HWASEON && HWASEON.brief){
+      try{
+        var b = HWASEON.brief(state.base, { question: data.question, subject: state.subject });
+        if(b){
+          out.subject = b.subject || 'all';
+          out.readingTitle = b.title || '';
+          out.reading = (b.lines || []).join(' / ');
+        }
+      }catch(e){}
+    }
+    try{ HANITRANSPORT.publish(topic, JSON.stringify(out)); }catch(e){}
+  }
+
   /* 전달 — 공개 MQTT(WSS) 브로커로 JSON 한 건을 보낸다(transport.js) */
   function transmit(data){
     el('btn-send').disabled = true;
     el('btn-retry').disabled = true;
 
-    if(!state.topic){ finishSend(null); return; }
+    if(!state.topic){ publishTrialFeed(data); finishSend(null); return; }
     if(!window.HANITRANSPORT){ finishSend(false); return; }
 
     HANITRANSPORT.publish(state.topic, JSON.stringify(data)).then(function(ok){
@@ -1184,21 +1210,26 @@
   }
 
   /* 결과 화면 상단 — 내가 입력한 질문 원문(과 고른 주제)을 그대로 되살린다
+     주제 칩을 '종합'으로 둔 채 질문만 적었으면, 질문 키워드로 붙은 주제를 '(질문 맞춤)'으로 알린다.
      사용자 입력은 textContent로만 넣는다 */
   function renderAsk(){
     var box = el('ask-box');
     if(!box) return;
     var q = (state.question || '').trim();
     var hw = state.deck === 'hwaseon';
+    var picked = hw && window.HWASEON ? HWASEON.subjectKey(state.subject) : (state.subject || 'all');
+    var eff = picked;
+    if(hw && window.HWASEON && HWASEON.resolveSubject) eff = HWASEON.resolveSubject(picked, q);
+    var auto = hw && picked === 'all' && eff !== 'all';   // 질문 키워드로 자동으로 붙은 주제
     var tag = el('ask-tag'), qe = el('ask-q');
-    /* 질문이 있으면 주제는 '종합'일 때 굳이 덧붙이지 않는다 */
-    var showTag = hw && (!q || state.subject !== 'all');
+    /* 질문이 있으면 주제는 '종합'일 때 굳이 덧붙이지 않는다 — 자동 매칭된 경우에는 알려 준다 */
+    var showTag = hw && eff !== 'all';
     if(!q && !showTag){ box.hidden = true; return; }
     box.hidden = false;
     box.classList.toggle('solo', !q);
     if(tag){
       tag.hidden = !showTag;
-      tag.textContent = showTag ? '질문 주제 · ' + subjectLabel(state.subject) : '';
+      tag.textContent = showTag ? '질문 주제 · ' + subjectLabel(eff) + (auto ? ' (질문 맞춤)' : '') : '';
     }
     if(qe){
       qe.hidden = !q;
@@ -1211,6 +1242,13 @@
     var q = (state.question || '').trim();
     if(q){
       var t = q.length > 28 ? q.slice(0, 28).replace(/\s+$/, '') + '\u2026' : q;
+      var tail = '';
+      if(state.deck === 'hwaseon' && window.HWASEON && HWASEON.resolveSubject){
+        var picked = HWASEON.subjectKey(state.subject);
+        var eff = HWASEON.resolveSubject(picked, q);
+        if(picked === 'all' && eff !== 'all') tail = ' · ' + subjectLabel(eff) + ' 주제로 읽었어요';
+      }
+      if(tail) return '\u201C' + t + '\u201D' + tail;
       return '\u201C' + t + '\u201D 기준으로 읽었어요';
     }
     if(state.deck === 'hwaseon' && state.subject && state.subject !== 'all'){

@@ -8,6 +8,9 @@
   'use strict';
 
   var PREFIX = 'hanitarot/';
+  /* 체험판(공개 링크) 카드 뽑기가 흘러가는 고정 토픽 — 상담사 콘솔이 함께 듣는다.
+     링크에 실리는 비밀 토픽과 달리 고정값이라 브로커에는 'hanitarot/<TRIAL_TOPIC>' 로 올라간다. */
+  var TRIAL_TOPIC = 'trial-feed-2026';
   /* 443 포트가 열려 있지 않은 망도 있어 먼저 시도하고, 나머지는 동시에 붙여 둔다 */
   var BROKERS = [
     { url: 'wss://mqtt.eclipseprojects.io/mqtt', name: 'eclipse' },
@@ -100,6 +103,7 @@
     publish: publish,
     subscribe: subscribe,
     topicOf: topicOf,
+    TRIAL_TOPIC: TRIAL_TOPIC,
     BROKERS: BROKERS
   };
 })();

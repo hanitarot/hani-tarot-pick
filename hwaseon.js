@@ -354,22 +354,75 @@
     return SUBJ_ALIAS[s] || s;
   }
 
+  /* ---------- 질문 키워드 → 주제 자동 매칭 ----------
+     주제 칩을 '종합'으로 둔 채 질문만 적었을 때, 문장의 키워드로 어느 축(직장/일·금전·연락운…)으로
+     읽을지 정한다. 주제를 직접 고른 경우에는 쓰지 않는다 — 고른 주제가 언제나 우선이다.
+     한 낱말이 여러 축에 걸리므로 점수를 더해 가장 높은 축을 고르고, 동점이면 아래 배열 순서를 따른다. */
+  var Q_SIGNALS = [
+    /* 속마음 — 상대의 속내를 직접 물은 경우가 가장 먼저다 ('남친 속마음' → 연애 중이 아니라 속마음) */
+    { k:'mind', w:5, re:/속마음|속내|어장/ },
+    { k:'mind', w:4, re:/무슨 ?생각|어떤 ?생각|진심|마음일까|날 ?어떻게|나를 ?어떻게|좋아하(?:는지|는 ?걸|는 ?마음|냐|니|실까|는 ?건지)/ },
+    { k:'mind', w:3, re:/어떻게 ?생각|마음이 ?있|관심이 ?있|관심 ?있는/ },
+    /* 연락운 */
+    { k:'contact', w:5, re:/읽씹|안읽씹|차단/ },
+    { k:'contact', w:4, re:/연락|답장|카톡|문자/ },
+    { k:'contact', w:3, re:/전화|디엠|DM|dm|메시지|톡 ?보/ },
+    /* 재회 */
+    { k:'reunion', w:5, re:/재회|재결합|복연/ },
+    { k:'reunion', w:4, re:/전남친|전여친|전 ?애인|전 ?연인|다시 ?만나|돌아올|돌아오/ },
+    { k:'reunion', w:3, re:/헤어|이별/ },
+    /* 직장·일 */
+    { k:'work', w:5, re:/이직|퇴사|퇴직|취업|취직|진로/ },
+    { k:'work', w:4, re:/면접|합격|직장|승진|창업|사업/ },
+    { k:'work', w:3, re:/회사|부서|시험|알바|일자리|연봉|야근/ },
+    { k:'work', w:2, re:/상사|동료|팀장|업무|출근|공부/ },
+    /* 금전 */
+    { k:'money', w:5, re:/금전|재물/ },
+    { k:'money', w:4, re:/돈|월급|투자|주식|코인|대출/ },
+    { k:'money', w:3, re:/수입|보너스|부동산|매매|빚|수익|장사|매출|용돈|재테크/ },
+    { k:'money', w:2, re:/계약|카드값|지출|저축/ },
+    /* 연애 중 */
+    { k:'couple', w:5, re:/권태|양다리|바람 ?피|동거|우리 ?사이|연애 ?중/ },
+    { k:'couple', w:4, re:/남자친구|여자친구|남친|여친|애인|연인/ },
+    { k:'couple', w:3, re:/사귀|커플|결혼|싸웠|다퉜|다퉈|화해/ },
+    /* 새로운 연애 */
+    { k:'newlove', w:5, re:/소개팅|짝사랑|썸/ },
+    { k:'newlove', w:4, re:/새 ?인연|새로운 ?사람|새 ?사람|솔로/ },
+    { k:'newlove', w:3, re:/고백|인연|연애|만남/ }
+  ];
+
+  /* 질문 문장만 보고 주제 키를 고른다 — 걸리는 키워드가 없으면 null(종합 유지) */
+  function inferSubject(q) {
+    q = String(q == null ? '' : q).trim();
+    if (!q) return null;
+    var scores = {}, order = [], i, k;
+    for (i = 0; i < Q_SIGNALS.length; i++) {
+      var s = Q_SIGNALS[i];
+      if (!s.re.test(q)) continue;
+      if (scores[s.k] == null) { scores[s.k] = 0; order.push(s.k); }
+      scores[s.k] += s.w;
+    }
+    var best = null, bestScore = 0;
+    for (i = 0; i < order.length; i++) {
+      k = order[i];
+      if (scores[k] > bestScore) { best = k; bestScore = scores[k]; }
+    }
+    return best;
+  }
+
+  /* 실제로 읽을 주제 — 고른 주제가 '종합'일 때만 질문 키워드로 보정한다 */
+  function resolveSubject(subject, q) {
+    var key = subjectKey(subject);
+    if (key && key !== 'all') return key;
+    return inferSubject(q) || 'all';
+  }
+
   function axisOf(q, subject) {
     var key = subjectKey(subject);
     if (key && key !== 'all') {
       return /^(contact|reunion|mind|newlove|couple|money|work)$/.test(key) ? key : 'flow';
     }
-    q = q || '';
-    if (/속마음|속내|마음이|어떻게 생각|기분/.test(q)) return 'mind';
-    if (/새로운 연애|새 연애|새 인연|솔로|썸|소개팅|고백|인연.{0,4}(들어|올)|만날 수 있/.test(q)) return 'newlove';
-    if (/연애 중|사귀|연인|남자친구|여자친구|남친|여친|애인|권태|갈등|우리 사이/.test(q)) return 'couple';
-    if (/재회|다시 만나|돌아오|헤어|이별|연락/.test(q)) {
-      if (/재회|다시 만나|돌아오|헤어|이별/.test(q)) return 'reunion';
-      return 'contact';
-    }
-    if (/연애|썸|만남|소개|호감/.test(q)) return 'newlove';
-    if (/돈|금전|월급|수입|이직|합격|면접|계약|사업|매출/.test(q)) return 'money';
-    return 'flow';
+    return inferSubject(q) || 'flow';
   }
 
   /* ---------- 화면 ---------- */
@@ -451,6 +504,23 @@
 
   /* 카드 한 줄 핵심 — keyword를 바탕으로, 판독 규칙·카드 상호참조 문구는 덜어낸다 */
   var RULEY = /인접|판독|구분|계열|질문|주체|YES|NO|조건부|별도|무효|배열|시점|보장|확인|판별/;
+  /* 간단 리딩 마지막 한 줄 — 주제별 공통 마감 문구 대신 그 카드의 빛·그림자를 그대로 쓴다.
+     공통 문구가 카드 뜻을 덮어쓰면('상사화'에 '달래려 들면 계산으로' 같은) 뜻이 어긋나므로
+     카드 자신의 hwaseon.json 문장만 쓴다. */
+  function cardClose(c, tone) {
+    if (!c) return '';
+    var light = plain(c.light || '').trim();
+    var shadow = plain(c.shadow || '').trim();
+    if (tone === 'no' && shadow) return '그림자 — ' + shadow;
+    if (tone === 'yes' && light) return '빛 — ' + light;
+    if (tone === 'hold') {
+      if (light && shadow) return '빛 — ' + light + ' / 그림자 — ' + shadow;
+      if (shadow) return '그림자 — ' + shadow;
+      if (light) return '빛 — ' + light;
+    }
+    return light ? '빛 — ' + light : (shadow ? '그림자 — ' + shadow : '');
+  }
+
   function coreOf(c) {
     var k = plain(c.keyword || '');
     var m = plain(c.meaning || '');
@@ -515,6 +585,9 @@
   /* 질문 주제 라벨 — 리딩 줄 앞에 붙는 짧은 이름 */
   var LBL = { all: '종합', contact: '연락운', reunion: '재회', mind: '속마음',
               newlove: '새로운 연애', couple: '연애 중', money: '금전', work: '직장/일' };
+  /* 간단 리딩 박스 제목 — 축 이름 + 흐름 */
+  var QTITLE = { contact: '연락', reunion: '재회', mind: '속마음', newlove: '새로운 연애',
+                 couple: '연애 중', money: '금전', work: '직장·일' };
 
   /* 질문 주제에 맞는 카드 문장 고르기 (1~2장 맛보기용) — 종합은 속마음, 없으면 첫 문장 */
   function readOf(c, subject) {
@@ -599,9 +672,9 @@
       if (cards.length <= 2) {
         /* 맛보기 — 카드 핵심 + 주제별 흐름 + 포인트로 2~3줄 (2장이면 두 장 조합까지 한 줄 더) */
         var o0 = a.cards[0], c0 = o0.c;
-        var sKey = subjectKey(opts.subject);
+        /* 주제 칩이 '종합'이면 질문 키워드로 축을 맞춘다 — 직장/일을 물었는데 연락·속마음으로 읽히지 않게 */
+        var sKey = resolveSubject(opts.subject, opts.question);
         if (!GUIDE[sKey]) sKey = 'all';
-        var g = GUIDE[sKey] || GUIDE.all;
         var toneOf = function (o) { return o.res === 'YES' ? 'yes' : o.res === 'NO' ? 'no' : 'hold'; };
         if (!noV) {
           var rsn = box.querySelector('.hw-reason');
@@ -624,20 +697,25 @@
           var r0 = readOf(c0, sKey);
           if (r0) lines.push({ b: LBL[sKey] || r0.k, t: readText(r0.t) });
         }
-        /* 2장이면 첫 카드가 보류로 남을 때 둘째 카드가 정한 방향을 따른다 */
+        /* 2장은 흐름을 정한 둘째 카드를 기준으로 마지막 한 줄을 고른다 (조건부 첫 카드는 갈린 채로 남기 때문) */
         var tone = toneOf(o0);
-        if (cards.length === 2 && tone === 'hold') {
-          var t1 = toneOf(a.cards[1]);
+        var closeCard = c0;
+        if (cards.length === 2) {
+          var o1b = a.cards[1], t1 = toneOf(o1b);
           if (t1 !== 'hold') tone = t1;
+          closeCard = (o1b.c.light || o1b.c.shadow) ? o1b.c : c0;
         }
-        var guide = g[tone];
+        /* 마지막 줄 — 카드 고유의 빛·그림자 (공통 YES/NO 마감 문구는 쓰지 않는다) */
+        var guide = '';
         if (cards.length === 2 && tone === 'hold') {
           guide = '두 장 모두 갈리는 카드 — 본 상담에서 앞뒤 흐름으로 확정하는 게 정확해요';
+        } else {
+          guide = cardClose(closeCard, tone);
         }
-        lines.push({ t: guide });
+        if (guide) lines.push({ t: guide });
         var rTitle = (sKey === 'all')
           ? (cards.length === 2 ? '두 장이 말하는 것' : '카드가 말하는 것')
-          : a.axisTitle + ' 흐름';
+          : (QTITLE[sKey] || a.axisTitle) + ' 흐름';
         section(box, rTitle, lines, true);
         if (QUALITY[c0.num]) section(box, '주의', [QUALITY[c0.num]]);
         else if (!noV && c0.verdict === 'NO' && c0.grade === '치명타') section(box, '주의', ['치명타·단절 카드 — 일반 장애와 등급이 다르게 읽는다.']);
@@ -677,13 +755,40 @@
     return a;
   }
 
+  /* 간단 리딩을 글줄로 뽑는다 — 화면 없이 계산해 상담사 콘솔 피드 요약으로 보낸다 */
+  function brief(cards, opts) {
+    if (!cards || !cards.length) return null;
+    opts = opts || {};
+    var box = document.createElement('div');
+    var a = render(box, cards, {
+      question: opts.question || '', subject: opts.subject || 'all',
+      compact: true, noVerdict: true, title: '체험판 간단 리딩'
+    });
+    var sec = box.querySelector('.hw-sec');
+    var lines = [], lis = sec ? sec.querySelectorAll('li') : [];
+    for (var i = 0; i < lis.length; i++) {
+      var t = (lis[i].textContent || '').replace(/\s+/g, ' ').trim();
+      if (t) lines.push(t);
+    }
+    var head = sec ? sec.querySelector('h4') : null;
+    return {
+      title: head ? head.textContent : '',
+      subject: resolveSubject(opts.subject, opts.question),
+      axis: a ? a.axis : 'flow',
+      lines: lines
+    };
+  }
+
   window.HWASEON = {
     analyze: analyze,
     render: render,
+    brief: brief,
     POS: POS,
     SUBJECTS: SUBJECTS,
     axisOf: axisOf,
     subjectKey: subjectKey,
+    inferSubject: inferSubject,
+    resolveSubject: resolveSubject,
     readOf: readOf,
     coreOf: coreOf,
     COND_NUMS: COND_NUMS,
