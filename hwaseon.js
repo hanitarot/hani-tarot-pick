@@ -504,22 +504,29 @@
 
   /* 카드 한 줄 핵심 — keyword를 바탕으로, 판독 규칙·카드 상호참조 문구는 덜어낸다 */
   var RULEY = /인접|판독|구분|계열|질문|주체|YES|NO|조건부|별도|무효|배열|시점|보장|확인|판별/;
-  /* 간단 리딩 마지막 한 줄 — 주제별 공통 마감 문구 대신 그 카드의 빛·그림자를 그대로 쓴다.
-     공통 문구가 카드 뜻을 덮어쓰면('상사화'에 '달래려 들면 계산으로' 같은) 뜻이 어긋나므로
-     카드 자신의 hwaseon.json 문장만 쓴다. */
-  function cardClose(c, tone) {
+  /* 간단 리딩 마지막 한 줄 — 그 카드에 붙은 현실 지침(hwaseon.json 의 guide)을 말머리 없이 그대로 쓴다.
+     '빛 — / 그림자 —' 같은 표기는 일반 사용자가 읽기 어려워 걷어냈다. 말머리를 붙이면
+     안내문처럼 보여서, 앞줄에 자연스럽게 이어지는 조언 문장 하나로 끝낸다. */
+  function cardClose(c) {
     if (!c) return '';
-    var light = plain(c.light || '').trim();
-    var shadow = plain(c.shadow || '').trim();
-    if (tone === 'no' && shadow) return '그림자 — ' + shadow;
-    if (tone === 'yes' && light) return '빛 — ' + light;
-    if (tone === 'hold') {
-      if (light && shadow) return '빛 — ' + light + ' / 그림자 — ' + shadow;
-      if (shadow) return '그림자 — ' + shadow;
-      if (light) return '빛 — ' + light;
-    }
-    return light ? '빛 — ' + light : (shadow ? '그림자 — ' + shadow : '');
+    return plain(c.guide || '').trim();
   }
+
+  /* 주제가 직장/일·금전일 때 연애 전용 어휘가 새지 않게 막는다 —
+     ('직장·일' 리딩에 '풋풋하고 수줍은 설렘'이 붙는 식) 카드 핵심 대신 그 카드의 돈·일 문장을 쓴다. */
+  var LOVEWORDS = /설렘|호감|어장|연애|썸|연인|애정|고백|스킨십|재회|삼각|환승|이별|바람 ?피/;
+  function isBiz(sKey) { return sKey === 'work' || sKey === 'money'; }
+  function bizLine(c, sKey) {
+    var r = readOf(c, sKey) || readOf(c, 'money') || readOf(c, 'work');
+    if (r && r.t) return readText(r.t);
+    var core = coreOf(c);
+    return LOVEWORDS.test(core) ? '' : core;
+  }
+  /* 일·돈 리딩에서 연애 쪽으로 읽히는 주의 문구는 일·돈 맥락으로 바꿔 쓴다 */
+  var BIZ_QUALITY = {
+    43: '첫날밤 — 빨리 손잡는 속도이지 조건·책임의 확정은 아니다',
+    33: '연리지 — 끊기지 않는 연결이지 좋은 조건의 보장은 아니다'
+  };
 
   function coreOf(c) {
     var k = plain(c.keyword || '');
@@ -618,7 +625,7 @@
     return reads[0] || null;
   }
 
-  function renderCardDetail(box, per, collapse) {
+  function renderCardDetail(box, per, collapse, mode) {
     var wrap = collapse ? el('details', 'hw-cards') : el('div', 'hw-cards');
     if (collapse) {
       var sum = el('summary', 'hw-cards-sum', '카드별 상세 보기 (' + per.length + '장)');
@@ -640,8 +647,13 @@
 
       if (c.meaning) block.appendChild(el('p', 'hw-line', '핵심 — ' + c.meaning));
       if (o.branch) block.appendChild(el('p', 'hw-line', '조건 판독 — ' + o.branch));
-      if (c.light) block.appendChild(el('p', 'hw-line ls', '빛 — ' + c.light));
-      if (c.shadow) block.appendChild(el('p', 'hw-line ls', '그림자 — ' + c.shadow));
+      /* 상담사 콘솔 참고용으로만 빛·그림자를 남기고, 내담자 화면에서는 현실 지침 한 줄로 보여 준다 */
+      if (mode === 'console') {
+        if (c.light) block.appendChild(el('p', 'hw-line ls', '빛 — ' + c.light));
+        if (c.shadow) block.appendChild(el('p', 'hw-line ls', '그림자 — ' + c.shadow));
+      } else if (c.guide) {
+        block.appendChild(el('p', 'hw-line ls', plain(c.guide)));
+      }
       (c.reads || []).forEach(function (r) {
         var p = el('p', 'hw-line');
         if (r.k) p.appendChild(el('span', 'lb', r.k));
@@ -680,10 +692,19 @@
           var rsn = box.querySelector('.hw-reason');
           if (rsn) rsn.textContent = c0.name + ' — ' + c0.verdict + (c0.grade ? ' · ' + c0.grade : '') + (c0.keyword ? ' · ' + c0.keyword : '');
         }
-        var lines = [{ t: coreOf(c0) }];
+        /* 직장/일·금전은 연애 카드의 핵심 문구를 그대로 쓰면 말이 안 되니 그 카드의 돈·일 문장으로 대신한다 */
+        var biz = isBiz(sKey);
+        var lines = [{ t: biz ? bizLine(c0, sKey) : coreOf(c0) }];
         if (cards.length === 2) {
           var o1 = a.cards[1], c1 = o1.c;
-          var comb = o0.branch || o1.branch || coreOf(c1);
+          var comb;
+          if (biz) {
+            comb = (o0.branch && !LOVEWORDS.test(o0.branch)) ? o0.branch
+                 : (o1.branch && !LOVEWORDS.test(o1.branch)) ? o1.branch
+                 : bizLine(c1, sKey);
+          } else {
+            comb = o0.branch || o1.branch || coreOf(c1);
+          }
           lines.push({ t: '거기에 ' + c1.name + '까지 붙어 — ' + comb });
         }
         if (sKey === 'all') {
@@ -703,21 +724,27 @@
         if (cards.length === 2) {
           var o1b = a.cards[1], t1 = toneOf(o1b);
           if (t1 !== 'hold') tone = t1;
-          closeCard = (o1b.c.light || o1b.c.shadow) ? o1b.c : c0;
+          closeCard = (o1b.c.guide || o1b.c.light || o1b.c.shadow) ? o1b.c : c0;
         }
-        /* 마지막 줄 — 카드 고유의 빛·그림자 (공통 YES/NO 마감 문구는 쓰지 않는다) */
+        /* 마지막 줄 — 그 카드의 현실 지침 (공통 YES/NO 마감 문구도, 딱딱한 말머리도 쓰지 않는다) */
         var guide = '';
         if (cards.length === 2 && tone === 'hold') {
           guide = '두 장 모두 갈리는 카드 — 본 상담에서 앞뒤 흐름으로 확정하는 게 정확해요';
         } else {
-          guide = cardClose(closeCard, tone);
+          guide = cardClose(closeCard);
+          if (biz && LOVEWORDS.test(guide)) guide = bizLine(closeCard, sKey);
         }
         if (guide) lines.push({ t: guide });
+        /* 주제 문장과 카드 핵심이 같은 말이면 두 줄로 겹치지 않게 한 번만 쓴다 (직장/일·금전에서 자주 겹친다) */
+        var plainTexts = {};
+        lines.forEach(function (ln) { if (!ln.b && ln.t) plainTexts[ln.t] = 1; });
+        lines = lines.filter(function (ln) { return !(ln.b && ln.t && plainTexts[ln.t]); });
         var rTitle = (sKey === 'all')
           ? (cards.length === 2 ? '두 장이 말하는 것' : '카드가 말하는 것')
           : (QTITLE[sKey] || a.axisTitle) + ' 흐름';
         section(box, rTitle, lines, true);
-        if (QUALITY[c0.num]) section(box, '주의', [QUALITY[c0.num]]);
+        var quality0 = (!biz && QUALITY[c0.num]) ? QUALITY[c0.num] : (biz ? (BIZ_QUALITY[c0.num] || (LOVEWORDS.test(QUALITY[c0.num] || '') ? '' : QUALITY[c0.num])) : '');
+        if (quality0) section(box, '주의', [quality0]);
         else if (!noV && c0.verdict === 'NO' && c0.grade === '치명타') section(box, '주의', ['치명타·단절 카드 — 일반 장애와 등급이 다르게 읽는다.']);
         return a;
       }
@@ -750,7 +777,7 @@
     section(box, '조합 판독', a.combos);
     section(box, '속도·시기', a.speed ? [a.speed] : []);
     section(box, '주의', a.cautions);
-    renderCardDetail(box, a.cards, !!opts.collapse);
+    renderCardDetail(box, a.cards, !!opts.collapse, opts.mode);
     box.appendChild(el('p', 'hw-foot', '화선 오라클 50 · 판독 규칙은 마스터본(2026-12-15) 기준. 카드 판정은 배열 전체로 함께 읽는다.'));
     return a;
   }
