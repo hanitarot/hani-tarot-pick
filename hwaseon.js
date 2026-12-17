@@ -606,7 +606,17 @@
           var r0 = readOf(c0, sKey);
           if (r0) lines.push({ b: LBL[sKey] || r0.k, t: readText(r0.t) });
         }
-        lines.push({ t: g[toneOf(o0)] });
+        /* 2장이면 첫 카드가 보류로 남을 때 둘째 카드가 정한 방향을 따른다 */
+        var tone = toneOf(o0);
+        if (cards.length === 2 && tone === 'hold') {
+          var t1 = toneOf(a.cards[1]);
+          if (t1 !== 'hold') tone = t1;
+        }
+        var guide = g[tone];
+        if (cards.length === 2 && tone === 'hold') {
+          guide = '두 장 모두 갈리는 카드 — 본 상담에서 앞뒤 흐름으로 확정하는 게 정확해요';
+        }
+        lines.push({ t: guide });
         var rTitle = (sKey === 'all')
           ? (cards.length === 2 ? '두 장이 말하는 것' : '카드가 말하는 것')
           : a.axisTitle + ' 흐름';
