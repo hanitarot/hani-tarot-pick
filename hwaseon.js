@@ -784,7 +784,7 @@
             var rf = readOf(closeCard, sk), rm = readOf(misc, sk);
             var flowRead = rf ? readText(rf.t) : (why || coreOf(closeCard));
             var miscRead = rm ? readText(rm.t) : coreOf(misc);
-            why = flowRead + ' — 다만 ' + misc.name + ' 쪽 기색도 섮여 있다, ' + miscRead;
+            why = flowRead + ' — 다만 ' + misc.name + ' 쪽 기색도 섞여 있다, ' + miscRead;
           } else {
             var attach = '거기에 ' + a.cards[1].c.name + '까지 붙어 ' + comb;
             /* 첫 카드의 조건부 판정이 곧 이유일 때는 같은 말을 두 번 하지 않는다.
