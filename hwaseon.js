@@ -528,6 +528,18 @@
     33: '연리지 — 끊기지 않는 연결이지 좋은 조건의 보장은 아니다'
   };
 
+  /* 카드가 말하는 방향 — 조건부는 확정된 결과를 따른다 */
+  function cardDir(o) {
+    if (!o || !o.c) return 'hold';
+    if (o.c.verdict === 'YES') return 'yes';
+    if (o.c.verdict === 'NO') return 'no';
+    return o.res === 'YES' ? 'yes' : (o.res === 'NO' ? 'no' : 'hold');
+  }
+  function resDir(o) {
+    if (!o) return 'hold';
+    return o.res === 'YES' ? 'yes' : (o.res === 'NO' ? 'no' : 'hold');
+  }
+
   function coreOf(c) {
     var k = plain(c.keyword || '');
     var m = plain(c.meaning || '');
@@ -727,12 +739,30 @@
         if (cards.length === 2) {
           var o1b = a.cards[1], t1 = toneOf(o1b);
           if (t1 !== 'hold') tone = t1;
-          closeCard = (o1b.c.guide || o1b.c.light || o1b.c.shadow) ? o1b.c : c0;
         }
-        /* 마지막 줄 — 그 카드의 현실 지침 (공통 YES/NO 마감 문구도, 딱딱한 말머리도 쓰지 않는다) */
+        /* 마지막 줄 — 앞줄('거기에 …') 결론과 부딪히지 않게 그 흐름을 말한 카드의 조언을 쓰고,
+           두 장 방향이 갈리면 반대 카드의 기색만 뒤에 얹는다. 딱딱한 말머리는 쓰지 않는다. */
         var guide = '';
         if (cards.length === 2 && tone === 'hold') {
           guide = '두 장 모두 갈리는 카드 — 본 상담에서 앞뒤 흐름으로 확정하는 게 정확해요';
+        } else if (cards.length === 2) {
+          var lineO = o0.branch ? o0 : o1b;               // 앞줄을 만든 카드가 흐름을 말한다
+          var lot = (lineO === o0) ? o1b : o0;
+          var fdir = resDir(lineO);
+          /* 치명타가 섞이면 결론은 치명타가 정한다 / 앞줄 카드의 조언이 결론과 반대면 반대 카드 조언으로 */
+          var mortalO = [o0, o1b].filter(function (x) { return !x.voided && has(MORTAL, x.c.num); })[0];
+          var flowO = mortalO || ((cardDir(lineO) === fdir) ? lineO : (cardDir(lot) === fdir ? lot : lineO));
+          var otherO = (flowO === o0) ? o1b : o0;
+          closeCard = flowO.c;
+          guide = cardClose(closeCard);
+          if (biz && LOVEWORDS.test(guide)) guide = bizLine(closeCard, sKey);
+          /* 방향이 갈린 두 장 — 결론 쪽 조언 위에 반대 카드의 기색만 얹어 말이 부딪히지 않게 한다 */
+          var w = plain(otherO.c.warn || '');
+          if (w && !mortalO && fdir !== 'hold' && cardDir(otherO) !== 'hold' && cardDir(otherO) !== fdir) {
+            guide += ', 다만 ' + w + (fdir === 'yes'
+              ? '이 보이면 그 부분만 유의하고 원하는 방향은 놓지 말고 밀고 나가세요'
+              : '이 보이면 거기 기대지 말고 한 번 더 확인하세요');
+          }
         } else {
           guide = cardClose(closeCard);
           if (biz && LOVEWORDS.test(guide)) guide = bizLine(closeCard, sKey);

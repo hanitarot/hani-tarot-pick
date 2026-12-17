@@ -3,7 +3,7 @@
   "name": "화선 오라클",
   "name_hanja": "畫宣",
   "note": "한국형 수묵 직관 오라클 50장 — YES 17 · 조건부 10 · NO 23",
-  "version": "2026-12-18d",
+  "version": "2026-12-18f",
   "total": 50,
   "active": 50,
   "back": "hwaseon/back.jpg",
@@ -42,7 +42,8 @@
         }
       ],
       "img": "hwaseon/01.jpg",
-      "available": true
+      "available": true,
+      "warn": "공식으로 결론 나는 쪽으로 정리되는 기색"
     },
     {
       "id": "hw02",
@@ -82,7 +83,8 @@
         }
       ],
       "img": "hwaseon/02.jpg",
-      "available": true
+      "available": true,
+      "warn": "답이 끊기고 마르는 기색"
     },
     {
       "id": "hw03",
@@ -118,7 +120,8 @@
         }
       ],
       "img": "hwaseon/03.jpg",
-      "available": true
+      "available": true,
+      "warn": "겁먹고 뒷걸음치는 기색"
     },
     {
       "id": "hw04",
@@ -154,7 +157,8 @@
         }
       ],
       "img": "hwaseon/04.jpg",
-      "available": true
+      "available": true,
+      "warn": "자꾸 확인하고 조이려는 기색"
     },
     {
       "id": "hw05",
@@ -190,7 +194,8 @@
         }
       ],
       "img": "hwaseon/05.jpg",
-      "available": true
+      "available": true,
+      "warn": "남들 말이 도는 기색"
     },
     {
       "id": "hw06",
@@ -226,7 +231,8 @@
         }
       ],
       "img": "hwaseon/06.jpg",
-      "available": true
+      "available": true,
+      "warn": "스스로 작아지는 기색"
     },
     {
       "id": "hw07",
@@ -266,7 +272,8 @@
         }
       ],
       "img": "hwaseon/07.jpg",
-      "available": true
+      "available": true,
+      "warn": "지난 일을 또 꺼내는 기색"
     },
     {
       "id": "hw08",
@@ -302,7 +309,8 @@
         }
       ],
       "img": "hwaseon/08.jpg",
-      "available": true
+      "available": true,
+      "warn": "생각보다 크게 들어오는 기색"
     },
     {
       "id": "hw09",
@@ -338,7 +346,8 @@
         }
       ],
       "img": "hwaseon/09.jpg",
-      "available": true
+      "available": true,
+      "warn": "연락 끊고 잠잠해지는 기색"
     },
     {
       "id": "hw10",
@@ -378,7 +387,8 @@
         }
       ],
       "img": "hwaseon/10.jpg",
-      "available": true
+      "available": true,
+      "warn": "다른 사람과 자꾸 비교하는 기색"
     },
     {
       "id": "hw11",
@@ -414,7 +424,8 @@
         }
       ],
       "img": "hwaseon/11.jpg",
-      "available": true
+      "available": true,
+      "warn": "제자리에서 안 움직이는 기색"
     },
     {
       "id": "hw12",
@@ -450,7 +461,8 @@
         }
       ],
       "img": "hwaseon/12.jpg",
-      "available": true
+      "available": true,
+      "warn": "해주는 걸 당연하게 여기는 기색"
     },
     {
       "id": "hw13",
@@ -490,7 +502,8 @@
         }
       ],
       "img": "hwaseon/13.jpg",
-      "available": true
+      "available": true,
+      "warn": "답이 딱 막히는 기색"
     },
     {
       "id": "hw14",
@@ -498,27 +511,27 @@
       "name": "밀정",
       "verdict": "NO",
       "grade": "",
-      "keyword": "호감·선의인 척 속내와 정보를 캐는 이용과 염탐",
-      "meaning": "호감·선의인 척 속내와 정보를 캐는 이용과 염탐",
+      "keyword": "호감·선의인 척 다가와 속내와 형편을 살피는 계산",
+      "meaning": "호감·선의인 척 다가와 속내와 형편을 살피는 계산",
       "light": "상대의 진짜 의도와 속내를 미리 꿰뚫어 볼 수 있는 기회",
       "shadow": "호의를 가장한 염탐·간보기·정보 이용",
       "guide": "좋은 척하다가 내 사정만 캐가고 빠지는 쪽으로 흘러가니까, 내 얘기는 덜 하고 상대가 뭘 캐려는지부터 보세요",
       "reads": [
         {
           "k": "연락",
-          "t": "잘 지내는지, 내 기분이 어떤지 간만 보고 쏙 빠짐"
+          "t": "아직은 직접 연락하기보다 몰래 근황만 염탐하고 지켜보는 상태라 당장 행동으로 옮기진 않아요"
         },
         {
           "k": "새로운 연애·재회",
-          "t": "진심보다 내 상황·반응·조건을 떠보려고 접근함"
+          "t": "진심보다 내 형편과 반응이 어떤지 가늠해 보는 단계라 속내를 다 보여 주기엔 이릅니다"
         },
         {
           "k": "연애 중",
-          "t": "진심보다 상대 사정·조건·주변을 캐는 쪽, 관계가 정보 교환처럼 흐른다"
+          "t": "진심보다 상대 사정·조건·주변을 살피는 쪽이라 관계가 정보 교환처럼 흐른다"
         },
         {
           "k": "속마음",
-          "t": "진정성 없이 계산기를 두드리며 엿보는 중"
+          "t": "아직 마음을 다 열지 않고 계산기 두드리며 형편을 살피는 중"
         },
         {
           "k": "돈·일",
@@ -526,7 +539,8 @@
         }
       ],
       "img": "hwaseon/14.jpg",
-      "available": true
+      "available": true,
+      "warn": "속내만 캐고 빠지는 기색"
     },
     {
       "id": "hw15",
@@ -566,7 +580,8 @@
         }
       ],
       "img": "hwaseon/15.jpg",
-      "available": true
+      "available": true,
+      "warn": "먼저 달려오는 기색"
     },
     {
       "id": "hw16",
@@ -602,7 +617,8 @@
         }
       ],
       "img": "hwaseon/16.jpg",
-      "available": true
+      "available": true,
+      "warn": "내 뜻대로만 몰아가는 기색"
     },
     {
       "id": "hw17",
@@ -642,7 +658,8 @@
         }
       ],
       "img": "hwaseon/17.jpg",
-      "available": true
+      "available": true,
+      "warn": "좋게 보는 기색"
     },
     {
       "id": "hw18",
@@ -678,7 +695,8 @@
         }
       ],
       "img": "hwaseon/18.jpg",
-      "available": true
+      "available": true,
+      "warn": "약속이 또 깨지는 기색"
     },
     {
       "id": "hw19",
@@ -714,7 +732,8 @@
         }
       ],
       "img": "hwaseon/19.jpg",
-      "available": true
+      "available": true,
+      "warn": "말끝이 날카롭게 서는 기색"
     },
     {
       "id": "hw20",
@@ -770,7 +789,8 @@
         }
       ],
       "img": "hwaseon/20.jpg",
-      "available": true
+      "available": true,
+      "warn": "다시 해보려는 기색"
     },
     {
       "id": "hw21",
@@ -806,7 +826,8 @@
         }
       ],
       "img": "hwaseon/21.jpg",
-      "available": true
+      "available": true,
+      "warn": "관심이 바깥으로 새는 기색"
     },
     {
       "id": "hw22",
@@ -846,7 +867,8 @@
         }
       ],
       "img": "hwaseon/22.jpg",
-      "available": true
+      "available": true,
+      "warn": "조건부터 재는 기색"
     },
     {
       "id": "hw23",
@@ -882,7 +904,8 @@
         }
       ],
       "img": "hwaseon/23.jpg",
-      "available": true
+      "available": true,
+      "warn": "결정을 미루는 기색"
     },
     {
       "id": "hw24",
@@ -918,7 +941,8 @@
         }
       ],
       "img": "hwaseon/24.jpg",
-      "available": true
+      "available": true,
+      "warn": "타이밍이 자꾸 어긋나는 기색"
     },
     {
       "id": "hw25",
@@ -950,7 +974,8 @@
         }
       ],
       "img": "hwaseon/25.jpg",
-      "available": true
+      "available": true,
+      "warn": "막힌 게 풀리는 기색"
     },
     {
       "id": "hw26",
@@ -986,7 +1011,8 @@
         }
       ],
       "img": "hwaseon/26.jpg",
-      "available": true
+      "available": true,
+      "warn": "발뺌하거나 말을 뒤집는 기색"
     },
     {
       "id": "hw27",
@@ -1022,7 +1048,8 @@
         }
       ],
       "img": "hwaseon/27.jpg",
-      "available": true
+      "available": true,
+      "warn": "먼저 말을 꺼내는 기색"
     },
     {
       "id": "hw28",
@@ -1058,7 +1085,8 @@
         }
       ],
       "img": "hwaseon/28.jpg",
-      "available": true
+      "available": true,
+      "warn": "오해가 풀리는 기색"
     },
     {
       "id": "hw29",
@@ -1098,7 +1126,8 @@
         }
       ],
       "img": "hwaseon/29.jpg",
-      "available": true
+      "available": true,
+      "warn": "오래 공들인 게 결실로 오는 기색"
     },
     {
       "id": "hw30",
@@ -1134,7 +1163,8 @@
         }
       ],
       "img": "hwaseon/30.jpg",
-      "available": true
+      "available": true,
+      "warn": "누가 먼저 굽히나 버티는 기색"
     },
     {
       "id": "hw31",
@@ -1174,7 +1204,8 @@
         }
       ],
       "img": "hwaseon/31.jpg",
-      "available": true
+      "available": true,
+      "warn": "작게 시작되는 기색"
     },
     {
       "id": "hw32",
@@ -1210,7 +1241,8 @@
         }
       ],
       "img": "hwaseon/32.jpg",
-      "available": true
+      "available": true,
+      "warn": "혼자 넘겨짚는 기색"
     },
     {
       "id": "hw33",
@@ -1246,7 +1278,8 @@
         }
       ],
       "img": "hwaseon/33.jpg",
-      "available": true
+      "available": true,
+      "warn": "끈이 아직 붙어 있는 기색"
     },
     {
       "id": "hw34",
@@ -1282,7 +1315,8 @@
         }
       ],
       "img": "hwaseon/34.jpg",
-      "available": true
+      "available": true,
+      "warn": "하고 싶은 말을 삼키는 기색"
     },
     {
       "id": "hw35",
@@ -1322,7 +1356,8 @@
         }
       ],
       "img": "hwaseon/35.jpg",
-      "available": true
+      "available": true,
+      "warn": "마음 풀리고 챙겨 주는 기색"
     },
     {
       "id": "hw36",
@@ -1354,7 +1389,8 @@
         }
       ],
       "img": "hwaseon/36.jpg",
-      "available": true
+      "available": true,
+      "warn": "여건이 받쳐 주는 기색"
     },
     {
       "id": "hw37",
@@ -1390,7 +1426,8 @@
         }
       ],
       "img": "hwaseon/37.jpg",
-      "available": true
+      "available": true,
+      "warn": "말없이 사라지는 기색"
     },
     {
       "id": "hw38",
@@ -1422,7 +1459,8 @@
         }
       ],
       "img": "hwaseon/38.jpg",
-      "available": true
+      "available": true,
+      "warn": "뽑히고 인정받는 기색"
     },
     {
       "id": "hw39",
@@ -1462,7 +1500,8 @@
         }
       ],
       "img": "hwaseon/39.jpg",
-      "available": true
+      "available": true,
+      "warn": "자리를 공식으로 굳히는 기색"
     },
     {
       "id": "hw40",
@@ -1502,7 +1541,8 @@
         }
       ],
       "img": "hwaseon/40.jpg",
-      "available": true
+      "available": true,
+      "warn": "누가 다리를 놓아 주는 기색"
     },
     {
       "id": "hw41",
@@ -1538,7 +1578,8 @@
         }
       ],
       "img": "hwaseon/41.jpg",
-      "available": true
+      "available": true,
+      "warn": "먼저 미안하다고 하는 기색"
     },
     {
       "id": "hw42",
@@ -1574,7 +1615,8 @@
         }
       ],
       "img": "hwaseon/42.jpg",
-      "available": true
+      "available": true,
+      "warn": "아쉬울 때만 부르는 기색"
     },
     {
       "id": "hw43",
@@ -1610,7 +1652,8 @@
         }
       ],
       "img": "hwaseon/43.jpg",
-      "available": true
+      "available": true,
+      "warn": "빨리 가까워지는 기색"
     },
     {
       "id": "hw44",
@@ -1646,7 +1689,8 @@
         }
       ],
       "img": "hwaseon/44.jpg",
-      "available": true
+      "available": true,
+      "warn": "말이 칼처럼 나가는 기색"
     },
     {
       "id": "hw45",
@@ -1682,7 +1726,8 @@
         }
       ],
       "img": "hwaseon/45.jpg",
-      "available": true
+      "available": true,
+      "warn": "앞뒤가 다른 기색"
     },
     {
       "id": "hw46",
@@ -1722,7 +1767,8 @@
         }
       ],
       "img": "hwaseon/46.jpg",
-      "available": true
+      "available": true,
+      "warn": "새로 인사 트는 기색"
     },
     {
       "id": "hw47",
@@ -1754,7 +1800,8 @@
         }
       ],
       "img": "hwaseon/47.jpg",
-      "available": true
+      "available": true,
+      "warn": "먼저 다가가는 기색"
     },
     {
       "id": "hw48",
@@ -1794,7 +1841,8 @@
         }
       ],
       "img": "hwaseon/48.jpg",
-      "available": true
+      "available": true,
+      "warn": "분위기가 밝아지는 기색"
     },
     {
       "id": "hw49",
@@ -1830,7 +1878,8 @@
         }
       ],
       "img": "hwaseon/49.jpg",
-      "available": true
+      "available": true,
+      "warn": "생활이 하나로 묶이는 기색"
     },
     {
       "id": "hw50",
@@ -1862,7 +1911,8 @@
         }
       ],
       "img": "hwaseon/50.jpg",
-      "available": true
+      "available": true,
+      "warn": "완전히 끝났다고 선이 그어지는 기색"
     }
   ]
 }
