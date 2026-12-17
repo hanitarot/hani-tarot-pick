@@ -315,6 +315,9 @@
 (function(){
   "use strict";
 
+  /* 카드 전달 서버 — ntfy.sh는 2026-12부터 다른 사이트 웹페이지에서의 발행을 막아(403 blocked)
+     공개 ntfy 미러를 쓴다. 토픽·수신 방식(SSE·폴링)은 그대로다. */
+  var NT = 'https://ntfy.envs.net';
   var params = new URLSearchParams(location.search);
   function qs(k){ return params.get(k); }
 
@@ -837,7 +840,7 @@
     var controller = ('AbortController' in window) ? new AbortController() : null;
     var timer = setTimeout(function(){ if(controller) controller.abort(); }, 9000);
 
-    fetch('https://ntfy.sh/' + encodeURIComponent(state.topic), {
+    fetch(NT + '/' + encodeURIComponent(state.topic), {
       method:'POST',
       headers:{ 'Content-Type':'text/plain;charset=UTF-8' },
       body: JSON.stringify(data),

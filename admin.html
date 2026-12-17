@@ -351,6 +351,8 @@
 <script>
 (function(){
   "use strict";
+  /* 카드 수신 서버 — index.html의 발행 서버(NT)와 같아야 한다 */
+  var NT = 'https://ntfy.envs.net';
   var LS_TOPIC = 'ht_topic', LS_HISTORY = 'ht_history', LS_SOUND = 'ht_sound', LS_SEEN = 'ht_seen';
   var el = function(id){ return document.getElementById(id); };
   var PATH = location.pathname.replace(/admin\.html?$/,'');
@@ -740,7 +742,7 @@
       cards:[{ id:c.id, name:c.name, name_en:c.name_en, pos:1, extra:false, num:c.num, verdict:c.verdict, img:c.img }],
       ts:new Date().toISOString(), tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'')
     };
-    fetch('https://ntfy.sh/' + encodeURIComponent(topic), {
+    fetch(NT + '/' + encodeURIComponent(topic), {
       method:'POST', headers:{'Content-Type':'text/plain;charset=UTF-8'}, body:JSON.stringify(data)
     }).then(function(r){
       toast(r.ok ? '테스트 카드를 보냈어요' : '전송에 실패했어요');
@@ -839,7 +841,7 @@
     polling = true;
     var ctrl = ('AbortController' in window) ? new AbortController() : null;
     var timer = setTimeout(function(){ if(ctrl) ctrl.abort(); }, 9000);
-    var url = 'https://ntfy.sh/' + encodeURIComponent(topic) + '/json?poll=1&since=' + sinceParam();
+    var url = NT + '/' + encodeURIComponent(topic) + '/json?poll=1&since=' + sinceParam();
     fetch(url, { cache:'no-store', signal: ctrl ? ctrl.signal : undefined })
       .then(function(r){
         if(r.status === 429){ pollPauseUntil = Date.now() + 20000; }   // 한도에 걸렸하면 20초 쉬어 토큰을 돌린다
@@ -859,7 +861,7 @@
     if(es){ try{ es.close(); }catch(e){} es = null; }
     lastConnectAt = Date.now();
     setStatus('접속 중', 'wait');
-    var url = 'https://ntfy.sh/' + encodeURIComponent(topic) + '/sse?since=' + sinceParam();
+    var url = NT + '/' + encodeURIComponent(topic) + '/sse?since=' + sinceParam();
     try{ es = new EventSource(url); }
     catch(e){ es = null; setStatus('폴링으로 수신 중', 'err'); pollNow(); return; }
 
