@@ -211,6 +211,30 @@
     color:var(--ivory-dim);margin:34px 0 18px;
   }
   .reveal-title.sub{font-size:12.5px;font-weight:500;letter-spacing:.15em;color:rgba(233,226,211,.52);margin:30px 0 14px}
+  /* 결과 화면 — 내가 던진 질문·고른 주제를 카드 위에 다시 세운다 */
+  .ask-box{
+    margin:-6px 0 20px;padding:13px 15px 14px;text-align:center;
+    border:1px solid rgba(233,226,211,.13);border-radius:14px;
+    background:linear-gradient(180deg,rgba(255,255,255,.038),rgba(255,255,255,.012));
+  }
+  .ask-tag{
+    display:inline-block;font-family:var(--sans);font-size:10.5px;font-weight:500;letter-spacing:.1em;
+    color:rgba(233,226,211,.58);padding:3px 10px;border:1px solid rgba(233,226,211,.16);border-radius:999px;
+    background:rgba(255,255,255,.02);
+  }
+  .ask-tag + .ask-q{margin-top:10px}
+  /* 질문 없이 주제만 고른 경우 — 빈 상자 대신 라벨만 조용히 */
+  .ask-box.solo{margin:-2px 0 16px;padding:0;border:0;background:none}
+  .ask-q{
+    margin:0;font-family:var(--sans);font-size:14px;font-weight:400;line-height:1.72;
+    color:rgba(233,226,211,.92);letter-spacing:.005em;word-break:keep-all;overflow-wrap:anywhere;
+  }
+  /* 간단 리딩 안에서 내 질문에 붙는 한 줄 */
+  .hw-ask{
+    font-family:var(--sans);font-size:11.5px;line-height:1.65;letter-spacing:.01em;
+    color:rgba(233,226,211,.52);margin:0 2px 11px;padding:1px 0 1px 9px;
+    border-left:2px solid rgba(138,63,63,.6);word-break:keep-all;overflow-wrap:anywhere;
+  }
   .revealed{display:grid;grid-template-columns:repeat(3,1fr);justify-items:center;gap:16px 10px}
   .rcard{width:100%;max-width:132px;text-align:center;animation:deal .6s cubic-bezier(.2,.8,.3,1) both}
   .revealed.dense{gap:13px 7px}
@@ -334,6 +358,10 @@
     <p class="done-sub" id="done-sub">카드가 상담사에게 전달되었습니다</p>
     <p class="warn" id="warn" hidden></p>
     <h2 class="reveal-title" id="base-title">내가 뽑은 카드</h2>
+    <div class="ask-box" id="ask-box" hidden>
+      <span class="ask-tag" id="ask-tag" hidden></span>
+      <p class="ask-q" id="ask-q" hidden></p>
+    </div>
     <div class="revealed" id="revealed"></div>
     <!-- 화선 오라클 간단 리딩 (체험판은 바로, 상담 링크는 상담사 콘솔에서) -->
     <section class="hw-read" id="reading" hidden></section>
@@ -1140,8 +1168,54 @@
     if(el('base-title')){
       el('base-title').textContent = state.deck === 'hwaseon' ? '화선 오라클 · 뽑은 카드' : '내가 뽑은 카드';
     }
+    renderAsk();
     renderGroup(el('revealed'), state.base);
     renderReading();
+  }
+
+  /* 주제 키 → 한글 라벨 (화선 주제 칩 목록을 그대로 쓴다) */
+  function subjectLabel(key){
+    var k = key || 'all';
+    var list = (window.HWASEON && HWASEON.SUBJECTS) || [];
+    for(var i = 0; i < list.length; i++){ if(list[i].k === k) return list[i].t; }
+    var map = { all:'종합', contact:'연락운', reunion:'재회', mind:'속마음', newlove:'새로운 연애', couple:'연애 중', money:'금전', work:'직장/일' };
+    return map[k] || '종합';
+  }
+
+  /* 결과 화면 상단 — 내가 입력한 질문 원문(과 고른 주제)을 그대로 되살린다
+     사용자 입력은 textContent로만 넣는다 */
+  function renderAsk(){
+    var box = el('ask-box');
+    if(!box) return;
+    var q = (state.question || '').trim();
+    var hw = state.deck === 'hwaseon';
+    var tag = el('ask-tag'), qe = el('ask-q');
+    /* 질문이 있으면 주제는 '종합'일 때 굳이 덧붙이지 않는다 */
+    var showTag = hw && (!q || state.subject !== 'all');
+    if(!q && !showTag){ box.hidden = true; return; }
+    box.hidden = false;
+    box.classList.toggle('solo', !q);
+    if(tag){
+      tag.hidden = !showTag;
+      tag.textContent = showTag ? '질문 주제 · ' + subjectLabel(state.subject) : '';
+    }
+    if(qe){
+      qe.hidden = !q;
+      qe.textContent = q ? '\u201C' + q + '\u201D' : '';
+    }
+  }
+
+  /* 간단 리딩 위에 붙는 한 줄 — 이 리딩이 무엇으로 읽힌 것인지 */
+  function askLine(){
+    var q = (state.question || '').trim();
+    if(q){
+      var t = q.length > 28 ? q.slice(0, 28).replace(/\s+$/, '') + '\u2026' : q;
+      return '\u201C' + t + '\u201D 기준으로 읽었어요';
+    }
+    if(state.deck === 'hwaseon' && state.subject && state.subject !== 'all'){
+      return '\u2018' + subjectLabel(state.subject) + '\u2019 주제로 읽었어요';
+    }
+    return '';
   }
 
   /* 상세 해석 — 체험판에서는 바로 보여주고, 상담 링크(?t=)에서는 내담자 화면에 띄우지 않는다
@@ -1166,7 +1240,17 @@
           noVerdict: guest(),                        // 체험판은 YES/NO·등급 배지를 띄우지 않는다
           title: guest() ? '체험판 간단 리딩' : '간단 리딩'
         });
-      }catch(e){ box.textContent = ''; box.hidden = true; }
+      }catch(e){ box.textContent = ''; box.hidden = true; return; }
+      /* 리딩 제목 아래에 '무슨 질문·주제로 읽었는지' 한 줄 */
+      var line = askLine();
+      if(line){
+        var lp = document.createElement('p');
+        lp.className = 'hw-ask';
+        lp.textContent = line;
+        var top = box.querySelector('.hw-top');
+        if(top && top.nextSibling) box.insertBefore(lp, top.nextSibling);
+        else box.appendChild(lp);
+      }
     }
   }
 
@@ -1203,6 +1287,7 @@
     el('warn').hidden = true;
     el('warn').textContent = '';
     el('revealed').innerHTML = '';
+    if(el('ask-box')) el('ask-box').hidden = true;
     if(el('reading')){ el('reading').innerHTML = ''; el('reading').hidden = true; }
     el('btn-retry').hidden = true;
     el('btn-retry').disabled = false;
