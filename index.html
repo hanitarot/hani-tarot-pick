@@ -70,6 +70,9 @@
   .chips.deck{grid-template-columns:repeat(2,1fr)}
   .chips.deck .chip{padding:12px 0 11px}
   .chips.deck .chip b{font-size:14.5px}
+  .chips.subject .chip{padding:10px 0}
+  .chips.subject .chip b{font-size:13px;letter-spacing:.02em}
+  #f-subject{margin-top:-6px}
   .chip{
     flex:1;appearance:none;background:rgba(255,255,255,.02);border:1px solid var(--line);color:var(--ivory-dim);
     border-radius:12px;padding:11px 0;display:flex;flex-direction:column;align-items:center;gap:3px;
@@ -95,8 +98,12 @@
   .btn.ghost:active{background:rgba(255,255,255,.04)}
   .btn-row{display:flex;gap:10px;margin-top:16px}
   .btn-row .btn{flex:1}
-  .consult-btn{display:block;text-align:center;text-decoration:none;margin-top:12px}
-  .consult-note{text-align:center;font-size:11.5px;color:var(--ivory-faint);margin:10px 0 0;line-height:1.6}
+  .consult-btn{display:block;text-align:center;text-decoration:none;margin-top:0;font-size:15px;letter-spacing:.02em;padding:17px 20px;box-shadow:0 14px 34px -20px rgba(138,63,63,.95)}
+  .sns-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .sns{display:block;text-align:center;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:11px 6px;font-size:11.5px;letter-spacing:.03em;color:var(--ivory-dim);background:rgba(255,255,255,.02)}
+  .sns:active{background:rgba(255,255,255,.06)}
+  .consult-lead{text-align:center;font-size:12.5px;line-height:1.7;color:var(--ivory-dim);margin:16px 2px 8px;letter-spacing:.01em}
+  .consult-note{text-align:center;font-family:var(--serif);font-size:13.5px;color:var(--ivory);margin:0 0 11px;letter-spacing:.02em}
   #s-draw .btn-row .btn.ghost{flex:0 0 32%}
   /* 결과 화면 버튼 줄 — 복사 · 다음 질문 뽑기 나란히 */
   #s-result .btn-row{gap:9px}
@@ -256,6 +263,17 @@
         <button class="chip" data-deck="hwaseon"><b>화선 오라클</b><span>수묵 50장</span></button>
       </div>
     </div>
+    <div class="field" id="f-subject" hidden>
+      <label>질문 주제</label>
+      <div class="chips subject" id="subjectChips">
+        <button class="chip on" data-subject="all"><b>종합</b></button>
+        <button class="chip" data-subject="contact"><b>연락운</b></button>
+        <button class="chip" data-subject="reunion"><b>재회</b></button>
+        <button class="chip" data-subject="love"><b>연애·속마음</b></button>
+        <button class="chip" data-subject="money"><b>금전</b></button>
+        <button class="chip" data-subject="work"><b>직장·일</b></button>
+      </div>
+    </div>
     <div class="field" id="f-spread">
       <label>배열법</label>
       <div class="chips" id="chips"></div>
@@ -294,22 +312,32 @@
     <p class="warn" id="warn" hidden></p>
     <h2 class="reveal-title" id="base-title">내가 뽑은 카드</h2>
     <div class="revealed" id="revealed"></div>
-    <!-- 화선 오라클 상세 해석 (체험판은 바로, 상담 링크는 상담사 콘솔에서) -->
+    <!-- 화선 오라클 간단 리딩 (체험판은 바로, 상담 링크는 상담사 콘솔에서) -->
     <section class="hw-read" id="reading" hidden></section>
+    <!-- 체험판 → 본 상담 유도 -->
+    <div id="consult-box" hidden>
+      <p class="consult-lead" id="consult-lead">내 실제 상황·상대 속마음까지 정확히 짚어 보려면 본 상담에서 이어집니다</p>
+      <p class="consult-note" id="consult-note">더 궁금하면 채널 누르기</p>
+      <a class="btn accent consult-btn" id="btn-consult" href="http://pf.kakao.com/_HuttG" target="_blank" rel="noopener noreferrer">카카오톡 채널 상담하기</a>
+      <div class="sns-grid">
+        <a class="sns" href="https://www.instagram.com/lhan21_h/" target="_blank" rel="noopener noreferrer">인스타 · 본계</a>
+        <a class="sns" href="https://www.instagram.com/hanitaro_t_21/" target="_blank" rel="noopener noreferrer">인스타 · 타로후기</a>
+        <a class="sns" href="https://www.threads.com/@lhan21_h" target="_blank" rel="noopener noreferrer">스레드 · 본계</a>
+        <a class="sns" href="https://www.threads.com/@hanitaro_t_21" target="_blank" rel="noopener noreferrer">스레드 · 타로</a>
+      </div>
+    </div>
 
     <div class="btn-row">
       <button class="btn ghost" id="btn-copy">결과 텍스트 복사</button>
       <button class="btn primary" id="btn-next">다음 질문 뽑기</button>
-    </div>
-    <div id="consult-box" hidden>
-      <a class="btn accent consult-btn" id="btn-consult" href="http://pf.kakao.com/_HuttG" target="_blank" rel="noopener noreferrer">카카오톡 채널로 상담 신청하기</a>
-      <p class="consult-note">뽑은 결과를 복사해서 보내주시면 바로 상담으로 이어져요</p>
     </div>
     <button class="btn primary" id="btn-retry" style="margin-top:10px" hidden>다시 전달하기</button>
   </section>
 </div>
 <div class="toast" id="toast"></div>
 
+<script src="vendor/mqtt.min.js"></script>
+<script src="transport.js"></script>
 <script src="hwaseon.js"></script>
 <script>
 (function(){
@@ -332,7 +360,7 @@
     hwaseon: {
       key:'hwaseon', name:'화선 오라클', full:'화선(畫宣) 오라클 50장', back:'hwaseon/back.jpg',
       lead:'화선 오라클에 마음을 물어보세요',
-      guestNote:'체험판 · 화선 오라클 50장을 직접 뽑아볼 수 있어요',
+      guestNote:'체험판 · 화선 오라클 1장 맛보기 (실제 상담은 3장)',
       askText:'3',
       /* 화선 오라클은 3장(일자 흐름)으로만 뽑는다 */
       spreads:[{n:3,b:'3장',s:'일자 흐름'}]
@@ -342,6 +370,14 @@
   function deckParam(){
     var d = (qs('deck') || '').trim().toLowerCase();
     return DECK_ALIAS[d] || 'tarot';
+  }
+
+  /* 화선 오라클 배열 — 체험판은 1장 맛보기, 상담 링크(?t=)·상담사 콘솔은 3장(근본·현재·결과) */
+  function spreadsOf(key){
+    if(key !== 'hwaseon') return DECKS.tarot.spreads;
+    return state.topic
+      ? [{n:3,b:'3장',s:'근본·현재·결과'}]
+      : [{n:1,b:'1장',s:'맛보기'}];
   }
 
   /* ---------- 배열법 ---------- */
@@ -362,10 +398,11 @@
     }
   };
   function allowedN(deck){
-    return deck === 'hwaseon' ? {3:1} : {3:1, 6:1, 8:1, 10:1};
+    return deck === 'hwaseon' ? {1:1, 3:1} : {3:1, 6:1, 8:1, 10:1};
   }
 
   function resolveTotal(){
+    if(state.deck === 'hwaseon') return state.topic ? 3 : 1;   // 체험판 1장 · 상담 3장
     var sp = (qs('spread') || '').trim().toLowerCase();
     var map = BY_KEY[state.deck] || BY_KEY.tarot;
     if(map[sp]) return map[sp];
@@ -386,6 +423,7 @@
     question: (qs('q') || '').trim().slice(0,200),
     topic: (qs('t') || '').trim(),
     deck: deckParam(),   // 고른 덱 키(tarot · hwaseon)
+    subject: (qs('subject') || 'all').trim() || 'all',   // 질문 주제(화선 간단 리딩)
     total: 0,            // 아래 setDeck에서 링크 값으로 맞춘다
     baseCount: 3,        // 뽑는 장수
     sid: '',
@@ -452,7 +490,7 @@
   function renderSpreadChips(){
     var box = el('chips');
     box.innerHTML = '';
-    DECKS[state.deck].spreads.forEach(function(s){
+    spreadsOf(state.deck).forEach(function(s){
       var b = document.createElement('button');
       b.className = 'chip' + (s.n === state.total ? ' on' : '');
       b.dataset.n = String(s.n);
@@ -479,6 +517,17 @@
     syncChips();
     el('btn-start').disabled = false;
   });
+  el('subjectChips').addEventListener('click', function(e){
+    var b = e.target.closest('.chip'); if(!b) return;
+    state.subject = b.dataset.subject;
+    [].forEach.call(this.children, function(c){ c.classList.toggle('on', c === b); });
+  });
+  function syncSubjectChips(){
+    [].forEach.call(el('subjectChips').children, function(c){
+      c.classList.toggle('on', c.dataset.subject === state.subject);
+    });
+  }
+
   el('deckChips').addEventListener('click', function(e){
     var b = e.target.closest('.chip'); if(!b) return;
     if(b.dataset.deck === state.deck) return;
@@ -492,11 +541,13 @@
     var d = DECKS[state.deck];
     document.body.classList.toggle('deck-hwaseon', state.deck === 'hwaseon');
     syncDeckChips();
-    var has = d.spreads.some(function(s){ return s.n === state.total; });
-    if(!has) state.total = d.spreads.some(function(s){ return s.n === 3; }) ? 3 : d.spreads[0].n;
-    if(d.spreads.length === 1) state.total = d.spreads[0].n;   // 고를 배열이 하나뿐이면 그걸로 확정
-    if(el('f-spread')) el('f-spread').hidden = d.spreads.length === 1;   // 화선 오라클은 3장 고정
-    if(pickerMode && d.spreads.length > 1) state.total = 0;    // 배열은 내담자가 다시 고른다
+    var list = spreadsOf(state.deck);
+    var has = list.some(function(s){ return s.n === state.total; });
+    if(!has) state.total = list[0].n;
+    if(list.length === 1) state.total = list[0].n;   // 고를 배열이 하나뿐이면 그걸로 확정
+    if(el('f-spread')) el('f-spread').hidden = list.length === 1;   // 화선 오라클은 장수가 고정
+    if(el('f-subject')) el('f-subject').hidden = state.deck !== 'hwaseon';   // 질문 주제는 화선 간단 리딩용
+    if(pickerMode && list.length > 1) state.total = 0;    // 배열은 내담자가 다시 고른다
     renderSpreadChips();
   }
 
@@ -505,7 +556,7 @@
     var d = DECKS[state.deck];
     if(el('lead-title')){
       el('lead-title').textContent = pickerMode
-        ? withNim(state.name) + (DECKS[state.deck].spreads.length > 1 ? ', 덱과 배열법을 골라주세요' : ', 뽑을 덱을 골라주세요')
+        ? withNim(state.name) + (spreadsOf(state.deck).length > 1 ? ', 덱과 배열법을 골라주세요' : ', 뽑을 덱을 골라주세요')
         : d.lead;
     }
     if(el('lead-note')){
@@ -526,8 +577,8 @@
     state.baseCount = 0;
     if(el('f-name')) el('f-name').hidden = true;
     if(el('f-q')) el('f-q').hidden = true;
-    var d = DECKS[state.deck];
-    state.total = d.spreads.length === 1 ? d.spreads[0].n : 0;   // 화선은 3장 고정
+    var list = spreadsOf(state.deck);
+    state.total = list.length === 1 ? list[0].n : 0;   // 화선은 장수 고정
     updateLead();
     renderSpreadChips();
   }
@@ -550,7 +601,7 @@
 
   function configure(){
     if(state.deck === 'hwaseon'){
-      state.baseCount = 3;
+      state.baseCount = state.total === 1 ? 1 : 3;
       return;
     }
     state.baseCount = state.total >= 10 ? 10 : state.total >= 6 ? 6 : 3;
@@ -828,27 +879,17 @@
     transmit(data);
   }
 
+  /* 전달 — 공개 MQTT(WSS) 브로커로 JSON 한 건을 보낸다(transport.js) */
   function transmit(data){
     el('btn-send').disabled = true;
     el('btn-retry').disabled = true;
 
     if(!state.topic){ finishSend(null); return; }
+    if(!window.HANITRANSPORT){ finishSend(false); return; }
 
-    var controller = ('AbortController' in window) ? new AbortController() : null;
-    var timer = setTimeout(function(){ if(controller) controller.abort(); }, 9000);
-
-    fetch('https://ntfy.sh/' + encodeURIComponent(state.topic), {
-      method:'POST',
-      headers:{ 'Content-Type':'text/plain;charset=UTF-8' },
-      body: JSON.stringify(data),
-      signal: controller ? controller.signal : undefined
-    }).then(function(r){
-      clearTimeout(timer);
-      finishSend(r.ok);
-    }).catch(function(){
-      clearTimeout(timer);
-      finishSend(false);
-    });
+    HANITRANSPORT.publish(state.topic, JSON.stringify(data)).then(function(ok){
+      finishSend(!!ok);
+    }).catch(function(){ finishSend(false); });
   }
 
   function finishSend(ok){
@@ -911,7 +952,7 @@
       var d = document.createElement('div');
       d.className = 'rcard';
       d.style.animationDelay = (i*0.09) + 's';
-      var posName = (state.deck === 'hwaseon' && window.HWASEON) ? (HWASEON.POS[i] || '') : '';
+      var posName = (state.deck === 'hwaseon' && window.HWASEON && state.base.length === 3) ? (HWASEON.POS[i] || '') : '';
       if(posName) d.appendChild(dv('div', 'pos', posName));
       var shot = document.createElement('div');
       shot.className = 'shot';
@@ -953,12 +994,22 @@
   function renderReading(){
     var box = el('reading');
     if(!box) return;
-    var show = state.deck === 'hwaseon' && state.base.length && (guest() || qs('detail') === '1');
+    var detail = qs('detail') === '1';
+    var show = state.deck === 'hwaseon' && state.base.length && (guest() || detail);
+    if(el('consult-lead')){
+      el('consult-lead').textContent = '내 실제 상황·상대 속마음까지 정확히 짚어 보려면 본 상담에서 이어집니다';
+    }
+    if(el('consult-note')) el('consult-note').textContent = '더 궁금하면 채널 누르기';
     if(!show){ box.hidden = true; box.innerHTML = ''; return; }
     box.hidden = false;
     if(window.HWASEON){
       try{
-        HWASEON.render(box, state.base, { question: state.question, mode: guest() ? 'trial' : 'counsel' });
+        HWASEON.render(box, state.base, {
+          question: state.question,
+          subject: state.subject,
+          compact: !(detail && !guest()),            // 체험판은 3~4줄 간단 리딩만
+          title: guest() ? '체험판 간단 리딩' : '간단 리딩'
+        });
       }catch(e){ box.textContent = ''; box.hidden = true; }
     }
   }
@@ -1028,7 +1079,7 @@
       el('f-q').hidden = false;
       if(el('in-name')) el('in-name').value = state.name || '';
       if(el('in-q')) el('in-q').value = '';
-      if(!DECKS[state.deck].spreads.some(function(s){ return s.n === state.total; })) state.total = 3;
+      if(!spreadsOf(state.deck).some(function(s){ return s.n === state.total; })) state.total = spreadsOf(state.deck)[0].n;
       syncChips();
       el('btn-start').disabled = false;
       updateLead();
@@ -1047,6 +1098,7 @@
   }
 
   /* 시작 상태 — 링크의 deck·spread·n을 먼저 반영한다 */
+  syncSubjectChips();
   setDeck(state.deck);
   state.total = resolveTotal();
   renderSpreadChips();

@@ -164,7 +164,7 @@
     if (hold) reason += ' 조건부 ' + hold + '장은 인접 카드로 확정되지 않아 보류다(보조 카드 1장 추가).';
 
     /* ---------- 축 판독 ---------- */
-    var axis = axisOf(opts.question);
+    var axis = axisOf(opts.question, opts.subject);
     var axisTitle = { contact: '연락', reunion: '재회', love: '연애·썸', mind: '속마음', money: '금전·일', flow: '관계 흐름' }[axis];
     var axisLines = [];
 
@@ -231,9 +231,22 @@
       return out;
     }
 
+    function workLines() {
+      var out = [];
+      if (byNum(cards, 12)) out.push('머슴 — 박봉·업무 과다·착취당하는 자리. 내 몫과 대우부터 따져야 한다.');
+      if (byNum(cards, 23)) out.push('삼거리 — 이직 vs 잔류 기로. 하나를 골라야 돈과 자리가 모인다.');
+      if (byNum(cards, 38)) out.push('장원 — 면접·시험 최종 합격 쪽.');
+      if (byNum(cards, 2)) out.push('가뭄 — 매출·현금 흐름이 말라 붙잡을 여력이 없다.');
+      if (hasAny([8, 36])) out.push(names([8, 36].filter(function (k) { return byNum(cards, k); }).map(function (k) { return byNum(cards, k); })) + ' — 성과·수입이 실제로 들어오는 쪽.');
+      if (byNum(cards, 4)) out.push('고삐 — 위약금·독소조항·갑의 통제에 발이 묶인다.');
+      if (!out.length) out.push('직장·일에 붙는 카드가 뚜렷하지 않다 — 카드별 「돈·일」 해석으로 본다.');
+      return out;
+    }
+
     if (axis === 'contact') axisLines = contactLines();
     else if (axis === 'reunion') axisLines = reunionLines();
-    else if (axis === 'love') axisLines = loveLines();
+    else if (axis === 'love') axisLines = loveLines().concat(mindLines()).slice(0, 4);
+    else if (axis === 'work') axisLines = workLines();
     else if (axis === 'mind') axisLines = mindLines();
     else if (axis === 'money') axisLines = moneyLines();
     else axisLines = contactLines().concat(reunionLines()).slice(0, 4);
@@ -280,7 +293,20 @@
     };
   }
 
-  function axisOf(q) {
+  var SUBJECTS = [
+    { k:'contact', t:'연락운' },
+    { k:'reunion', t:'재회' },
+    { k:'love', t:'연애/속마음' },
+    { k:'money', t:'금전' },
+    { k:'work', t:'직장/일' },
+    { k:'all', t:'종합' }
+  ];
+
+  function axisOf(q, subject) {
+    subject = (subject || '').trim();
+    if(subject && subject !== 'all'){
+      return subject === 'mind' ? 'love' : subject;
+    }
     q = q || '';
     if (/속마음|마음이|어떻게 생각|기분/.test(q)) return 'mind';
     if (/재회|다시 만나|돌아오|헤어|이별|연락/.test(q)) {
@@ -309,6 +335,10 @@
     '.hw-sec li::before{content:"";position:absolute;left:0;top:.68em;width:3px;height:3px;border-radius:50%;background:rgba(233,226,211,.34)}',
     '.hw-sec li b{color:rgba(233,226,211,.9);font-weight:400}',
     '.hw-cards{margin-top:14px;border-top:1px solid rgba(233,226,211,.12);padding-top:12px}',
+    '.hw-cards-sum{cursor:pointer;font-size:11px;letter-spacing:.06em;color:rgba(233,226,211,.55);list-style:none;padding:2px 0}',
+    '.hw-cards-sum::-webkit-details-marker{display:none}',
+    '.hw-cards-sum::before{content:"▸ ";color:rgba(233,226,211,.4)}',
+    '.hw-cards[open] .hw-cards-sum::before{content:"▾ "}',
     '.hw-card{margin:0 0 14px}',
     '.hw-card-h{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin-bottom:4px}',
     '.hw-card-h .nm{font-family:var(--serif);font-size:13px;color:rgba(233,226,211,.94)}',
@@ -357,9 +387,27 @@
 
   function verdictClass(v) { return v === 'YES' ? 'yes' : v === 'NO' ? 'no' : 'cond'; }
 
-  function renderCardDetail(box, per) {
-    var wrap = el('div', 'hw-cards');
-    wrap.appendChild(el('h4', null, '카드별 상세'));
+  /* 질문 주제에 맞는 카드 리딩 한 줄 고르기 (1장 맛보기용) */
+  function readFor(c, subject) {
+    var wants = { contact:['연락'], reunion:['재회','연락'], love:['썸','연애','속마음'],
+                  money:['돈','금전'], work:['돈','일'] }[subject] || [];
+    var reads = c.reads || [];
+    for (var i = 0; i < wants.length; i++) {
+      for (var j = 0; j < reads.length; j++) {
+        if ((reads[j].k || '').indexOf(wants[i]) >= 0) return reads[j];
+      }
+    }
+    return reads[0] || null;
+  }
+
+  function renderCardDetail(box, per, collapse) {
+    var wrap = collapse ? el('details', 'hw-cards') : el('div', 'hw-cards');
+    if (collapse) {
+      var sum = el('summary', 'hw-cards-sum', '카드별 상세 보기 (' + per.length + '장)');
+      wrap.appendChild(sum);
+    } else {
+      wrap.appendChild(el('h4', null, '카드별 상세'));
+    }
     per.forEach(function (o) {
       var c = o.c;
       var block = el('div', 'hw-card');
@@ -395,8 +443,44 @@
     box.innerHTML = '';
     var a = analyze(cards, opts);
 
+    /* 간단 리딩 — 3~4줄 요약만 */
+    if (opts.compact) {
+      var top0 = el('div', 'hw-top');
+      top0.appendChild(el('h3', null, opts.title || '간단 리딩'));
+      top0.appendChild(el('span', 'hw-verdict ' + a.tone, (cards.length === 1 ? '' : '종합 ') + a.final));
+      box.appendChild(top0);
+      box.appendChild(el('p', 'hw-reason', a.reason));
+      if (cards.length === 1) {
+        /* 1장 맛보기 — 이 카드가 말하는 것 1~2줄 + 조건부면 본 상담 안내 */
+        var o0 = a.cards[0], c0 = o0.c;
+        var r0 = readFor(c0, opts.subject);
+        box.querySelector('.hw-reason').textContent =
+          c0.name + ' — ' + c0.verdict + (c0.grade ? ' · ' + c0.grade : '') + (c0.keyword ? ' · ' + c0.keyword : '');
+        var one = [];
+        if (r0) one.push((r0.k ? r0.k + ' — ' : '') + r0.t);
+        else if (c0.meaning) one.push('핵심 — ' + c0.meaning);
+        section(box, a.axisTitle + ' 한 줄', one.slice(0, 2));
+        if (o0.base === '조건부') {
+          section(box, '조건부 카드', ['이 카드는 주변 흐름에 따라 달라질 수 있어요 — 본 상담에서 전체 흐름을 확인하는 게 좋습니다.']);
+        } else if (QUALITY[c0.num]) {
+          section(box, '주의', [QUALITY[c0.num]]);
+        } else if (c0.verdict === 'NO' && c0.grade === '치명타') {
+          section(box, '주의', ['치명타·단절 카드 — 일반 장애와 등급이 다르게 읽는다.']);
+        }
+        return a;
+      }
+      var compact = a.cards.map(function (o) {
+        return o.pos + ' ' + o.c.name + (o.base === '조건부' ? '(조건부→' + o.res + ')' : '(' + o.base + ')');
+      }).join(' · ');
+      section(box, '자리', ['1 ' + compact]);
+      section(box, a.axisTitle + ' 판독', a.axisLines.slice(0, 3));
+      var mortal0 = cards.filter(function (c) { return c.verdict === 'NO' && c.grade === '치명타'; });
+      if (mortal0.length) section(box, '주의', ['치명타·단절 — ' + names(mortal0) + '. 일반 장애와 등급이 다르다.']);
+      return a;
+    }
+
     var top = el('div', 'hw-top');
-    top.appendChild(el('h3', null, '화선 오라클 · 상세 해석'));
+    top.appendChild(el('h3', null, opts.title || '화선 오라클 · 상세 해석'));
     top.appendChild(el('span', 'hw-verdict ' + a.tone, '종합 ' + a.final));
     box.appendChild(top);
     box.appendChild(el('p', 'hw-reason', a.reason));
@@ -414,7 +498,7 @@
     section(box, '조합 판독', a.combos);
     section(box, '속도·시기', a.speed ? [a.speed] : []);
     section(box, '주의', a.cautions);
-    renderCardDetail(box, a.cards);
+    renderCardDetail(box, a.cards, !!opts.collapse);
     box.appendChild(el('p', 'hw-foot', '화선 오라클 50 · 판독 규칙은 마스터본(2026-12-15) 기준. 카드 판정은 배열 전체로 함께 읽는다.'));
     return a;
   }
@@ -423,6 +507,7 @@
     analyze: analyze,
     render: render,
     POS: POS,
+    SUBJECTS: SUBJECTS,
     axisOf: axisOf,
     COND_NUMS: COND_NUMS,
     STRONG_NO: STRONG_NO
