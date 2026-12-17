@@ -192,7 +192,7 @@
       var closed = [13, 37, 50].filter(function (k) { return byNum(cards, k); });
       if (closed.length) out.push('연락 없음 쪽 — ' + names(closed.map(function (k) { return byNum(cards, k); })) + ' 쪽은 직접 답이 오지 않는 자리다.');
       if (byNum(cards, 5)) out.push('구설 — 직접 연락보다 주변 소식이나 남의 말이 먼저 돈다.');
-      if (byNum(cards, 4)) out.push('고삐 — 연락은 오는데 간섭·통제가 섞인 연락.');
+      if (byNum(cards, 4)) out.push('고삐 — 상대가 내 하루를 캐묻고 조이려는 통제가 앞서, 기다리던 안부 연락은 오지 않는다.');
       if (byNum(cards, 16)) out.push('보쌈 — 상대 의사 무시하고 밀어붙이는 연락.');
       if (byNum(cards, 23)) out.push('삼거리 — 연락할까 말까 갈림길에서 망설이는 중.');
       if (byNum(cards, 35)) out.push('온돌 — 편안한 안부 톡, 마음 풀린 연락. 배려로 느끼기도 한다.');
@@ -230,7 +230,7 @@
       var out = [];
       if (byNum(cards, 40)) out.push('중매 — 소개·주선으로 새 인연이 닿는 자리. 다리는 놓여도 성사는 당사자 몫이다.');
       if (byNum(cards, 46)) out.push('통성명 — 새 이성과 처음 인사를 트는 만남, 여기서 붙느냐는 다음 흐름에 달렸다.');
-      if (byNum(cards, 43) && hasAny([42, 12, 14, 2])) out.push('첫날밤 + ' + pickNums([42, 12, 14, 2]) + ' — 끌림은 있는데 책임과 상호성은 약한 쪽, 진도는 한쪽만 앞선다.');
+      if (byNum(cards, 43) && hasAny([42, 12, 14, 2])) out.push('첫날밤 + ' + pickNums([42, 12, 14, 2]) + ' — 새로 만난 사이에서 끌림만 앞서고 책임과 상호성은 약해 오래 가기 어렵다.');
       else if (byNum(cards, 43) && hasAny([39, 49, 33])) out.push('첫날밤 + ' + pickNums([39, 49, 33]) + ' — 끌림이 공식 관계·생활 결합으로 이어지는 쪽.');
       var picks = cards.filter(function (c) { return newLoveRead(c); }).slice(0, out.length ? 2 : 4);
       picks.forEach(function (c) { out.push(c.name + ' — ' + newLoveRead(c).t); });
@@ -727,7 +727,6 @@
         /* 주제 칩이 '종합'이면 질문 키워드로 축을 맞춘다 — 직장/일을 물었는데 연락·속마음으로 읽히지 않게 */
         var sKey = resolveSubject(opts.subject, opts.question);
         if (!GUIDE[sKey]) sKey = 'all';
-        var toneOf = function (o) { return o.res === 'YES' ? 'yes' : o.res === 'NO' ? 'no' : 'hold'; };
         if (!noV) {
           var rsn = box.querySelector('.hw-reason');
           if (rsn) rsn.textContent = c0.name + ' — ' + c0.verdict + (c0.grade ? ' · ' + c0.grade : '') + (c0.keyword ? ' · ' + c0.keyword : '');
@@ -746,25 +745,33 @@
             comb = o0.branch || o1.branch || (r1 ? readText(r1.t) : '') || coreOf(c1);
           }
         }
-        /* 마지막 줄에 쓸 카드와 방향 — 앞줄을 만든 카드가 흐름을 말한다.
-           치명타가 섞이면 결론은 치명타가 정하고, 앞줄 카드의 조언이 결론과 반대면 반대 카드 조언으로 간다. */
-        var tone = toneOf(o0);
-        var closeCard = c0, fdir = resDir(o0);
-        var otherO = null, mortalO = null;
+        /* 마지막 줄(③)에 쓸 카드와 방향 — 조언은 배열의 최종 판정(a.tone)을 따른다.
+           앞줄(②)을 만든 카드가 최종 판정과 반대면, 최종 방향과 같은 카드로 조언을 옮긴다.
+           (1 옥새가 YES를 찍었는데 옆의 NO 카드 조언 '손 떼세요'가 붙는 식의 충돌을 막는다.
+            사약 상쇄·치명타로 닫힌 배열도 같은 규칙으로 닫힌 조언을 고른다) */
+        var fTone = a.tone === 'yes' ? 'yes' : (a.tone === 'no' ? 'no' : 'hold');
+        var lineO = o0;
+        if (cards.length === 2) lineO = o0.branch ? o0 : a.cards[1];
+        var mortalO = null;
         if (cards.length === 2) {
-          var o1b = a.cards[1], t1 = toneOf(o1b);
-          if (t1 !== 'hold') tone = t1;
-          var lineO = o0.branch ? o0 : o1b;
-          var lot = (lineO === o0) ? o1b : o0;
-          fdir = resDir(lineO);
-          mortalO = [o0, o1b].filter(function (x) { return !x.voided && has(MORTAL, x.c.num); })[0];
-          var flowO = mortalO || ((cardDir(lineO) === fdir) ? lineO : (cardDir(lot) === fdir ? lot : lineO));
-          otherO = (flowO === o0) ? o1b : o0;
-          closeCard = flowO.c;
-          fdir = mortalO ? 'no' : fdir;
-          /* 방향이 갈린 두 장만 '변수'로 남긴다 — 같거나 치명타가 섞이면 붙이지 않는다 */
-          var mixed = !mortalO && cardDir(otherO) !== 'hold' && cardDir(otherO) !== fdir;
-          if (!mixed) otherO = null;
+          mortalO = [o0, a.cards[1]].filter(function (x) { return !x.voided && has(MORTAL, x.c.num); })[0] || null;
+        }
+        var advO = lineO;
+        if (fTone !== 'hold' && resDir(advO) !== fTone) {
+          var sameDir = a.cards.filter(function (o) {
+            return !o.voided && resDir(o) === fTone && (o.c.verdict === 'YES' || o.c.verdict === 'NO');
+          });
+          if (fTone === 'no' && mortalO) advO = mortalO;
+          else if (sameDir.length) advO = sameDir[0];
+        }
+        var tone = fTone;
+        var closeCard = advO.c;
+        var fdir = fTone;
+        /* 최종 방향과 반대로 서 있는 카드만 '걸리는 것'으로 남긴다 */
+        var otherO = null;
+        if (cards.length === 2 && fdir !== 'hold') {
+          var otherCard = (advO === o0) ? a.cards[1] : o0;
+          if (cardDir(otherCard) !== 'hold' && cardDir(otherCard) !== fdir) otherO = otherCard;
         }
         /* ① 질문 방향에 대한 답 — 되는 건 되고, 안 되는 건 안 된다 */
         var dirLine = (GUIDE[sKey] || GUIDE.all)[fdir === 'yes' ? 'yes' : (fdir === 'no' ? 'no' : 'hold')];
@@ -804,7 +811,7 @@
         /* ③ 현실 행동 조언 — 결론 쪽 카드의 지침, 두 장 방향이 갈리면 반대 카드 기색만 뒤에 얹는다 */
         var guide = '';
         if (cards.length === 2 && tone === 'hold') {
-          guide = '두 장 모두 결론이 갈리는 자리 — 본 상담에서 앞뒤 흐름으로 마저 짚는 게 낫습니다';
+          guide = '두 장 합쳐도 결론이 한쪽으로 안 서는 자리 — 본 상담에서 앞뒤 흐름으로 마저 짚는 게 낫습니다';
         } else {
           if (biz) guide = closeGuide(closeCard, sKey, fdir);
           else if (fdir === 'no' && closeCard.verdict === '조건부' && closeCard.guide_no) guide = plain(closeCard.guide_no);
@@ -816,6 +823,11 @@
               ? '이 보이면 그 부분만 유의하고 원하는 방향은 놓지 말고 밀고 나가세요'
               : '이 보이면 거기 기대지 말고 한 번 더 확인하세요');
           }
+        }
+        /* 조언 앞머리가 둘째 줄에서 이미 한 말이나, 같은 카드 문장을 한 번 더 말하지 않는다 */
+        if (guide.indexOf(' — ') > 0) {
+          var gHead = guide.split(' — ')[0];
+          if (gHead.length > 6 && why && why.indexOf(gHead) >= 0) guide = guide.slice(gHead.length + 3);
         }
         if (guide) lines.push({ t: guide });
         /* 같은 문장이 두 줄로 겹치지 않게 한 번만 쓴다 */
@@ -831,7 +843,7 @@
         section(box, rTitle, lines, true);
         var quality0 = (!biz && QUALITY[c0.num]) ? QUALITY[c0.num] : (biz ? (BIZ_QUALITY[c0.num] || (LOVEWORDS.test(QUALITY[c0.num] || '') ? '' : QUALITY[c0.num])) : '');
         if (quality0) section(box, '주의', [quality0]);
-        else if (!noV && c0.verdict === 'NO' && c0.grade === '치명타') section(box, '주의', ['치명타·단절 카드 — 일반 장애와 등급이 다르게 읽는다.']);
+        else if (!noV && c0.verdict === 'NO' && c0.grade === '치명타') section(box, '주의', ['치명타·단절 카드 — 일반 장애와 등급이 다르게 읽는다']);
         return a;
       }
       var compact = a.cards.map(function (o) {

@@ -405,7 +405,7 @@
 
 <script src="vendor/mqtt.min.js"></script>
 <script src="transport.js"></script>
-<script src="hwaseon.js?v=20261218h"></script>
+<script src="hwaseon.js?v=20261218i"></script>
 <script>
 (function(){
   "use strict";
@@ -1259,10 +1259,19 @@
     }
     /* 판정 방향에 따라 문구를 가른다 — 닫힌 자리에 '앞으로의 흐름·시기'를 약속하지 않는다 */
     var tone = 'cond';
+    var strong = false;
     if(window.HWASEON && HWASEON.analyze && state.base && state.base.length){
-      try{ tone = HWASEON.analyze(state.base, { question: state.question, subject: state.subject }).tone || 'cond'; }catch(e){}
+      try{
+        tone = HWASEON.analyze(state.base, { question: state.question, subject: state.subject }).tone || 'cond';
+        var sn = HWASEON.STRONG_NO || [];
+        strong = state.base.some(function(c){ return sn.indexOf(c.num) >= 0; });
+      }catch(e){}
     }
     if(tone === 'no'){
+      /* 사약·문전박대·자객·부러진 비녀·칼부림 — 단호한 NO 카드일 때는 '풀릴 여지'를 다시 보자고 하지 않는다 */
+      if(strong){
+        return '이 리딩은 큰 방향만 짚은 거예요, 왜 이 흐름이 닫혔는지, 지금 정리하고 다음 방향으로 넘어갈 기준을 짚어보고 싶다면 타로 본 상담에서 이어서 짚어드려요';
+      }
       return '이 리딩은 큰 방향만 짚은 거예요, 지금 흐름이 왜 막혔는지, 풀릴 여지가 있는지 아니면 정리하는 쪽이 나을지 내 상황에 맞춰 타로 본 상담에서 이어서 짚어드려요';
     }
     var open = {
