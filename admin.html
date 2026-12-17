@@ -698,9 +698,11 @@
         var readBox = document.createElement('div');
         readBox.className = 'hw-read';
         d.appendChild(readBox);
+        /* 전달된 카드는 번호·이름만 담고 오므로, 덱 데이터의 카드 본문(reads·light·shadow)으로 되살린다 */
+        var full = base.map(function(c){ return cardMap[c.id] || c; });
         try{
-          if(h.trial) HWASEON.render(readBox, base, { question: h.question || '', subject: h.subject || 'all', compact: true, noVerdict: true, title: '체험판 간단 리딩' });
-          else HWASEON.render(readBox, base, { question: h.question || '', subject: h.subject || 'all', mode: 'console', collapse: true });
+          if(h.trial) HWASEON.render(readBox, full, { question: h.question || '', subject: h.subject || 'all', compact: true, noVerdict: true, title: '체험판 간단 리딩' });
+          else HWASEON.render(readBox, full, { question: h.question || '', subject: h.subject || 'all', mode: 'console', collapse: true });
         }
         catch(e){ if(readBox.parentNode) readBox.parentNode.removeChild(readBox); }
       }
