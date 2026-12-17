@@ -70,8 +70,9 @@
   .chips.deck{grid-template-columns:repeat(2,1fr)}
   .chips.deck .chip{padding:12px 0 11px}
   .chips.deck .chip b{font-size:14.5px}
+  .chips.subject{grid-template-columns:repeat(4,1fr)}
   .chips.subject .chip{padding:10px 0}
-  .chips.subject .chip b{font-size:13px;letter-spacing:.02em}
+  .chips.subject .chip b{font-size:12px;letter-spacing:0}
   #f-subject{margin-top:-6px}
   .chip{
     flex:1;appearance:none;background:rgba(255,255,255,.02);border:1px solid var(--line);color:var(--ivory-dim);
@@ -104,6 +105,14 @@
   .sns:active{background:rgba(255,255,255,.06)}
   .consult-lead{text-align:center;font-size:12.5px;line-height:1.7;color:var(--ivory-dim);margin:16px 2px 8px;letter-spacing:.01em}
   .consult-note{text-align:center;font-family:var(--serif);font-size:13.5px;color:var(--ivory);margin:0 0 11px;letter-spacing:.02em}
+  /* 체험판 결과 — 카카오 채널 버튼 위 작은 가격표 버튼과 메뉴판 팝업 */
+  .price-btn{padding:11px 14px;font-size:12.5px;letter-spacing:.04em;margin:0 0 8px}
+  .menu-modal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:18px}
+  .menu-modal[hidden]{display:none}
+  .menu-back{position:absolute;inset:0;background:rgba(8,7,6,.82);backdrop-filter:blur(3px)}
+  .menu-card{position:relative;width:min(92vw,480px);max-height:88vh;display:flex;flex-direction:column;gap:10px}
+  .menu-card img{width:100%;height:auto;max-height:calc(88vh - 56px);object-fit:contain;border-radius:12px;border:1px solid rgba(233,226,211,.16);background:rgba(255,255,255,.02)}
+  .menu-close{appearance:none;width:100%;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.04);color:var(--ivory);font-family:var(--sans);font-size:13.5px;letter-spacing:.04em;padding:12px 16px;cursor:pointer}
   #s-draw .btn-row .btn.ghost{flex:0 0 32%}
   /* 결과 화면 버튼 줄 — 복사 · 다음 질문 뽑기 나란히 */
   #s-result .btn-row{gap:9px}
@@ -133,7 +142,7 @@
   .spread-wrap::-webkit-scrollbar{display:none;width:0;height:0}
   .spread-wrap.dragging{cursor:grabbing;scroll-snap-type:none}
   .spread{position:relative;height:1px}
-  .slot{position:absolute;left:0;top:0;scroll-snap-align:center;will-change:transform;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .slot{position:absolute;left:0;top:0;scroll-snap-align:center;scroll-snap-stop:always;will-change:transform;cursor:pointer;-webkit-tap-highlight-color:transparent}
   /* 덱별 카드 뒷면 — 타로와 화선 오라클을 분리한다 */
   body.deck-hwaseon{--card-back:url("hwaseon/back.jpg")}
   .cardback{
@@ -152,6 +161,8 @@
   }
   .slot.taken{pointer-events:none}
   .slot.taken .cardback{opacity:0;transform:translateY(-20px) scale(.86)}
+  /* 중앙을 통과하는 카드가 살짝 들리며 걸리는 느낌 */
+  .slot.pass .cardback{transform:translateY(-5px) scale(1.012);transition:transform .12s ease-out, box-shadow .12s ease-out;box-shadow:0 2px 4px rgba(0,0,0,.5), 0 18px 30px -16px rgba(0,0,0,.95), 0 0 0 1px rgba(233,226,211,.18)}
 
   .edge{
     position:absolute;top:50%;margin-top:-17px;width:34px;height:34px;border-radius:50%;z-index:6;
@@ -269,9 +280,11 @@
         <button class="chip on" data-subject="all"><b>종합</b></button>
         <button class="chip" data-subject="contact"><b>연락운</b></button>
         <button class="chip" data-subject="reunion"><b>재회</b></button>
-        <button class="chip" data-subject="love"><b>연애·속마음</b></button>
+        <button class="chip" data-subject="mind"><b>속마음</b></button>
+        <button class="chip" data-subject="newlove"><b>새로운 연애</b></button>
+        <button class="chip" data-subject="couple"><b>연애 중</b></button>
         <button class="chip" data-subject="money"><b>금전</b></button>
-        <button class="chip" data-subject="work"><b>직장·일</b></button>
+        <button class="chip" data-subject="work"><b>직장/일</b></button>
       </div>
     </div>
     <div class="field" id="f-spread">
@@ -318,6 +331,7 @@
     <div id="consult-box" hidden>
       <p class="consult-lead" id="consult-lead">내 실제 상황·상대 속마음까지 정확히 짚어 보려면 본 상담에서 이어집니다</p>
       <p class="consult-note" id="consult-note">더 궁금하면 채널 누르기</p>
+      <button class="btn ghost price-btn" id="btn-price" type="button">상담 가격표 보기</button>
       <a class="btn accent consult-btn" id="btn-consult" href="http://pf.kakao.com/_HuttG" target="_blank" rel="noopener noreferrer">카카오톡 채널 상담하기</a>
       <div class="sns-grid">
         <a class="sns" href="https://www.instagram.com/lhan21_h/" target="_blank" rel="noopener noreferrer">인스타 · 본계</a>
@@ -335,6 +349,15 @@
   </section>
 </div>
 <div class="toast" id="toast"></div>
+
+<!-- 상담 가격표(메뉴판) 팝업 -->
+<div class="menu-modal" id="menu-modal" hidden>
+  <div class="menu-back" id="menu-back"></div>
+  <div class="menu-card" role="dialog" aria-modal="true" aria-label="하니타로 상담 가격표">
+    <img src="menu.jpg" alt="하니타로 상담 가격표 — 간단 한질문 5분내 6,000원, 시간제 상담 15분 15,000원·30분 30,000원, 10분 추가시 +10,000원">
+    <button class="menu-close" id="btn-menu-close" type="button">닫기</button>
+  </div>
+</div>
 
 <script src="vendor/mqtt.min.js"></script>
 <script src="transport.js"></script>
@@ -369,7 +392,9 @@
   var DECK_ALIAS = { tarot:'tarot', hwaseon:'hwaseon', hwa:'hwaseon', oracle:'hwaseon', hwaseon50:'hwaseon' };
   function deckParam(){
     var d = (qs('deck') || '').trim().toLowerCase();
-    return DECK_ALIAS[d] || 'tarot';
+    if(DECK_ALIAS[d]) return DECK_ALIAS[d];
+    /* 체험판(상담 링크 ?t= 없음) 기본 덱은 화선 오라클 — 화면에서 타로로 바꿀 수 있다 */
+    return (qs('t') || '').trim() ? 'tarot' : 'hwaseon';
   }
 
   /* 화선 오라클 배열 — 체험판은 1장 맛보기, 상담 링크(?t=)·상담사 콘솔은 3장(근본·현재·결과) */
@@ -418,12 +443,18 @@
          : 'three';
   }
 
+  /* 링크의 subject 값 — 예전 love(연애/속마음) 링크는 새로운 연애로 연다 */
+  function subjParam(v){
+    v = (v || '').trim() || 'all';
+    return v === 'love' ? 'newlove' : v;
+  }
+
   var state = {
     name: (qs('name') || '').trim().slice(0,24),
     question: (qs('q') || '').trim().slice(0,200),
     topic: (qs('t') || '').trim(),
     deck: deckParam(),   // 고른 덱 키(tarot · hwaseon)
-    subject: (qs('subject') || 'all').trim() || 'all',   // 질문 주제(화선 간단 리딩)
+    subject: subjParam(qs('subject')),   // 질문 주제(화선 간단 리딩) — 속마음·새로운 연애·연애 중 분리
     total: 0,            // 아래 setDeck에서 링크 값으로 맞춘다
     baseCount: 3,        // 뽑는 장수
     sid: '',
@@ -674,7 +705,11 @@
     var view = wrap.clientWidth || 360;
     var cardW = Math.round(Math.max(120, Math.min(136, view * 0.335)));
     var cardH = Math.round(cardW * 1.62);
-    var step = Math.max(32, Math.min(38, cardW * 0.27));
+    /* 화선 오라클은 겹 간격을 넓혀 좌우 문양과 가운데 문양 끝이 살짝씩 보이게 한다 */
+    var hwa = state.deck === 'hwaseon';
+    var step = Math.round(hwa
+      ? Math.max(38, Math.min(46, cardW * 0.34))
+      : Math.max(32, Math.min(38, cardW * 0.27)));
     var pad = Math.max(18, (view - cardW) / 2);
     var drop = Math.max(20, Math.min(36, cardW * 0.26));
     var trackW = Math.round(pad * 2 + cardW + (n - 1) * step);
@@ -716,6 +751,52 @@
   }
 
   var lastCenter = 0;
+
+  /* ---------- 드드득 — 한 장씩 걸리는 손맛 (짧은 종이 넘김 틱 + 중앙 카드 들림) ---------- */
+  var AC = null, audioArmed = false, lastTickAt = 0;
+  function initAudio(){
+    if(!audioArmed){
+      audioArmed = true;
+      try{
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if(Ctx) AC = new Ctx();
+      }catch(e){ AC = null; }
+    }
+    /* 아이폰은 첫 터치(사용자 제스처) 안에서 깨워야 소리가 난다 */
+    try{ if(AC && AC.state === 'suspended') AC.resume(); }catch(e){}
+  }
+  function tick(strong){
+    if(!AC || document.hidden) return;
+    var now = AC.currentTime;
+    if(now - lastTickAt < 0.045) return;
+    lastTickAt = now;
+    try{
+      var dur = 0.05;
+      var len = Math.ceil(AC.sampleRate * dur);
+      var buf = AC.createBuffer(1, len, AC.sampleRate);
+      var data = buf.getChannelData(0);
+      for(var i = 0; i < len; i++){
+        var t = i / len;
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 2.4) * 0.9;
+      }
+      var src = AC.createBufferSource(); src.buffer = buf;
+      var bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1750; bp.Q.value = 0.85;
+      var hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 800;
+      var g = AC.createGain();
+      g.gain.setValueAtTime(strong ? 0.10 : 0.065, now);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      src.connect(bp); bp.connect(hp); hp.connect(g); g.connect(AC.destination);
+      src.start(now); src.stop(now + dur + 0.02);
+    }catch(e){}
+  }
+  function passLift(idx){
+    var s = spreadBox.children[idx];
+    if(!s) return;
+    s.classList.add('pass');
+    clearTimeout(s._passT);
+    s._passT = setTimeout(function(){ s.classList.remove('pass'); }, 170);
+  }
+
   function syncSpread(){
     var max = Math.max(0, SP.trackW - SP.view);
     var x = Math.max(0, Math.min(max, wrap.scrollLeft));
@@ -731,16 +812,33 @@
     }
     var cur = centerIndex();
     if(cur !== lastCenter){
-      if(lastCenter && navigator.vibrate) try{ navigator.vibrate(6); }catch(e){}
+      if(lastCenter){
+        try{ if(navigator.vibrate) navigator.vibrate(6); }catch(e){}
+        tick(false);
+        passLift(cur - 1);
+      }
       lastCenter = cur;
     }
     el('indNum').textContent = cur + ' / ' + state.order.length;
   }
 
+  /* 손을 뗀 뒤 가장 가까운 한 장에 또렷하게 걸리게 한다(스냅 미지원·관성 큰 브라우저 대비) */
+  function snapToNearest(){
+    if(!SP.step || drag.on) return;
+    var i = Math.max(0, centerIndex() - 1);
+    var max = Math.max(0, SP.trackW - SP.view);
+    var left = Math.max(0, Math.min(max, SP.pad + i * SP.step + SP.cardW / 2 - SP.view / 2));
+    if(Math.abs(wrap.scrollLeft - left) > 1) wrap.scrollTo({ left: left, behavior:'smooth' });
+  }
 
   function nudge(dir){
     if(!SP.step) return;
-    wrap.scrollBy({ left: dir * Math.round(SP.step * 2), behavior: 'smooth' });
+    initAudio();
+    var cur = Math.max(0, centerIndex() - 1);
+    var to = Math.max(0, Math.min(state.order.length - 1, cur + dir));
+    var max = Math.max(0, SP.trackW - SP.view);
+    var left = Math.max(0, Math.min(max, SP.pad + to * SP.step + SP.cardW / 2 - SP.view / 2));
+    wrap.scrollTo({ left: left, behavior:'smooth' });
   }
   el('edgeL').addEventListener('click', function(e){ e.stopPropagation(); nudge(-1); });
   el('edgeR').addEventListener('click', function(e){ e.stopPropagation(); nudge(1); });
@@ -752,7 +850,12 @@
     wrap.scrollLeft = ratio * max;
   });
 
-  wrap.addEventListener('scroll', function(){ syncSpread(); }, { passive:true });
+  wrap.addEventListener('scroll', function(){
+    syncSpread();
+    clearTimeout(snapTimer);
+    snapTimer = setTimeout(snapToNearest, 170);
+  }, { passive:true });
+  var snapTimer = null;
 
   /* 터치·마우스: 8px 넘게 움직이면 탭이 아니라 스크롤로 본다 */
   var TAP_SLOP = 8;
@@ -760,6 +863,7 @@
   var tap = { x:0, y:0, moved:false };
 
   wrap.addEventListener('pointerdown', function(e){
+    initAudio();
     tap.x = e.clientX; tap.y = e.clientY; tap.moved = false;
     if(e.pointerType === 'mouse' && e.button === 0){
       drag.on = true; drag.x = e.clientX; drag.sl = wrap.scrollLeft;
@@ -777,7 +881,7 @@
       }
     }
   }, { passive:false });
-  function endDrag(){ drag.on = false; wrap.classList.remove('dragging'); }
+  function endDrag(){ var wasMouse = drag.on; drag.on = false; wrap.classList.remove('dragging'); if(wasMouse) snapToNearest(); }
   window.addEventListener('pointerup', endDrag);
   window.addEventListener('pointercancel', function(){ tap.moved = true; endDrag(); });
 
@@ -965,13 +1069,14 @@
       var nm = document.createElement('div'); nm.className = 'nm';
       nm.textContent = c.name || '';
       d.appendChild(shot); d.appendChild(nm);
-      if(c.verdict){
+      /* 체험판(guest)은 길흉·등급 배지와 키워드를 띄우지 않는다 — 담백한 흐름 한 줄로만 */
+      if(c.verdict && !guest()){
         var vd = document.createElement('div');
         vd.className = 'vd ' + verdictClass(c.verdict);
         vd.textContent = c.verdict + (c.grade ? ' · ' + c.grade : '');
         d.appendChild(vd);
       }
-      if(c.keyword){
+      if(c.keyword && !guest()){
         var kw = document.createElement('div');
         kw.className = 'kw';
         kw.textContent = c.keyword;
@@ -1008,6 +1113,7 @@
           question: state.question,
           subject: state.subject,
           compact: !(detail && !guest()),            // 체험판은 3~4줄 간단 리딩만
+          noVerdict: guest(),                        // 체험판은 YES/NO·등급 배지를 띄우지 않는다
           title: guest() ? '체험판 간단 리딩' : '간단 리딩'
         });
       }catch(e){ box.textContent = ''; box.hidden = true; }
@@ -1088,6 +1194,19 @@
   }
 
   el('btn-next').addEventListener('click', nextQuestion);
+
+  /* ---------- 상담 가격표 팝업 ---------- */
+  function toggleMenu(open){
+    var m = el('menu-modal');
+    if(!m) return;
+    m.hidden = !open;
+    document.body.style.overflow = open ? 'hidden' : '';
+    if(open && el('btn-menu-close')) el('btn-menu-close').focus();
+  }
+  if(el('btn-price')) el('btn-price').addEventListener('click', function(){ toggleMenu(true); });
+  if(el('btn-menu-close')) el('btn-menu-close').addEventListener('click', function(){ toggleMenu(false); });
+  if(el('menu-back')) el('menu-back').addEventListener('click', function(){ toggleMenu(false); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') toggleMenu(false); });
 
   function fallbackCopy(text, cb){
     var ta = document.createElement('textarea');

@@ -42,6 +42,27 @@
   function byNum(cards, num) { for (var i = 0; i < cards.length; i++) if (cards[i].num === num) return cards[i]; return null; }
   function names(cards) { return cards.map(function (c) { return c.name; }).join('·'); }
 
+  /* 질문 주제별 카드 문장 고르기 — 속마음 / 새로운 연애 / 연애 중을 서로 다른 문장으로 가른다 */
+  function newLoveRead(c) {
+    var rs = c.reads || [];
+    for (var i = 0; i < rs.length; i++) {
+      var k = rs[i].k || '';
+      if (k.indexOf('연애 중') >= 0) continue;
+      if (k.indexOf('새로운 연애') >= 0 || k.indexOf('썸') >= 0 || k.indexOf('연애') >= 0) return rs[i];
+    }
+    return null;
+  }
+  function coupleRead(c) {
+    var rs = c.reads || [];
+    for (var i = 0; i < rs.length; i++) if ((rs[i].k || '').indexOf('연애 중') >= 0) return rs[i];
+    return null;
+  }
+  function mindRead(c) {
+    var rs = c.reads || [];
+    for (var i = 0; i < rs.length; i++) if ((rs[i].k || '').indexOf('속마음') >= 0) return rs[i];
+    return null;
+  }
+
   /* ---------- 배열 판정 ---------- */
   function analyze(cards, opts) {
     opts = opts || {};
@@ -165,7 +186,7 @@
 
     /* ---------- 축 판독 ---------- */
     var axis = axisOf(opts.question, opts.subject);
-    var axisTitle = { contact: '연락', reunion: '재회', love: '연애·썸', mind: '속마음', money: '금전·일', flow: '관계 흐름' }[axis];
+    var axisTitle = { contact: '연락', reunion: '재회', mind: '속마음', newlove: '새로운 연애', couple: '연애 중', money: '금전·일', work: '직장·일', flow: '관계 흐름' }[axis];
     var axisLines = [];
 
     var hasAny = function (nums) { return nums.some(function (k) { return !!byNum(cards, k); }); };
@@ -196,27 +217,44 @@
       if (!out.length) out.push('재회를 단정할 카드가 없다 — 아래 카드별 「연락·재회」 해석으로 흐름을 본다.');
       return out;
     }
-    function loveLines() {
-      var out = [];
-      if (byNum(cards, 43) && hasAny([42, 12, 14, 2])) out.push('첫날밤 + ' + names([42, 12, 14, 2].filter(function (k) { return byNum(cards, k); }).map(function (k) { return byNum(cards, k); })) + ' — 감정·책임 없이 육체적 끌림이나 편의만 취하는 관계(어장·섹파)로 읽는다.');
-      if (byNum(cards, 43) && hasAny([39, 49, 33])) out.push('첫날밤 + ' + names([39, 49, 33].filter(function (k) { return byNum(cards, k); }).map(function (k) { return byNum(cards, k); })) + ' — 끌림이 공식 관계·생활 결합으로 이어지는 쪽.');
-      if (byNum(cards, 33) && hasAny([4, 7])) out.push('연리지 + ' + names([4, 7].filter(function (k) { return byNum(cards, k); }).map(function (k) { return byNum(cards, k); })) + ' — 끊기 힘든 집착·애증의 악연.');
-      if (byNum(cards, 36) && byNum(cards, 2)) out.push('은괴 + 가뭄 — 돈·조건만 남고 감정은 메마른 관계.');
-      if (byNum(cards, 38) && byNum(cards, 6)) out.push('장원 + 깨진 거울 — 겉으론 인정받지만 내면은 위축·지친 상태.');
-      if (byNum(cards, 10)) out.push('눈엣가시 — 제3자·이성 친구를 질투하고 신경 쓰는 마음이 관계를 불편하게 만든다.');
-      if (byNum(cards, 21)) out.push('사랑방 — 상대의 관심과 정서적 자리가 다른 대상에게 옮겨간 상태.');
-      if (!out.length) out.push('두드러진 조합은 없다 — 카드별 「썸·연애」 해석을 그대로 본다.');
-      return out;
+    function pickNums(nums) {
+      return names(nums.filter(function (k) { return byNum(cards, k); }).map(function (k) { return byNum(cards, k); }));
     }
+    /* 속마음 — 상대의 감정·속내·계산 */
     function mindLines() {
       var out = [];
-      var picks = cards.filter(function (c) { return c.reads && c.reads.some(function (r) { return r.k.indexOf('속마음') >= 0; }); }).slice(0, 4);
-      picks.forEach(function (c) {
-        var r = c.reads.filter(function (x) { return x.k.indexOf('속마음') >= 0; })[0];
-        out.push(c.name + ' — ' + r.t);
-      });
+      var picks = cards.filter(function (c) { return mindRead(c); }).slice(0, 4);
+      picks.forEach(function (c) { out.push(c.name + ' — ' + mindRead(c).t); });
+      if (byNum(cards, 14) || byNum(cards, 45)) out.push('밀정·탈이 붙었으면 애정보다 계산·연기 쪽을 먼저 의심한다 — 말과 행동이 따로 노는지 본다.');
       if (!out.length) out.push('속마음 문장이 붙은 카드가 없다 — 카드별 해석으로 대신 본다.');
-      return out;
+      return out.slice(0, 4);
+    }
+    /* 새로운 연애 — 솔로·썸·새 인연 유입과 진전 가능성 */
+    function newLoveLines() {
+      var out = [];
+      if (byNum(cards, 40)) out.push('중매 — 소개·주선으로 새 인연이 닿는 자리. 다리는 놓여도 성사는 당사자 몫이다.');
+      if (byNum(cards, 46)) out.push('통성명 — 새 이성과 처음 인사를 트는 만남. YES 인접이면 썸으로 이어지고 NO 인접이면 스쳐 지나간다.');
+      if (byNum(cards, 43) && hasAny([42, 12, 14, 2])) out.push('첫날밤 + ' + pickNums([42, 12, 14, 2]) + ' — 끌림이 먼저 앞서고 진지함·책임은 비어 있는 구도(어장·편의 관계)로 읽는다.');
+      else if (byNum(cards, 43) && hasAny([39, 49, 33])) out.push('첫날밤 + ' + pickNums([39, 49, 33]) + ' — 끌림이 공식 관계·생활 결합으로 이어지는 쪽.');
+      var picks = cards.filter(function (c) { return newLoveRead(c); }).slice(0, out.length ? 2 : 4);
+      picks.forEach(function (c) { out.push(c.name + ' — ' + newLoveRead(c).t); });
+      if (!out.length) out.push('새 인연 유입을 짚을 카드가 없다 — 카드별 「새로운 연애」 해석으로 본다.');
+      return out.slice(0, 4);
+    }
+    /* 연애 중 — 지금 연인과의 관계 흐름·갈등·안정 */
+    function coupleLines() {
+      var out = [];
+      if (byNum(cards, 33) && hasAny([4, 7])) out.push('연리지 + ' + pickNums([4, 7]) + ' — 정이 깊은 만큼 집착·애증으로 번지는 악연.');
+      if (byNum(cards, 36) && byNum(cards, 2)) out.push('은괴 + 가뭄 — 생활 조건만 남고 애정 표현은 메마른 사이.');
+      if (byNum(cards, 38) && byNum(cards, 6)) out.push('장원 + 깨진 거울 — 밖에선 인정받는 사이지만 안에선 한쪽이 위축돼 있다.');
+      var up = [35, 36, 49, 33, 28, 39].filter(function (k) { return byNum(cards, k); });
+      var down = [44, 19, 18, 50, 37, 10, 21, 42].filter(function (k) { return byNum(cards, k); });
+      if (up.length) out.push('안정 쪽 — ' + pickNums(up) + '이(가) 관계를 받쳐 준다.');
+      if (down.length) out.push('갈등·균열 쪽 — ' + pickNums(down) + '이(가) 관계를 흔든다.');
+      var picks = cards.filter(function (c) { return coupleRead(c); }).slice(0, 2);
+      picks.forEach(function (c) { out.push(c.name + ' — ' + coupleRead(c).t); });
+      if (!out.length) out.push('연애 중 판독에 붙는 카드가 뚜렷하지 않다 — 카드별 해석으로 본다.');
+      return out.slice(0, 4);
     }
     function moneyLines() {
       var out = [];
@@ -245,9 +283,10 @@
 
     if (axis === 'contact') axisLines = contactLines();
     else if (axis === 'reunion') axisLines = reunionLines();
-    else if (axis === 'love') axisLines = loveLines().concat(mindLines()).slice(0, 4);
-    else if (axis === 'work') axisLines = workLines();
     else if (axis === 'mind') axisLines = mindLines();
+    else if (axis === 'newlove') axisLines = newLoveLines();
+    else if (axis === 'couple') axisLines = coupleLines();
+    else if (axis === 'work') axisLines = workLines();
     else if (axis === 'money') axisLines = moneyLines();
     else axisLines = contactLines().concat(reunionLines()).slice(0, 4);
 
@@ -293,27 +332,42 @@
     };
   }
 
+  /* 질문 주제 — 종합 · 연락운 · 재회 · 속마음 · 새로운 연애 · 연애 중 · 금전 · 직장/일 */
   var SUBJECTS = [
+    { k:'all', t:'종합' },
     { k:'contact', t:'연락운' },
     { k:'reunion', t:'재회' },
-    { k:'love', t:'연애/속마음' },
+    { k:'mind', t:'속마음' },
+    { k:'newlove', t:'새로운 연애' },
+    { k:'couple', t:'연애 중' },
     { k:'money', t:'금전' },
-    { k:'work', t:'직장/일' },
-    { k:'all', t:'종합' }
+    { k:'work', t:'직장/일' }
   ];
 
+  /* 예전 링크의 subject 값도 살린다 — love(연애/속마음)는 새로운 연애로 연다 */
+  var SUBJ_ALIAS = {
+    love:'newlove', 'new':'newlove', 'new-love':'newlove', dating:'newlove',
+    inlove:'couple', ongoing:'couple', 'in-relationship':'couple', relationship:'couple'
+  };
+  function subjectKey(subject) {
+    var s = (subject || '').trim();
+    return SUBJ_ALIAS[s] || s;
+  }
+
   function axisOf(q, subject) {
-    subject = (subject || '').trim();
-    if(subject && subject !== 'all'){
-      return subject === 'mind' ? 'love' : subject;
+    var key = subjectKey(subject);
+    if (key && key !== 'all') {
+      return /^(contact|reunion|mind|newlove|couple|money|work)$/.test(key) ? key : 'flow';
     }
     q = q || '';
-    if (/속마음|마음이|어떻게 생각|기분/.test(q)) return 'mind';
+    if (/속마음|속내|마음이|어떻게 생각|기분/.test(q)) return 'mind';
+    if (/새로운 연애|새 연애|새 인연|솔로|썸|소개팅|고백|인연.{0,4}(들어|올)|만날 수 있/.test(q)) return 'newlove';
+    if (/연애 중|사귀|연인|남자친구|여자친구|남친|여친|애인|권태|갈등|우리 사이/.test(q)) return 'couple';
     if (/재회|다시 만나|돌아오|헤어|이별|연락/.test(q)) {
       if (/재회|다시 만나|돌아오|헤어|이별/.test(q)) return 'reunion';
       return 'contact';
     }
-    if (/연애|썸|고백|만남|소개|호감/.test(q)) return 'love';
+    if (/연애|썸|만남|소개|호감/.test(q)) return 'newlove';
     if (/돈|금전|월급|수입|이직|합격|면접|계약|사업|매출/.test(q)) return 'money';
     return 'flow';
   }
@@ -389,9 +443,15 @@
 
   /* 질문 주제에 맞는 카드 리딩 한 줄 고르기 (1장 맛보기용) */
   function readFor(c, subject) {
-    var wants = { contact:['연락'], reunion:['재회','연락'], love:['썸','연애','속마음'],
-                  money:['돈','금전'], work:['돈','일'] }[subject] || [];
+    var key = subjectKey(subject);
     var reads = c.reads || [];
+    if (!reads.length) return null;
+    if (key === 'mind') return mindRead(c);
+    if (key === 'newlove') return newLoveRead(c);
+    if (key === 'couple') return coupleRead(c);
+    var wants = { contact:['연락'], reunion:['재회','연락'],
+                  money:['돈','금전','일'], work:['돈','일'] }[key] || [];
+    if (!wants.length) return null;          // 종합 — 카드 핵심을 보여 준다
     for (var i = 0; i < wants.length; i++) {
       for (var j = 0; j < reads.length; j++) {
         if ((reads[j].k || '').indexOf(wants[i]) >= 0) return reads[j];
@@ -443,39 +503,42 @@
     box.innerHTML = '';
     var a = analyze(cards, opts);
 
-    /* 간단 리딩 — 3~4줄 요약만 */
+    /* 간단 리딩 — 3~4줄 요약만 (noVerdict: 체험판은 YES/NO·등급 배지를 띄우지 않는다) */
+    var noV = !!opts.noVerdict;
     if (opts.compact) {
       var top0 = el('div', 'hw-top');
       top0.appendChild(el('h3', null, opts.title || '간단 리딩'));
-      top0.appendChild(el('span', 'hw-verdict ' + a.tone, (cards.length === 1 ? '' : '종합 ') + a.final));
+      if (!noV) top0.appendChild(el('span', 'hw-verdict ' + a.tone, (cards.length === 1 ? '' : '종합 ') + a.final));
       box.appendChild(top0);
-      box.appendChild(el('p', 'hw-reason', a.reason));
+      if (!noV) box.appendChild(el('p', 'hw-reason', a.reason));
       if (cards.length === 1) {
-        /* 1장 맛보기 — 이 카드가 말하는 것 1~2줄 + 조건부면 본 상담 안내 */
+        /* 1장 맛보기 — 질문 주제에 맞는 1~2줄 + 조건부면 본 상담 안내 */
         var o0 = a.cards[0], c0 = o0.c;
-        var r0 = readFor(c0, opts.subject);
-        box.querySelector('.hw-reason').textContent =
+        if (!noV) box.querySelector('.hw-reason').textContent =
           c0.name + ' — ' + c0.verdict + (c0.grade ? ' · ' + c0.grade : '') + (c0.keyword ? ' · ' + c0.keyword : '');
+        var r0 = readFor(c0, opts.subject);
+        var specific = subjectKey(opts.subject) !== 'all' && !!a.axisTitle;
         var one = [];
-        if (r0) one.push((r0.k ? r0.k + ' — ' : '') + r0.t);
-        else if (c0.meaning) one.push('핵심 — ' + c0.meaning);
-        section(box, a.axisTitle + ' 한 줄', one.slice(0, 2));
+        if (r0) one.push(specific ? r0.t : ((r0.k ? r0.k + ' — ' : '') + r0.t));
+        else one.push('핵심 — ' + (c0.keyword || c0.meaning || c0.name));
+        var oneTitle = specific ? a.axisTitle + ' 한 줄' : '카드가 말하는 것';
+        section(box, oneTitle, one.slice(0, 2));
         if (o0.base === '조건부') {
           section(box, '조건부 카드', ['이 카드는 주변 흐름에 따라 달라질 수 있어요 — 본 상담에서 전체 흐름을 확인하는 게 좋습니다.']);
         } else if (QUALITY[c0.num]) {
           section(box, '주의', [QUALITY[c0.num]]);
-        } else if (c0.verdict === 'NO' && c0.grade === '치명타') {
+        } else if (!noV && c0.verdict === 'NO' && c0.grade === '치명타') {
           section(box, '주의', ['치명타·단절 카드 — 일반 장애와 등급이 다르게 읽는다.']);
         }
         return a;
       }
       var compact = a.cards.map(function (o) {
-        return o.pos + ' ' + o.c.name + (o.base === '조건부' ? '(조건부→' + o.res + ')' : '(' + o.base + ')');
+        return o.pos + ' ' + o.c.name + (noV ? '' : (o.base === '조건부' ? '(조건부→' + o.res + ')' : '(' + o.base + ')'));
       }).join(' · ');
       section(box, '자리', ['1 ' + compact]);
       section(box, a.axisTitle + ' 판독', a.axisLines.slice(0, 3));
       var mortal0 = cards.filter(function (c) { return c.verdict === 'NO' && c.grade === '치명타'; });
-      if (mortal0.length) section(box, '주의', ['치명타·단절 — ' + names(mortal0) + '. 일반 장애와 등급이 다르다.']);
+      if (mortal0.length && !noV) section(box, '주의', ['치명타·단절 — ' + names(mortal0) + '. 일반 장애와 등급이 다르다.']);
       return a;
     }
 
@@ -509,6 +572,7 @@
     POS: POS,
     SUBJECTS: SUBJECTS,
     axisOf: axisOf,
+    subjectKey: subjectKey,
     COND_NUMS: COND_NUMS,
     STRONG_NO: STRONG_NO
   };
