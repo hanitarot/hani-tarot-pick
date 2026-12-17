@@ -373,7 +373,7 @@
     </div>
     <!-- 체험판 → 본 상담 유도 -->
     <div id="consult-box" hidden>
-      <p class="consult-lead" id="consult-lead">지금 내 상황에 맞춘 상대의 진짜 속마음·앞으로의 흐름과 타이밍은 타로 본 상담에서 이어서 정확히 짚어드려요</p>
+      <p class="consult-lead" id="consult-lead">이 리딩은 큰 방향만 짚은 거예요, 내 상황에서의 정확한 시기와 상대 변수·풀어낼 방법은 타로 본 상담에서 이어서 짚어드려요</p>
       <p class="consult-note" id="consult-note">더 궁금하면 채널 누르기</p>
       <button class="btn ghost price-btn" id="btn-price" type="button">상담 가격표 보기</button>
       <a class="btn accent consult-btn" id="btn-consult" href="http://pf.kakao.com/_HuttG" target="_blank" rel="noopener noreferrer">카카오톡 채널 상담하기</a>
@@ -405,7 +405,7 @@
 
 <script src="vendor/mqtt.min.js"></script>
 <script src="transport.js"></script>
-<script src="hwaseon.js?v=20261218f"></script>
+<script src="hwaseon.js?v=20261218g"></script>
 <script>
 (function(){
   "use strict";
@@ -1240,21 +1240,15 @@
   /* 간단 리딩 위에 붙는 한 줄 — 이 리딩이 무엇으로 읽힌 것인지 */
   function askLine(){
     var q = (state.question || '').trim();
-    if(q){
-      var t = q.length > 28 ? q.slice(0, 28).replace(/\s+$/, '') + '\u2026' : q;
-      var tail = '';
-      if(state.deck === 'hwaseon' && window.HWASEON && HWASEON.resolveSubject){
-        var picked = HWASEON.subjectKey(state.subject);
-        var eff = HWASEON.resolveSubject(picked, q);
-        if(picked === 'all' && eff !== 'all') tail = ' · ' + subjectLabel(eff) + ' 주제로 읽었어요';
-      }
-      if(tail) return '\u201C' + t + '\u201D' + tail;
-      return '\u201C' + t + '\u201D 기준으로 읽었어요';
+    if(state.deck !== 'hwaseon' || !window.HWASEON || !HWASEON.resolveSubject) return '';
+    var picked = HWASEON.subjectKey(state.subject);
+    var eff = HWASEON.resolveSubject(picked, q);
+    var fromQ = !!q && (picked === 'all' || picked === '');
+    if(eff && eff !== 'all'){
+      /* 실제로는 주제·키워드 축으로 읽었다는 걸 솔직하게 보여 준다 */
+      return (fromQ ? '질문에서 잡힌 ' : '') + '\u2018' + subjectLabel(eff) + '\u2019 흐름으로 읽었어요';
     }
-    if(state.deck === 'hwaseon' && state.subject && state.subject !== 'all'){
-      return '\u2018' + subjectLabel(state.subject) + '\u2019 주제로 읽었어요';
-    }
-    return '';
+    return '\u2018종합\u2019 흐름으로 읽었어요';
   }
 
   /* 본 상담 유도 한 줄 — 지금 주제에 맞춰 '상담에서 뭘 더 짚어 주는지'를 구체적으로 */
@@ -1264,15 +1258,15 @@
       key = HWASEON.resolveSubject(HWASEON.subjectKey(state.subject), state.question);
     }
     var m = {
-      contact: '지금 내 상황에 맞춘 상대의 진짜 속마음과 연락이 닿는 시기는 타로 본 상담에서 이어서 정확히 짚어드려요',
-      reunion: '지금 내 상황에 맞춘 재회가 되는 시기와 걸리는 조건은 타로 본 상담에서 이어서 정확히 짚어드려요',
-      mind:    '지금 내 상황에 맞춘 상대의 진짜 속마음과 앞으로 움직일 타이밍은 타로 본 상담에서 이어서 정확히 짚어드려요',
-      newlove: '지금 내 상황에 맞춘 새 인연이 들어오는 시기와 방향은 타로 본 상담에서 이어서 정확히 짚어드려요',
-      couple:  '지금 내 상황에 맞춘 관계가 풀리는 시기와 걸리는 지점은 타로 본 상담에서 이어서 정확히 짚어드려요',
-      money:   '지금 내 상황에 맞춘 돈이 들어오는 시기와 막히는 지점은 타로 본 상담에서 이어서 정확히 짚어드려요',
-      work:    '지금 내 상황에 맞춘 일이 풀리는 시기와 걸리는 지점은 타로 본 상담에서 이어서 정확히 짚어드려요'
+      contact: '이 리딩은 큰 방향만 짚은 거예요, 내 상황에서 연락이 닿는 정확한 시기와 상대 변수는 타로 본 상담에서 이어서 짚어드려요',
+      reunion: '이 리딩은 큰 방향만 짚은 거예요, 재회가 되는 시기와 걸리는 조건을 푸는 방법까지 타로 본 상담에서 이어서 짚어드려요',
+      mind:    '이 리딩은 큰 방향만 짚은 거예요, 상대의 진짜 속마음과 움직일 시기·변수는 타로 본 상담에서 이어서 짚어드려요',
+      newlove: '이 리딩은 큰 방향만 짚은 거예요, 새 인연이 들어오는 시기와 방향은 타로 본 상담에서 이어서 짚어드려요',
+      couple:  '이 리딩은 큰 방향만 짚은 거예요, 관계가 풀리는 시기와 걸리는 지점을 푸는 방법까지 타로 본 상담에서 이어서 짚어드려요',
+      money:   '이 리딩은 큰 방향만 짚은 거예요, 돈이 들어오는 시기와 막히는 지점은 타로 본 상담에서 이어서 짚어드려요',
+      work:    '이 리딩은 큰 방향만 짚은 거예요, 일이 풀리는 시기와 걸리는 지점은 타로 본 상담에서 이어서 짚어드려요'
     }[key];
-    return m || '지금 내 상황에 맞춘 상대의 진짜 속마음·앞으로의 흐름과 타이밍은 타로 본 상담에서 이어서 정확히 짚어드려요';
+    return m || '이 리딩은 큰 방향만 짚은 거예요, 내 상황에서의 정확한 시기와 상대 변수·풀어낼 방법은 타로 본 상담에서 이어서 짚어드려요';
   }
 
   /* 상세 해석 — 체험판에서는 바로 보여주고, 상담 링크(?t=)에서는 내담자 화면에 띄우지 않는다

@@ -578,30 +578,30 @@
 
   /* 체험판 1~2장 포인트 — 판정 등급을 드러내지 않고 방향만 말한다 (주제 × 흐름) */
   var GUIDE = {
-    all:     { yes: '전체로는 열린 쪽 — 미뤄 둔 한 가지를 지금 꺼내면 흐름이 붙어요',
-               no: '전체로는 닫힌 쪽 — 새로 벌이기보다 지금 가진 걸 지키는 쪽이 낫습니다',
-               hold: '카드 한 장으로는 결론이 갈리는 자리 — 한 장 더 뽑으면 방향이 잡혀요' },
-    contact: { yes: '연락은 닿는 쪽 — 길게 쓰지 말고 한 줄 안부로 문만 열어 두세요',
-               no: '연락은 이 카드에서 닫힌 쪽 — 연락을 늘릴수록 소모만 남습니다',
-               hold: '연락이 오갈지 갈리는 자리 — 지금 보내는 한 통이 방향을 바꿔요' },
-    reunion: { yes: '재회는 열린 쪽이지만 상대가 움직여야 성립하는 조건 — 내가 먼저 조건을 맞추려 하지 마세요',
-               no: '재회 문은 닫힌 쪽 — 연락부터 다시 트기보다 내 생활을 먼저 세우는 게 순서예요',
-               hold: '재회는 아직 갈리는 중 — 한 장 더 뽑으면 어느 쪽으로 기우는지 보여요' },
-    mind:    { yes: '상대 마음은 열려 있는 쪽 — 말보다 행동에서 먼저 드러납니다',
-               no: '상대 속내는 닫힌 쪽 — 달래려 들면 오히려 계산으로 읽혀요',
-               hold: '겉으로 보이는 것과 속이 다를 수 있는 자리 — 확인하지 않으면 내 추측만 남습니다' },
-    newlove: { yes: '새 인연은 들어오는 쪽 — 자리를 만들어 두면 만남이 붙어요',
-               no: '지금은 새 인연이 스쳐 가는 시기 — 억지로 잡으려 하면 오래 못 갑니다',
-               hold: '새 인연이 붙을지 갈리는 자리 — 내가 나설지 기다릴지가 결과를 가릅니다' },
-    couple:  { yes: '관계는 버티는 쪽 — 지금은 크게 건드리지 말고 생활 리듬을 맞추는 게 이득이에요',
-               no: '관계가 흔들리는 쪽 — 말로 풀려 하기보다 한 번 떨어져서 보는 게 낫습니다',
-               hold: '관계가 갈리는 자리 — 지금 한마디가 방향을 정합니다' },
-    money:   { yes: '돈은 들어오는 쪽 — 들어올 자리는 잡되 새 지출은 미루세요',
-               no: '돈이 새는 쪽 — 결제 전에 한 번 더 보고, 빌려주는 돈은 없다고 보세요',
-               hold: '금전은 갈리는 자리 — 들어올 돈과 나갈 돈을 따로 계산해 보세요' },
-    work:    { yes: '일은 풀리는 쪽 — 지금 잡은 자리나 제안은 밀고 나가도 됩니다',
-               no: '일은 막히는 쪽 — 지금 옮기거나 새로 벌이면 손실이 먼저 옵니다',
-               hold: '일은 갈리는 자리 — 결정을 미루고 조건부터 확인하세요' }
+    all:     { yes: '전체로는 열린 쪽이에요',
+               no: '전체로는 막힌 쪽이에요',
+               hold: '결론이 갈리는 자리예요' },
+    contact: { yes: '연락은 닿는 쪽으로 열려 있어요',
+               no: '지금은 연락이 닿기 어려운 쪽이에요',
+               hold: '연락이 닿을지 갈리는 자리예요' },
+    reunion: { yes: '재회 쪽으로 문이 열려 있어요',
+               no: '재회는 닫힌 쪽이에요',
+               hold: '재회는 아직 갈리는 자리예요' },
+    mind:    { yes: '상대 마음은 열려 있는 쪽으로 보여요',
+               no: '상대 마음은 닫힌 쪽으로 보여요',
+               hold: '상대 속내가 겉과 다를 수 있는 자리예요' },
+    newlove: { yes: '새 인연은 들어오는 쪽이에요',
+               no: '지금은 새 인연이 스쳐 가는 쪽이에요',
+               hold: '새 인연이 붙을지 갈리는 자리예요' },
+    couple:  { yes: '관계는 버티는 쪽이에요',
+               no: '관계가 흔들리는 쪽이에요',
+               hold: '관계가 갈리는 자리예요' },
+    money:   { yes: '돈은 들어오는 쪽이에요',
+               no: '돈이 새는 쪽이에요',
+               hold: '금전은 갈리는 자리예요' },
+    work:    { yes: '일은 풀리는 쪽이에요',
+               no: '일이 막히는 쪽이에요',
+               hold: '일은 갈리는 자리예요' }
   };
 
   /* 질문 주제 라벨 — 리딩 줄 앞에 붙는 짧은 이름 */
@@ -707,12 +707,11 @@
           var rsn = box.querySelector('.hw-reason');
           if (rsn) rsn.textContent = c0.name + ' — ' + c0.verdict + (c0.grade ? ' · ' + c0.grade : '') + (c0.keyword ? ' · ' + c0.keyword : '');
         }
-        /* 직장/일·금전은 연애 카드의 핵심 문구를 그대로 쓰면 말이 안 되니 그 카드의 돈·일 문장으로 대신한다 */
+        /* 2장이면 앞줄('거기에 …')에 쓸 조합 문장을 먼저 만든다 */
         var biz = isBiz(sKey);
-        var lines = [{ t: biz ? bizLine(c0, sKey) : coreOf(c0) }];
+        var comb = '';
         if (cards.length === 2) {
           var o1 = a.cards[1], c1 = o1.c;
-          var comb;
           if (biz) {
             comb = (o0.branch && !LOVEWORDS.test(o0.branch)) ? o0.branch
                  : (o1.branch && !LOVEWORDS.test(o1.branch)) ? o1.branch
@@ -720,58 +719,62 @@
           } else {
             comb = o0.branch || o1.branch || coreOf(c1);
           }
-          lines.push({ t: '거기에 ' + c1.name + '까지 붙어 — ' + comb });
         }
-        if (sKey === 'all') {
-          var rA = readOf(c0, 'contact');
-          if (rA) lines.push({ b: LBL.contact, t: readText(rA.t) });
-          if (cards.length === 1) {
-            var rB = readOf(c0, 'mind');
-            if (rB && rB !== rA) lines.push({ b: LBL.mind, t: readText(rB.t) });
-          }
-        } else {
-          var r0 = readOf(c0, sKey);
-          if (r0) lines.push({ b: LBL[sKey] || r0.k, t: readText(r0.t) });
-        }
-        /* 2장은 흐름을 정한 둘째 카드를 기준으로 마지막 한 줄을 고른다 (조건부 첫 카드는 갈린 채로 남기 때문) */
+        /* 마지막 줄에 쓸 카드와 방향 — 앞줄을 만든 카드가 흐름을 말한다.
+           치명타가 섞이면 결론은 치명타가 정하고, 앞줄 카드의 조언이 결론과 반대면 반대 카드 조언으로 간다. */
         var tone = toneOf(o0);
-        var closeCard = c0;
+        var closeCard = c0, fdir = resDir(o0);
+        var otherO = null, mortalO = null;
         if (cards.length === 2) {
           var o1b = a.cards[1], t1 = toneOf(o1b);
           if (t1 !== 'hold') tone = t1;
+          var lineO = o0.branch ? o0 : o1b;
+          var lot = (lineO === o0) ? o1b : o0;
+          fdir = resDir(lineO);
+          mortalO = [o0, o1b].filter(function (x) { return !x.voided && has(MORTAL, x.c.num); })[0];
+          var flowO = mortalO || ((cardDir(lineO) === fdir) ? lineO : (cardDir(lot) === fdir ? lot : lineO));
+          otherO = (flowO === o0) ? o1b : o0;
+          closeCard = flowO.c;
+          fdir = mortalO ? 'no' : fdir;
+          /* 방향이 갈린 두 장만 '변수'로 남긴다 — 같거나 치명타가 섞이면 붙이지 않는다 */
+          var mixed = !mortalO && cardDir(otherO) !== 'hold' && cardDir(otherO) !== fdir;
+          if (!mixed) otherO = null;
         }
-        /* 마지막 줄 — 앞줄('거기에 …') 결론과 부딪히지 않게 그 흐름을 말한 카드의 조언을 쓰고,
-           두 장 방향이 갈리면 반대 카드의 기색만 뒤에 얹는다. 딱딱한 말머리는 쓰지 않는다. */
+        /* ① 질문 방향에 대한 답 — 되는 건 되고, 안 되는 건 안 된다 */
+        var dirLine = (GUIDE[sKey] || GUIDE.all)[fdir === 'yes' ? 'yes' : (fdir === 'no' ? 'no' : 'hold')];
+        if (otherO) dirLine += (fdir === 'yes') ? ', 중간에 걸리는 것 하나 붙어 있어요' : ', 다만 한 군데는 트여 있어요';
+        var lines = [{ t: dirLine }];
+        /* ② 그렇게 읽히는 이유 — 주제 흐름(1장) + 둘째 카드가 붙은 자리(2장). 속마음·의도는 단정하지 않는다 */
+        var r0 = readOf(c0, sKey === 'all' ? 'contact' : sKey);
+        var why = r0 ? readText(r0.t) : (biz ? bizLine(c0, sKey) : coreOf(c0));
+        if (cards.length === 2) {
+          var attach = '거기에 ' + a.cards[1].c.name + '까지 붙어 ' + comb;
+          /* 첫 카드의 조건부 판정이 곧 이유일 때는 같은 말을 두 번 하지 않는다 */
+          why = o0.branch ? attach : (why ? why + ' — ' + attach : attach);
+        }
+        if (why) lines.push({ t: why });
+        /* ③ 현실 행동 조언 — 결론 쪽 카드의 지침, 두 장 방향이 갈리면 반대 카드 기색만 뒤에 얹는다 */
         var guide = '';
         if (cards.length === 2 && tone === 'hold') {
           guide = '두 장 모두 갈리는 카드 — 본 상담에서 앞뒤 흐름으로 확정하는 게 정확해요';
-        } else if (cards.length === 2) {
-          var lineO = o0.branch ? o0 : o1b;               // 앞줄을 만든 카드가 흐름을 말한다
-          var lot = (lineO === o0) ? o1b : o0;
-          var fdir = resDir(lineO);
-          /* 치명타가 섞이면 결론은 치명타가 정한다 / 앞줄 카드의 조언이 결론과 반대면 반대 카드 조언으로 */
-          var mortalO = [o0, o1b].filter(function (x) { return !x.voided && has(MORTAL, x.c.num); })[0];
-          var flowO = mortalO || ((cardDir(lineO) === fdir) ? lineO : (cardDir(lot) === fdir ? lot : lineO));
-          var otherO = (flowO === o0) ? o1b : o0;
-          closeCard = flowO.c;
+        } else {
           guide = cardClose(closeCard);
           if (biz && LOVEWORDS.test(guide)) guide = bizLine(closeCard, sKey);
-          /* 방향이 갈린 두 장 — 결론 쪽 조언 위에 반대 카드의 기색만 얹어 말이 부딪히지 않게 한다 */
-          var w = plain(otherO.c.warn || '');
-          if (w && !mortalO && fdir !== 'hold' && cardDir(otherO) !== 'hold' && cardDir(otherO) !== fdir) {
+          var w = otherO ? plain(otherO.c.warn || '') : '';
+          if (w && fdir !== 'hold') {
             guide += ', 다만 ' + w + (fdir === 'yes'
               ? '이 보이면 그 부분만 유의하고 원하는 방향은 놓지 말고 밀고 나가세요'
               : '이 보이면 거기 기대지 말고 한 번 더 확인하세요');
           }
-        } else {
-          guide = cardClose(closeCard);
-          if (biz && LOVEWORDS.test(guide)) guide = bizLine(closeCard, sKey);
         }
         if (guide) lines.push({ t: guide });
-        /* 주제 문장과 카드 핵심이 같은 말이면 두 줄로 겹치지 않게 한 번만 쓴다 (직장/일·금전에서 자주 겹친다) */
-        var plainTexts = {};
-        lines.forEach(function (ln) { if (!ln.b && ln.t) plainTexts[ln.t] = 1; });
-        lines = lines.filter(function (ln) { return !(ln.b && ln.t && plainTexts[ln.t]); });
+        /* 같은 문장이 두 줄로 겹치지 않게 한 번만 쓴다 */
+        var seenT = {};
+        lines = lines.filter(function (ln) {
+          if (seenT[ln.t]) return false;
+          seenT[ln.t] = 1;
+          return true;
+        });
         var rTitle = (sKey === 'all')
           ? (cards.length === 2 ? '두 장이 말하는 것' : '카드가 말하는 것')
           : (QTITLE[sKey] || a.axisTitle) + ' 흐름';
