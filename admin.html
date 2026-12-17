@@ -108,6 +108,7 @@
   .cc .num{position:absolute;top:4px;left:4px;min-width:17px;height:17px;padding:0 4px;border-radius:5px;background:rgba(9,10,12,.84);border:1px solid rgba(233,226,211,.34);color:var(--ivory);font-family:var(--serif);font-size:10px;line-height:1;display:flex;align-items:center;justify-content:center}
   .cc .num.plus{background:rgba(138,63,63,.92);border-color:rgba(233,226,211,.3)}
   .cc .n{font-family:var(--serif);font-size:10.5px;color:var(--ivory-dim);margin-top:5px;line-height:1.3}
+  .cc .pos{font-size:9px;letter-spacing:.05em;color:rgba(233,226,211,.5);margin-bottom:4px;line-height:1.3}
   .cards-label{flex:1 0 100%;display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:.16em;color:#d8b0b0;margin:2px 0 0}
   .cards-label::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(138,63,63,.45),transparent)}
 
@@ -197,6 +198,8 @@
     box-shadow:0 1px 2px rgba(0,0,0,.6),0 12px 26px -14px rgba(0,0,0,.95),0 0 0 1px rgba(0,0,0,.4);
     transition:transform .2s cubic-bezier(.2,.8,.3,1),box-shadow .2s;
   }
+  /* 화선 오라클 덱에서 직접 뽑을 때는 화선 카드 뒷면 */
+  .modal[data-deck="hwaseon"] .cardback{background-image:url("hwaseon/back.jpg")}
   /* 마우스가 있는 화면에서만 카드를 띄운다 — 터치에서는 방금 누른 카드가 위로 남아
      바로 옆 카드 탭을 가로채므로(5장 연속으로 고를 때 방금 고른 카드가 풀림) hover 효과를 끈다 */
   @media (hover:hover) and (pointer:fine){
@@ -269,6 +272,11 @@
     <input type="text" id="lk-name" placeholder="이름 또는 닉네임" maxlength="24" autocomplete="off">
     <label>질문 <span style="color:rgba(233,226,211,.28)">· 선택</span></label>
     <input type="text" id="lk-q" placeholder="질문을 미리 넣어둘 수 있어요" maxlength="200" autocomplete="off">
+    <label>덱</label>
+    <select id="lk-deck">
+      <option value="tarot" selected>타로 (시그니처 78장)</option>
+      <option value="hwaseon">화선 오라클 (50장)</option>
+    </select>
     <label>배열법</label>
     <select id="lk-n">
       <option value="ask" selected>내담자가 직접 선택 (3·6·10)</option>
@@ -339,6 +347,7 @@
 </div>
 <div class="toast" id="toast"></div>
 
+<script src="hwaseon.js"></script>
 <script>
 (function(){
   "use strict";
@@ -370,10 +379,19 @@
   function validTopic(t){ return /^[A-Za-z0-9_-]{4,64}$/.test(t); }
 
   /* ---------- 카드 목록 ---------- */
-  fetch('cards.json', {cache:'no-cache'}).then(function(r){ return r.json(); }).then(function(d){
-    CARD_LIST = (d.cards||[]).filter(function(c){ return c.available && c.img; });
-    CARD_LIST.forEach(function(c){ cardMap[c.id] = c; });
-  }).catch(function(){});
+  /* 타로(cards.json) + 화선 오라클(hwaseon.json) 두 벌을 읽어 cardMap에 합치다 */
+  var HW_LIST = [];
+  Promise.all([
+    fetch('cards.json', {cache:'no-cache'}).then(function(r){ return r.json(); }).then(function(d){
+      CARD_LIST = (d.cards||[]).filter(function(c){ return c.available && c.img; });
+      CARD_LIST.forEach(function(c){ cardMap[c.id] = c; });
+    }).catch(function(){}),
+    fetch('hwaseon.json', {cache:'no-cache'}).then(function(r){ return r.json(); }).then(function(d){
+      HW_LIST = (d.cards||[]).filter(function(c){ return c.available !== false && c.img; });
+      HW_LIST.forEach(function(c){ cardMap[c.id] = c; });
+      renderFeed();                       // 늦게 도착한 화선 카드 이미지를 기록에 다시 입힌다
+    }).catch(function(){})
+  ]);
 
   /* ---------- 토픽 ---------- */
   function loadTopic(){
@@ -410,13 +428,44 @@
   });
 
   /* ---------- 링크 ---------- */
+  /* 덱마다 배열법이 다르다 — 타로 3·6·10 / 화선 오라클 1·3·5 */
+  var DECK_CONF = {
+    tarot: { askText:'3·6·10',
+             spreads:[{v:'3',t:'3카드 (3장)'},{v:'6',t:'미니 켈틱 (6장)'},{v:'10',t:'켈틱 크로스 (10장)'}],
+             key:{ '3':'three', '6':'celtic', '10':'celtic10' } },
+    hwaseon: { askText:'3',
+             spreads:[{v:'3',t:'3카드 (3장)'}],
+             key:{ '3':'three' } }
+  };
+  function linkDeck(){ return el('lk-deck').value === 'hwaseon' ? 'hwaseon' : 'tarot'; }
+  function renderSpreadSelect(){
+    var conf = DECK_CONF[linkDeck()];
+    var sel = el('lk-n');
+    var keep = sel.value;
+    var many = conf.spreads.length > 1;
+    sel.innerHTML = '';
+    if(many){
+      var first = document.createElement('option');
+      first.value = 'ask';
+      first.textContent = '내담자가 직접 선택 (' + conf.askText + ')';
+      sel.appendChild(first);
+    }
+    conf.spreads.forEach(function(s){
+      var o = document.createElement('option'); o.value = s.v; o.textContent = s.t; sel.appendChild(o);
+    });
+    var ok = (many && keep === 'ask') || conf.spreads.some(function(s){ return s.v === keep; });
+    sel.value = ok ? keep : (many ? 'ask' : conf.spreads[0].v);
+    renderLink();
+  }
+
   function buildLink(){
     var p = new URLSearchParams();
+    var dk = linkDeck(), conf = DECK_CONF[dk];
     var n = el('lk-n').value;
     p.set('t', topic);
+    if(dk !== 'tarot') p.set('deck', dk);   // 화선 오라클 링크에만 deck을 싣는다(기존 타로 링크는 그대로)
     if(n !== 'ask'){                       // 내담자가 직접 고르는 링크에는 배열법을 싣지 않는다
-      var sk = n === '3' ? 'three' : n === '6' ? 'celtic' : 'celtic10';
-      p.set('spread', sk);
+      p.set('spread', conf.key[n] || 'three');
       p.set('n', n);
     }
     var nm = el('lk-name').value.trim().slice(0,24);
@@ -431,15 +480,18 @@
     try{ pretty = decodeURIComponent(url).replace(/\+/g, ' '); }catch(e){}
     el('linkprev').textContent = pretty;
     if(el('lk-hint')){
-      el('lk-hint').textContent = el('lk-n').value === 'ask'
-        ? '링크를 받은 내담자가 3·6·10 중에 골라 카드를 뽑습니다.'
-        : '정한 배열법으로 내담자 화면이 바로 시작됩니다.';
+      var dk = linkDeck(), ask = el('lk-n').value === 'ask';
+      el('lk-hint').textContent = dk === 'hwaseon'
+        ? '화선 오라클은 3장(일자 흐름)으로 뽑습니다. 결과는 상담사 콘솔에 상세 해석까지 함께 도착합니다.'
+        : (ask ? '링크를 받은 내담자가 3·6·10 중에 골라 카드를 뽑습니다.'
+               : '정한 배열법으로 내담자 화면이 바로 시작됩니다.');
     }
   }
   ['lk-name','lk-q','lk-n'].forEach(function(id){
     el(id).addEventListener('input', renderLink);
     el(id).addEventListener('change', renderLink);
   });
+  el('lk-deck').addEventListener('change', renderSpreadSelect);
   el('btn-mklink').addEventListener('click', function(){
     var url = buildLink();
     copy(url, '상담 링크를 복사했어요');
@@ -514,6 +566,10 @@
       var top = document.createElement('div'); top.className = 'entry-top';
       var who = document.createElement('div'); who.className = 'who';
       who.textContent = h.name ? h.name : '이름 없음';
+      if(h.deck === 'hwaseon'){
+        var dtag = document.createElement('span'); dtag.className = 'tag'; dtag.textContent = '화선';
+        who.appendChild(dtag);
+      }
       if(h.kind === 'extra' || h._extraAt){
         var tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = '추가카드';
         who.appendChild(tag);
@@ -526,6 +582,11 @@
       var all = h.cards || [];
       var base = all.filter(function(c){ return !c.extra; });
       var extra = all.filter(function(c){ return c.extra; });
+      /* 화선 오라클 3장 — 1 근본 · 2 현재 · 3 결과 */
+      var posOf = function(p){
+        if(h.deck !== 'hwaseon' || base.length !== 3 || !window.HWASEON) return '';
+        return HWASEON.POS[p - 1] || '';
+      };
       var lay = spreadLayout(h, base.length);
       var box = document.createElement('div');
       box.className = lay ? ('spread-grid ' + lay.cls) : 'cards';
@@ -533,7 +594,7 @@
         base.forEach(function(c, k){
           var p = (c && c.pos) ? parseInt(c.pos, 10) : (k + 1);
           if(isNaN(p)) p = k + 1;
-          box.appendChild(cardNode(c, String(p), false));
+          box.appendChild(cardNode(c, String(p), false, posOf(p)));
         });
       } else {
         /* 같은 칸에 두 장(1·2번)이 오면 한 칸에 묶어 겹쳐 놓는다 */
@@ -553,7 +614,7 @@
           wrap.style.gridColumn = String(g.cell[0]);
           wrap.style.gridRow = String(g.cell[1]);
           g.items.forEach(function(it, idx){
-            var node = cardNode(it.card, String(it.pos), false);
+            var node = cardNode(it.card, String(it.pos), false, posOf(it.pos));
             if(g.items.length > 1) node.classList.add(idx === 0 ? 'base' : 'over');
             wrap.appendChild(node);
           });
@@ -584,6 +645,14 @@
 
       var extraN = extra.length;
       var remainExtra = EXTRAS_MAX - extraN;
+      /* 화선 오라클 — 뽑힌 배열의 상세 해석·조합 판독을 기록 아래에 바로 붙인다 */
+      if(h.deck === 'hwaseon' && base.length && window.HWASEON){
+        var readBox = document.createElement('div');
+        readBox.className = 'hw-read';
+        d.appendChild(readBox);
+        try{ HWASEON.render(readBox, base, { question: h.question || '', mode: 'console' }); }
+        catch(e){ if(readBox.parentNode) readBox.parentNode.removeChild(readBox); }
+      }
       if(base.length && remainExtra > 0){
         var act = document.createElement('div'); act.className = 'entry-act';
         var ab = document.createElement('button');
@@ -638,15 +707,19 @@
     if(!g || g.size !== n) return null;        // 장수가 맞지 않으면 기본 배치
     return g;
   }
-  function cardNode(c, badge, plus){
+  function cardNode(c, badge, plus, posLabel){
     var meta = cardMap[c.id] || {};
     var cc = document.createElement('div'); cc.className = 'cc';
     var img = document.createElement('img');
-    img.src = meta.img || ('cards/' + c.id + '.jpg');
+    img.src = (c && c.img) || meta.img || ('cards/' + c.id + '.jpg');
     img.alt = c.name || '';
     img.loading = 'lazy';
     var b = document.createElement('span'); b.className = 'num' + (plus ? ' plus' : ''); b.textContent = badge;
     var n = document.createElement('div'); n.className = 'n'; n.textContent = c.name || c.id;
+    if(posLabel){
+      var pl = document.createElement('div'); pl.className = 'pos'; pl.textContent = posLabel;
+      cc.appendChild(pl);
+    }
     cc.appendChild(img); cc.appendChild(b); cc.appendChild(n);
     return cc;
   }
@@ -664,7 +737,7 @@
     var data = {
       app:'hanitarot-pick', v:2, kind:'base', spread:'three', sid:'test' + Date.now().toString(36),
       name:'테스트', question:'수신 확인용 테스트입니다', count:1,
-      cards:[{ id:c.id, name:c.name, name_en:c.name_en, pos:1, extra:false }],
+      cards:[{ id:c.id, name:c.name, name_en:c.name_en, pos:1, extra:false, num:c.num, verdict:c.verdict, img:c.img }],
       ts:new Date().toISOString(), tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'')
     };
     fetch('https://ntfy.sh/' + encodeURIComponent(topic), {
@@ -846,10 +919,13 @@
   function openPickModal(idx){
     var h = history[idx];
     if(!h) return;
-    if(!CARD_LIST.length){ toast('카드 목록을 아직 불러오지 못했어요'); return; }
+    /* 기록의 덱에서만 고른다 — 화선 오라클 기록에는 화선 50장만 나온다 */
+    var isHw = h.deck === 'hwaseon';
+    var list = isHw ? HW_LIST : CARD_LIST;
+    if(!list.length){ toast('카드 목록을 아직 불러오지 못했어요'); return; }
     var used = {};
     (h.cards || []).forEach(function(c){ used[c.id] = 1; });
-    var pool = CARD_LIST.filter(function(c){ return !used[c.id]; });
+    var pool = list.filter(function(c){ return !used[c.id]; });
     if(!pool.length){ toast('남은 카드가 없어요'); return; }
 
     var extraN = (h.cards || []).filter(function(c){ return c.extra; }).length;
@@ -867,8 +943,9 @@
     who.textContent = h.name ? h.name : '이름 없음';
     var tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = '직접 뽑기';
     who.appendChild(tg);
-    el('pmSub').textContent = '남은 ' + pool.length + '장 · 지금 ' + PM.limit + '장까지 고를 수 있어요';
+    el('pmSub').textContent = (isHw ? '화선 오라클 · ' : '') + '남은 ' + pool.length + '장 · 지금 ' + PM.limit + '장까지 고를 수 있어요';
     el('pmHint').classList.remove('dim');
+    el('pickModal').dataset.deck = isHw ? 'hwaseon' : 'tarot';
     el('pickModal').hidden = false;
     document.body.style.overflow = 'hidden';
     buildPmSpread();
@@ -1042,7 +1119,8 @@
     orderIdx.forEach(function(oi){
       var c = PM.cards[PM.order[oi]];
       if(!c) return;
-      all.push({ id:c.id, name:c.name, name_en:c.name_en, pos:maxPos + added + 1, extra:true });
+      all.push({ id:c.id, name:c.name, name_en:c.name_en, pos:maxPos + added + 1, extra:true,
+                 num:c.num, verdict:c.verdict, keyword:c.keyword, img:c.img });
       added += 1;
     });
     if(!added) return;
@@ -1077,7 +1155,7 @@
   /* ---------- 시작 ---------- */
   loadTopic();
   loadHistory();
-  renderLink();
+  renderSpreadSelect();
   connect();
 
   /* 백업 폴링: 화면이 보이는 동안 SSE 상태에 맞는 간격으로 */

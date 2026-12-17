@@ -67,6 +67,9 @@
   input::placeholder,textarea::placeholder{color:rgba(233,226,211,.24)}
 
   .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .chips.deck{grid-template-columns:repeat(2,1fr)}
+  .chips.deck .chip{padding:12px 0 11px}
+  .chips.deck .chip b{font-size:14.5px}
   .chip{
     flex:1;appearance:none;background:rgba(255,255,255,.02);border:1px solid var(--line);color:var(--ivory-dim);
     border-radius:12px;padding:11px 0;display:flex;flex-direction:column;align-items:center;gap:3px;
@@ -124,9 +127,11 @@
   .spread-wrap.dragging{cursor:grabbing;scroll-snap-type:none}
   .spread{position:relative;height:1px}
   .slot{position:absolute;left:0;top:0;scroll-snap-align:center;will-change:transform;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  /* 덱별 카드 뒷면 — 타로와 화선 오라클을 분리한다 */
+  body.deck-hwaseon{--card-back:url("hwaseon/back.jpg")}
   .cardback{
     width:100%;height:100%;border-radius:6.5%/4.4%;
-    background:#efe6d2 url("cards/back.jpg") center/cover no-repeat;
+    background:#efe6d2 var(--card-back,url("cards/back.jpg")) center/cover no-repeat;
     box-shadow:0 1px 2px rgba(0,0,0,.6), 0 12px 26px -14px rgba(0,0,0,.95), 0 0 0 1px rgba(0,0,0,.4);
     transition:transform .22s cubic-bezier(.2,.8,.3,1), box-shadow .22s, opacity .3s;
   }
@@ -164,7 +169,7 @@
   .hint .arw{color:rgba(180,110,110,.95);font-size:12.5px}
   .tray{display:flex;justify-content:center;gap:8px;min-height:56px;margin-top:16px;align-items:center}
   .tray .mini{
-    width:36px;height:52px;border-radius:4px;background:#efe6d2 url("cards/back.jpg") center/cover no-repeat;
+    width:36px;height:52px;border-radius:4px;background:#efe6d2 var(--card-back,url("cards/back.jpg")) center/cover no-repeat;
     box-shadow:0 2px 8px rgba(0,0,0,.7), 0 0 0 1px rgba(0,0,0,.35);animation:pop .3s ease both;
   }
   .tray .empty{font-size:11.5px;color:rgba(233,226,211,.22);letter-spacing:.06em}
@@ -193,6 +198,22 @@
     font-family:var(--serif);font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center;
   }
   .rcard .nm{font-family:var(--serif);font-size:12.5px;color:var(--ivory);margin-top:8px;letter-spacing:.02em}
+  .rcard .pos{font-size:9.5px;letter-spacing:.06em;color:rgba(233,226,211,.52);margin-bottom:5px;line-height:1.3}
+  .rcard .nm i{font-style:normal;color:rgba(233,226,211,.45);font-size:11px;margin-right:4px}
+  /* 화선 오라클 — 카드 성격(YES/조건부/NO)과 한 줄 핵심 */
+  .rcard .vd{
+    display:inline-block;margin-top:5px;padding:1px 6px;border-radius:4px;
+    font-family:var(--sans);font-size:9.5px;letter-spacing:.06em;line-height:1.5;
+    border:1px solid var(--line);color:var(--ivory-dim);background:rgba(255,255,255,.03);
+  }
+  .rcard .vd.yes{color:#cfe1cd;border-color:rgba(143,191,154,.45);background:rgba(143,191,154,.10)}
+  .rcard .vd.no{color:#e2bcbc;border-color:rgba(138,63,63,.6);background:rgba(138,63,63,.14)}
+  .rcard .vd.cond{color:#e2d8bd;border-color:rgba(203,186,141,.42);background:rgba(203,186,141,.08)}
+  .rcard .kw{
+    margin-top:4px;font-size:9.5px;line-height:1.45;color:rgba(233,226,211,.44);letter-spacing:.01em;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .revealed.dense .rcard .kw{font-size:9px}
   .note{text-align:center;font-size:11.5px;line-height:1.6;color:rgba(233,226,211,.3);letter-spacing:.03em;margin:10px 2px 0}
   .foot{margin-top:30px;text-align:center;font-size:10.5px;letter-spacing:.14em;color:rgba(233,226,211,.2)}
   .toast{
@@ -228,13 +249,16 @@
       <label>질문 <span>· 선택</span></label>
       <textarea id="in-q" rows="2" placeholder="지금 마음에 있는 질문 (없으면 비워두세요)" maxlength="200"></textarea>
     </div>
-    <div class="field">
-      <label>배열법</label>
-      <div class="chips" id="chips">
-        <button class="chip on" data-n="3"><b>3장</b><span>3카드</span></button>
-        <button class="chip" data-n="6"><b>6장</b><span>미니 켈틱</span></button>
-        <button class="chip" data-n="10"><b>10장</b><span>켈틱 크로스</span></button>
+    <div class="field" id="f-deck">
+      <label>덱</label>
+      <div class="chips deck" id="deckChips">
+        <button class="chip on" data-deck="tarot"><b>타로</b><span>시그니처 78장</span></button>
+        <button class="chip" data-deck="hwaseon"><b>화선 오라클</b><span>수묵 50장</span></button>
       </div>
+    </div>
+    <div class="field" id="f-spread">
+      <label>배열법</label>
+      <div class="chips" id="chips"></div>
     </div>
     <div class="btn-row"><button class="btn primary" id="btn-start">카드 뽑기 시작</button></div>
   </section>
@@ -270,6 +294,8 @@
     <p class="warn" id="warn" hidden></p>
     <h2 class="reveal-title" id="base-title">내가 뽑은 카드</h2>
     <div class="revealed" id="revealed"></div>
+    <!-- 화선 오라클 상세 해석 (체험판은 바로, 상담 링크는 상담사 콘솔에서) -->
+    <section class="hw-read" id="reading" hidden></section>
 
     <div class="btn-row">
       <button class="btn ghost" id="btn-copy">결과 텍스트 복사</button>
@@ -284,6 +310,7 @@
 </div>
 <div class="toast" id="toast"></div>
 
+<script src="hwaseon.js"></script>
 <script>
 (function(){
   "use strict";
@@ -291,25 +318,64 @@
   var params = new URLSearchParams(location.search);
   function qs(k){ return params.get(k); }
 
-  /* ---------- 배열법 ---------- */
-  /* total: 3(3카드) · 6(미니 켈틱) · 10(켈틱 크로스)
-     예전 8장(미니 켈틱 + 추가 2장) 링크는 6장(미니 켈틱)으로 연다 */
-  var BY_KEY = {
-    three:3, '3':3,
-    celtic:6, mini:6, '6':6,
-    celtic8:6, '8':6, celtic_plus:6, celticplus:6,
-    celtic10:10, '10':10, celtic_cross:10, celticcross:10, cross:10
+  /* ---------- 덱 ---------- */
+  /* 타로(78장) · 화선 오라클(50장). 링크의 deck= 파라미터로 열 덱을 고르고,
+     화면 위 덱 칸에서도 바꿀 수 있다(체험판·상담 링크 양쪽 동일). */
+  var DECKS = {
+    tarot: {
+      key:'tarot', name:'타로', full:'HANITARoT 시그니처 타로', back:'cards/back.jpg',
+      lead:'마음속 질문을 떠올려 주세요',
+      guestNote:'체험판 · 카드를 직접 뽑아볼 수 있어요',
+      askText:'3·6·10',
+      spreads:[{n:3,b:'3장',s:'3카드'},{n:6,b:'6장',s:'미니 켈틱'},{n:10,b:'10장',s:'켈틱 크로스'}]
+    },
+    hwaseon: {
+      key:'hwaseon', name:'화선 오라클', full:'화선(畫宣) 오라클 50장', back:'hwaseon/back.jpg',
+      lead:'화선 오라클에 마음을 물어보세요',
+      guestNote:'체험판 · 화선 오라클 50장을 직접 뽑아볼 수 있어요',
+      askText:'3',
+      /* 화선 오라클은 3장(일자 흐름)으로만 뽑는다 */
+      spreads:[{n:3,b:'3장',s:'일자 흐름'}]
+    }
   };
-  var BY_N = {3:3, 6:6, 8:6, 10:10};
+  var DECK_ALIAS = { tarot:'tarot', hwaseon:'hwaseon', hwa:'hwaseon', oracle:'hwaseon', hwaseon50:'hwaseon' };
+  function deckParam(){
+    var d = (qs('deck') || '').trim().toLowerCase();
+    return DECK_ALIAS[d] || 'tarot';
+  }
+
+  /* ---------- 배열법 ---------- */
+  /* 타로 total: 3(3카드) · 6(미니 켈틱) · 10(켈틱 크로스)
+     예전 8장(미니 켈틱 + 추가 2장) 링크는 6장(미니 켈틱)으로 연다
+     화선 오라클 total: 1(한 장) · 3(일자 흐름) · 5(중심 흐름) */
+  var BY_KEY = {
+    tarot: {
+      three:3, '3':3,
+      celtic:6, mini:6, '6':6,
+      celtic8:6, '8':6, celtic_plus:6, celticplus:6,
+      celtic10:10, '10':10, celtic_cross:10, celticcross:10, cross:10
+    },
+    hwaseon: {
+      one:3, '1':3, single:3,
+      three:3, '3':3, flow:3,
+      five:3, '5':3, center:3        /* 화선은 3장 고정 */
+    }
+  };
+  function allowedN(deck){
+    return deck === 'hwaseon' ? {3:1} : {3:1, 6:1, 8:1, 10:1};
+  }
 
   function resolveTotal(){
     var sp = (qs('spread') || '').trim().toLowerCase();
-    if(BY_KEY[sp]) return BY_KEY[sp];
+    var map = BY_KEY[state.deck] || BY_KEY.tarot;
+    if(map[sp]) return map[sp];
     var n = parseInt(qs('n'), 10);
-    return BY_N[n] || 3;
+    if(state.deck !== 'hwaseon' && n === 8) return 6;      // 예전 8장 링크
+    return allowedN(state.deck)[n] ? n : 3;
   }
 
   function spreadKey(){
+    if(state.deck === 'hwaseon') return 'three';
     return state.total === 10 ? 'celtic10'
          : state.total === 6 ? 'celtic'
          : 'three';
@@ -319,10 +385,11 @@
     name: (qs('name') || '').trim().slice(0,24),
     question: (qs('q') || '').trim().slice(0,200),
     topic: (qs('t') || '').trim(),
-    total: resolveTotal(),
+    deck: deckParam(),   // 고른 덱 키(tarot · hwaseon)
+    total: 0,            // 아래 setDeck에서 링크 값으로 맞춘다
     baseCount: 3,        // 뽑는 장수
     sid: '',
-    deck: [],
+    pool: [],            // 지금 덱의 카드 전체
     order: [],
     picked: [],          // 지금 뽑기 화면에서 뽑은 카드
     base: [],            // 확정된 카드
@@ -350,41 +417,102 @@
   }
 
   /* ---------- 카드 데이터 ---------- */
-  var CARDS = [];
-  fetch('cards.json', {cache:'no-cache'})
-    .then(function(r){ return r.json(); })
-    .then(function(data){
-      CARDS = (data.cards||[]).filter(function(c){ return c.available && c.img; });
-      if(!CARDS.length){ toast('카드 데이터를 불러오지 못했어요'); return; }
-      syncChips();
-      /* 배열법(spread·n)까지 정해진 링크 → 바로 뽑기 / 이름만 있는 링크 → 배열법 선택 화면 */
-      var spRaw = (qs('spread') || '').trim();
-      var nRaw = parseInt(qs('n'), 10);
-      var hasSpread = !!spRaw || !!BY_N[nRaw];
-      if(hasSpread) startSession();
-      else if(state.name) showPicker();
-      else if(qs('q')) startSession();
-      var rz = null;
-      window.addEventListener('resize', function(){
-        if(!screens.draw.classList.contains('active')) return;
-        clearTimeout(rz);
-        rz = setTimeout(function(){ if(screens.draw.classList.contains('active')) buildSpread(); }, 180);
-      });
-    })
-    .catch(function(){ toast('카드 데이터를 불러오지 못했어요'); });
+  /* 덱마다 목록을 따로 불러온다 — 타로 cards.json · 화선 오라클 hwaseon.json */
+  var DECK_CARDS = { tarot:[], hwaseon:[] };
+  function deckCards(){ return DECK_CARDS[state.deck] || []; }
+
+  function loadDeck(key, url){
+    return fetch(url, {cache:'no-cache'})
+      .then(function(r){ return r.json(); })
+      .then(function(data){ DECK_CARDS[key] = (data.cards||[]).filter(function(c){ return c.available !== false && c.img; }); })
+      .catch(function(){ DECK_CARDS[key] = []; });
+  }
+
+  Promise.all([ loadDeck('tarot', 'cards.json'), loadDeck('hwaseon', 'hwaseon.json') ]).then(function(){
+    if(!DECK_CARDS.tarot.length) toast('카드 데이터를 불러오지 못했어요');
+    /* 배열법(spread·n)까지 정해진 링크 → 바로 뽑기 / 이름만 있는 링크 → 배열법 선택 화면 */
+    var spRaw = (qs('spread') || '').trim();
+    var nRaw = parseInt(qs('n'), 10);
+    var hasSpread = !!spRaw || !!(nRaw && allowedN(state.deck)[nRaw]);
+    if(hasSpread) startSession();
+    else if(state.name) showPicker();
+    else if(qs('q')) startSession();
+  });
+
+  var rz = null;
+  window.addEventListener('resize', function(){
+    if(!screens.draw.classList.contains('active')) return;
+    clearTimeout(rz);
+    rz = setTimeout(function(){ if(screens.draw.classList.contains('active')) buildSpread(); }, 180);
+  });
 
   /* ---------- 시작 화면 ---------- */
+  var pickerMode = false;
+
+  function renderSpreadChips(){
+    var box = el('chips');
+    box.innerHTML = '';
+    DECKS[state.deck].spreads.forEach(function(s){
+      var b = document.createElement('button');
+      b.className = 'chip' + (s.n === state.total ? ' on' : '');
+      b.dataset.n = String(s.n);
+      var strong = document.createElement('b'); strong.textContent = s.b;
+      var span = document.createElement('span'); span.textContent = s.s;
+      b.appendChild(strong); b.appendChild(span);
+      box.appendChild(b);
+    });
+    el('btn-start').disabled = !state.total;
+  }
   function syncChips(){
     [].forEach.call(el('chips').children, function(c){
       c.classList.toggle('on', parseInt(c.dataset.n,10) === state.total);
     });
   }
+  function syncDeckChips(){
+    [].forEach.call(el('deckChips').children, function(b){
+      b.classList.toggle('on', b.dataset.deck === state.deck);
+    });
+  }
   el('chips').addEventListener('click', function(e){
     var b = e.target.closest('.chip'); if(!b) return;
-    [].forEach.call(this.children, function(c){ c.classList.remove('on'); });
-    b.classList.add('on'); state.total = parseInt(b.dataset.n,10);
+    state.total = parseInt(b.dataset.n,10);
+    syncChips();
     el('btn-start').disabled = false;
   });
+  el('deckChips').addEventListener('click', function(e){
+    var b = e.target.closest('.chip'); if(!b) return;
+    if(b.dataset.deck === state.deck) return;
+    setDeck(b.dataset.deck);
+    updateLead();
+  });
+
+  /* 덱 바꾸기 — 지금 고른 배열이 그 덱에 없으면 그 덱 기본(3장)으로 */
+  function setDeck(key){
+    state.deck = DECKS[key] ? key : 'tarot';
+    var d = DECKS[state.deck];
+    document.body.classList.toggle('deck-hwaseon', state.deck === 'hwaseon');
+    syncDeckChips();
+    var has = d.spreads.some(function(s){ return s.n === state.total; });
+    if(!has) state.total = d.spreads.some(function(s){ return s.n === 3; }) ? 3 : d.spreads[0].n;
+    if(d.spreads.length === 1) state.total = d.spreads[0].n;   // 고를 배열이 하나뿐이면 그걸로 확정
+    if(el('f-spread')) el('f-spread').hidden = d.spreads.length === 1;   // 화선 오라클은 3장 고정
+    if(pickerMode && d.spreads.length > 1) state.total = 0;    // 배열은 내담자가 다시 고른다
+    renderSpreadChips();
+  }
+
+  /* 안내 문구 — 모드(체험판·상담 링크)와 덱에 맞춰 */
+  function updateLead(){
+    var d = DECKS[state.deck];
+    if(el('lead-title')){
+      el('lead-title').textContent = pickerMode
+        ? withNim(state.name) + (DECKS[state.deck].spreads.length > 1 ? ', 덱과 배열법을 골라주세요' : ', 뽑을 덱을 골라주세요')
+        : d.lead;
+    }
+    if(el('lead-note')){
+      el('lead-note').textContent = state.topic ? '뽑은 카드는 상담사에게 전달됩니다' : d.guestNote;
+      el('lead-note').hidden = false;
+    }
+  }
 
   /* 이름 뒤에 '님'을 붙인다 — 이름이 이미 '님'으로 끝나면 그대로 */
   function withNim(name){
@@ -392,21 +520,20 @@
     return name.slice(-1) === '님' ? name : name + '님';
   }
 
-  /* 이름만 지정된 링크: 이름·질문 입력 칸은 숨기고 배열법(3·6·10)만 고르게 한다 */
-  var pickerMode = false;
+  /* 이름만 지정된 링크: 이름·질문 입력 칸은 숨기고 덱·배열법만 고르게 한다 */
   function showPicker(){
     pickerMode = true;
-    state.total = 0;
     state.baseCount = 0;
     if(el('f-name')) el('f-name').hidden = true;
     if(el('f-q')) el('f-q').hidden = true;
-    if(el('lead-title')) el('lead-title').textContent = withNim(state.name) + ', 배열법을 골라주세요';
-    syncChips();
-    el('btn-start').disabled = true;
+    var d = DECKS[state.deck];
+    state.total = d.spreads.length === 1 ? d.spreads[0].n : 0;   // 화선은 3장 고정
+    updateLead();
+    renderSpreadChips();
   }
 
   el('btn-start').addEventListener('click', function(){
-    if(!CARDS.length){ toast('카드를 불러오는 중이에요. 잠시 후 다시 눌러주세요'); return; }
+    if(!deckCards().length){ toast('카드를 불러오는 중이에요. 잠시 후 다시 눌러주세요'); return; }
     if(!state.total){ toast('배열법을 먼저 골라주세요'); return; }
     if(!pickerMode){                      // 입력 칸이 숨은 모드에서는 링크의 name·q를 그대로 둔다
       if(el('in-name')) state.name = el('in-name').value.trim().slice(0,24);
@@ -422,10 +549,15 @@
   function pickDoneHint(){ return guest() ? '결과 보기를 눌러주세요' : '카드 전달하기를 눌러주세요'; }
 
   function configure(){
+    if(state.deck === 'hwaseon'){
+      state.baseCount = 3;
+      return;
+    }
     state.baseCount = state.total >= 10 ? 10 : state.total >= 6 ? 6 : 3;
   }
 
   function startSession(){
+    if(!deckCards().length){ toast('카드를 불러오는 중이에요. 잠시 후 다시 눌러주세요'); return; }
     configure();
     state.sid = randId();
     state.base = []; state.last = null;
@@ -437,8 +569,9 @@
     state.takenIdx = [];
     state.limit = state.baseCount;
     state.minPick = state.limit;
-    state.deck = CARDS.slice();
-    el('greet').textContent = (state.name ? withNim(state.name) + ', ' : '') + '카드를 골라주세요';
+    state.pool = deckCards().slice();
+    el('greet').textContent = (state.name ? withNim(state.name) + ', ' : '') +
+      (state.deck === 'hwaseon' ? '화선 오라클 카드를 골라주세요' : '카드를 골라주세요');
     el('c-total').textContent = String(state.limit);
     el('c-now').textContent = '0';
     el('btn-shuffle').textContent = '셔플';
@@ -460,7 +593,7 @@
   }
 
   function shuffleOrder(){
-    state.order = state.deck.map(function(_,i){ return i; });
+    state.order = state.pool.map(function(_,i){ return i; });
     for(var i = state.order.length - 1; i > 0; i--){
       var j = Math.floor(Math.random()*(i+1));
       var t = state.order[i]; state.order[i] = state.order[j]; state.order[j] = t;
@@ -608,7 +741,7 @@
     if(state.picked.length >= state.limit) return;
     var slot = spreadBox.children[i];
     if(!slot || slot.classList.contains('taken')) return;
-    var card = state.deck[state.order[i]];
+    var card = state.pool[state.order[i]];
     if(!card) return;
 
     state.picked.push(card);
@@ -630,7 +763,7 @@
     var tr = el('tray').getBoundingClientRect();
     var f = document.createElement('div');
     f.style.cssText = 'position:fixed;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height +
-      'px;z-index:80;border-radius:6px;pointer-events:none;background:#efe6d2 url("cards/back.jpg") center/cover no-repeat;' +
+      'px;z-index:80;border-radius:6px;pointer-events:none;background:#efe6d2 url("' + DECKS[state.deck].back + '") center/cover no-repeat;' +
       'box-shadow:0 12px 26px -10px rgba(0,0,0,.95),0 0 0 1px rgba(0,0,0,.4)';
     document.body.appendChild(f);
     var dx = (tr.left + tr.width / 2) - (r.left + r.width / 2);
@@ -672,7 +805,10 @@
   });
 
   function entryOf(card, pos){
-    return { id:card.id, name:card.name, name_en:card.name_en, pos:pos, extra:false };
+    return {
+      id:card.id, name:card.name, name_en:card.name_en, pos:pos, extra:false,
+      num:card.num, verdict:card.verdict, keyword:card.keyword, img:card.img
+    };
   }
   function stamp(){
     return { ts:new Date().toISOString(), tz:(Intl.DateTimeFormat().resolvedOptions().timeZone || '') };
@@ -684,7 +820,7 @@
     var cards = state.base.map(function(c,i){ return entryOf(c, i+1); });
     var s = stamp();
     var data = {
-      app:'hanitarot-pick', v:2, kind:'base', spread: spreadKey(), sid: state.sid,
+      app:'hanitarot-pick', v:2, kind:'base', deck: state.deck, spread: spreadKey(), sid: state.sid,
       name: state.name || '', question: state.question || '',
       count: cards.length, cards: cards, ts: s.ts, tz: s.tz
     };
@@ -743,7 +879,8 @@
 
   /* ---------- 결과 ---------- */
   function imgFor(id){
-    var found = CARDS.filter(function(x){ return x.id === id; })[0];
+    var list = deckCards();
+    var found = list.filter(function(x){ return x.id === id; })[0];
     return found ? found.img : '';
   }
 
@@ -751,6 +888,18 @@
     if(n >= 9) return 5;
     if(n >= 7) return 4;
     return Math.max(1, Math.min(3, n));
+  }
+
+  /* 화선 오라클 카드 성격 표기 — YES / 조건부 / NO (등급이 있으면 함께) */
+  function dv(tag, cls, text){
+    var e = document.createElement(tag);
+    if(cls) e.className = cls;
+    if(text != null) e.textContent = text;
+    return e;
+  }
+
+  function verdictClass(v){
+    return v === 'YES' ? 'yes' : v === 'NO' ? 'no' : 'cond';
   }
 
   function renderGroup(box, cards){
@@ -762,29 +911,68 @@
       var d = document.createElement('div');
       d.className = 'rcard';
       d.style.animationDelay = (i*0.09) + 's';
+      var posName = (state.deck === 'hwaseon' && window.HWASEON) ? (HWASEON.POS[i] || '') : '';
+      if(posName) d.appendChild(dv('div', 'pos', posName));
       var shot = document.createElement('div');
       shot.className = 'shot';
       var img = document.createElement('img');
-      img.src = imgFor(c.id); img.alt = c.name || ''; img.loading = 'lazy';
+      img.src = c.img || imgFor(c.id); img.alt = c.name || ''; img.loading = 'lazy';
       var b = document.createElement('span');
       b.className = 'badge';
       b.textContent = String(i+1);
       shot.appendChild(img); shot.appendChild(b);
-      var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = c.name || '';
+      var nm = document.createElement('div'); nm.className = 'nm';
+      nm.textContent = c.name || '';
       d.appendChild(shot); d.appendChild(nm);
+      if(c.verdict){
+        var vd = document.createElement('div');
+        vd.className = 'vd ' + verdictClass(c.verdict);
+        vd.textContent = c.verdict + (c.grade ? ' · ' + c.grade : '');
+        d.appendChild(vd);
+      }
+      if(c.keyword){
+        var kw = document.createElement('div');
+        kw.className = 'kw';
+        kw.textContent = c.keyword;
+        d.appendChild(kw);
+      }
       box.appendChild(d);
     });
   }
 
   function renderResult(){
+    if(el('base-title')){
+      el('base-title').textContent = state.deck === 'hwaseon' ? '화선 오라클 · 뽑은 카드' : '내가 뽑은 카드';
+    }
     renderGroup(el('revealed'), state.base);
+    renderReading();
+  }
+
+  /* 상세 해석 — 체험판에서는 바로 보여주고, 상담 링크(?t=)에서는 내담자 화면에 띄우지 않는다
+     (?detail=1 을 붙이면 상담 링크에서도 보인다. 상담사 콘솔은 항상 전체 해석을 보여준다) */
+  function renderReading(){
+    var box = el('reading');
+    if(!box) return;
+    var show = state.deck === 'hwaseon' && state.base.length && (guest() || qs('detail') === '1');
+    if(!show){ box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    if(window.HWASEON){
+      try{
+        HWASEON.render(box, state.base, { question: state.question, mode: guest() ? 'trial' : 'counsel' });
+      }catch(e){ box.textContent = ''; box.hidden = true; }
+    }
   }
 
   el('btn-copy').addEventListener('click', function(){
-    var lines = ['HANITAROT 카드 뽑기'];
+    var hw = state.deck === 'hwaseon';
+    var lines = [hw ? '화선 오라클 50 · 카드 뽑기' : 'HANITAROT 카드 뽑기'];
     if(state.name) lines.push('이름: ' + state.name);
     if(state.question) lines.push('질문: ' + state.question);
-    state.base.forEach(function(c, i){ lines.push((i+1) + '. ' + c.name); });
+    state.base.forEach(function(c, i){
+      var s = (i+1) + '. ' + c.name;
+      if(c.verdict) s += ' — ' + c.verdict + (c.grade ? '(' + c.grade + ')' : '') + (c.keyword ? ' · ' + c.keyword : '');
+      lines.push(s);
+    });
     var text = lines.join('\n');
     var done = function(){ toast('결과를 복사했어요'); };
     if(navigator.clipboard && navigator.clipboard.writeText){
@@ -808,6 +996,7 @@
     el('warn').hidden = true;
     el('warn').textContent = '';
     el('revealed').innerHTML = '';
+    if(el('reading')){ el('reading').innerHTML = ''; el('reading').hidden = true; }
     el('btn-retry').hidden = true;
     el('btn-retry').disabled = false;
     el('btn-send').disabled = true;
@@ -825,28 +1014,24 @@
     resetResult();
     var spRaw = (qs('spread') || '').trim();
     var nRaw = parseInt(qs('n'), 10);
-    var hasSpread = !!spRaw || !!BY_N[nRaw];
+    var hasSpread = !!spRaw || !!(nRaw && allowedN(state.deck)[nRaw]);
     if(hasSpread){
       state.total = resolveTotal();
       startSession();                       // 새 sid · 새 카드로 셔플 · 뽑기 화면
       return;
     }
-    /* 배열법이 정해지지 않은 링크 → 배열법 선택 화면으로 */
-    el('lead-title').textContent = '마음속 질문을 떠올려 주세요';
-    if(el('lead-note')){
-      el('lead-note').textContent = state.topic ? '뽑은 카드는 상담사에게 전달됩니다' : '체험판 · 카드를 직접 뽑아볼 수 있어요';
-      el('lead-note').hidden = false;
-    }
+    /* 배열법이 정해지지 않은 링크 → 덱·배열법 선택 화면으로 */
     if(pickerMode){
-      showPicker();                         // 이름만 있는 링크: 배열법만 고르게
+      showPicker();                         // 이름만 있는 링크: 덱·배열법만 고르게
     }else{
       el('f-name').hidden = guest();        // 구경 전용 모드: 이름 칸은 계속 숨긴다
       el('f-q').hidden = false;
       if(el('in-name')) el('in-name').value = state.name || '';
       if(el('in-q')) el('in-q').value = '';
-      if(state.total !== 3 && state.total !== 6 && state.total !== 10) state.total = 3;
+      if(!DECKS[state.deck].spreads.some(function(s){ return s.n === state.total; })) state.total = 3;
       syncChips();
       el('btn-start').disabled = false;
+      updateLead();
     }
     show('intro');
   }
@@ -861,14 +1046,14 @@
     document.body.removeChild(ta);
   }
 
-  syncChips();
+  /* 시작 상태 — 링크의 deck·spread·n을 먼저 반영한다 */
+  setDeck(state.deck);
+  state.total = resolveTotal();
+  renderSpreadChips();
+  updateLead();
   /* 상담 링크(?t=) 없이 들어온 경우: 구경 전용 — 이름 칸을 숨기고 체험판 안내·버튼 문구로 바꾼다 */
   if(!state.topic){
     if(el('f-name')) el('f-name').hidden = true;
-    if(el('lead-note')){
-      el('lead-note').textContent = '체험판 · 카드를 직접 뽑아볼 수 있어요';
-      el('lead-note').hidden = false;
-    }
     if(el('btn-send')) el('btn-send').textContent = sendLabel();
   }
 })();
