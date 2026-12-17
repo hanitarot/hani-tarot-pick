@@ -466,12 +466,20 @@
     return k;
   }
   function plain(s) { return String(s || '').replace(/[`*]/g, '').replace(/\s+/g, ' ').trim(); }
-  /* 맛보기용 문장 — 긴 괄호 설명은 덜어내 한 줄로 읽히게 한다 */
+  /* 맛보기용 문장 — 판독 규칙 괄호(YES/NO·인접 등)는 덜어내고, 긴 괄호 설명은 생략한다 */
   function readText(s) {
     var t = plain(s);
-    if (t.length > 60) {
-      var cut = t.replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
-      if (cut.length >= 10) t = cut;
+    var cut = t.replace(/\(([^)]*)\)/g, function (_, p) { return RULEY.test(p) ? '' : '(' + p + ')'; })
+               .replace(/\s+/g, ' ').replace(/\s+([,.])/g, '$1').trim();
+    if (cut.length >= 8) t = cut;
+    if (RULEY.test(t)) {
+      var parts = t.split(/\s*[,·]\s*|\s+—\s+/).filter(function (p) { return p && !RULEY.test(p); });
+      var joined = parts.join(', ').replace(/\s+/g, ' ').trim();
+      if (joined.length >= 8) t = joined;
+    }
+    if (t.length > 70) {
+      var c2 = t.replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+      if (c2.length >= 10) t = c2;
     }
     return t;
   }
