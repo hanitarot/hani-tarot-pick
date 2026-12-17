@@ -92,6 +92,8 @@
   .btn.ghost:active{background:rgba(255,255,255,.04)}
   .btn-row{display:flex;gap:10px;margin-top:16px}
   .btn-row .btn{flex:1}
+  .consult-btn{display:block;text-align:center;text-decoration:none;margin-top:12px}
+  .consult-note{text-align:center;font-size:11.5px;color:var(--ivory-faint);margin:10px 0 0;line-height:1.6}
   #s-draw .btn-row .btn.ghost{flex:0 0 32%}
   /* 결과 화면 버튼 줄 — 복사 · 다음 질문 뽑기 나란히 */
   #s-result .btn-row{gap:9px}
@@ -111,6 +113,7 @@
   .spread-wrap{
     position:relative;padding:32px 0 16px;
     overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
+    scroll-snap-type:x mandatory;
     -webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;
     scrollbar-width:none;-ms-overflow-style:none;
     cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
@@ -118,9 +121,9 @@
             mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%);
   }
   .spread-wrap::-webkit-scrollbar{display:none;width:0;height:0}
-  .spread-wrap.dragging{cursor:grabbing}
+  .spread-wrap.dragging{cursor:grabbing;scroll-snap-type:none}
   .spread{position:relative;height:1px}
-  .slot{position:absolute;left:0;top:0;will-change:transform;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .slot{position:absolute;left:0;top:0;scroll-snap-align:center;will-change:transform;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .cardback{
     width:100%;height:100%;border-radius:6.5%/4.4%;
     background:#efe6d2 url("cards/back.jpg") center/cover no-repeat;
@@ -271,6 +274,10 @@
     <div class="btn-row">
       <button class="btn ghost" id="btn-copy">결과 텍스트 복사</button>
       <button class="btn primary" id="btn-next">다음 질문 뽑기</button>
+    </div>
+    <div id="consult-box" hidden>
+      <a class="btn accent consult-btn" id="btn-consult" href="http://pf.kakao.com/_HuttG" target="_blank" rel="noopener noreferrer">카카오톡 채널로 상담 신청하기</a>
+      <p class="consult-note">뽑은 결과를 복사해서 보내주시면 바로 상담으로 이어져요</p>
     </div>
     <button class="btn primary" id="btn-retry" style="margin-top:10px" hidden>다시 전달하기</button>
   </section>
@@ -499,7 +506,8 @@
       s.style.width = cardW + 'px';
       s.style.height = cardH + 'px';
       var t = n > 1 ? (i - (n - 1) / 2) / ((n - 1) / 2) : 0;
-      s.style.transform = 'translate3d(' + (pad + i * step).toFixed(1) + 'px,' + (drop * t * t).toFixed(1) + 'px,0) rotate(' + (5.2 * t).toFixed(2) + 'deg)';
+      s.style.left = (pad + i * step).toFixed(1) + 'px';
+      s.style.transform = 'translate3d(0,' + (drop * t * t).toFixed(1) + 'px,0) rotate(' + (5.2 * t).toFixed(2) + 'deg)';
       s.style.zIndex = String(i + 1);
       var back = document.createElement('div');
       back.className = 'cardback';
@@ -523,6 +531,7 @@
     return Math.max(1, Math.min(state.order.length, i + 1));
   }
 
+  var lastCenter = 0;
   function syncSpread(){
     var max = Math.max(0, SP.trackW - SP.view);
     var x = Math.max(0, Math.min(max, wrap.scrollLeft));
@@ -536,13 +545,18 @@
       bar.style.width = Math.max(7, (SP.view / SP.trackW) * 100).toFixed(2) + '%';
       bar.style.left = ((x / SP.trackW) * 100).toFixed(2) + '%';
     }
-    el('indNum').textContent = centerIndex() + ' / ' + state.order.length;
+    var cur = centerIndex();
+    if(cur !== lastCenter){
+      if(lastCenter && navigator.vibrate) try{ navigator.vibrate(6); }catch(e){}
+      lastCenter = cur;
+    }
+    el('indNum').textContent = cur + ' / ' + state.order.length;
   }
 
 
   function nudge(dir){
-    if(!SP.view) return;
-    wrap.scrollBy({ left: dir * Math.round(SP.view * 0.7), behavior: 'smooth' });
+    if(!SP.step) return;
+    wrap.scrollBy({ left: dir * Math.round(SP.step * 2), behavior: 'smooth' });
   }
   el('edgeL').addEventListener('click', function(e){ e.stopPropagation(); nudge(-1); });
   el('edgeR').addEventListener('click', function(e){ e.stopPropagation(); nudge(1); });
@@ -704,6 +718,7 @@
   function finishSend(ok){
     renderResult();
     setDone(ok);
+    if(el('consult-box')) el('consult-box').hidden = !guest();
     show('result');
     if(ok === false){ el('btn-retry').hidden = false; el('btn-retry').disabled = false; }
   }
@@ -803,6 +818,7 @@
     el('q-line').textContent = '';
     el('done-title').textContent = guest() ? '뽑은 카드' : '전달 완료';
     el('done-sub').textContent = guest() ? '결과를 확인해 보세요' : '카드가 상담사에게 전달되었습니다';
+    if(el('consult-box')) el('consult-box').hidden = true;
   }
 
   function nextQuestion(){
@@ -817,7 +833,10 @@
     }
     /* 배열법이 정해지지 않은 링크 → 배열법 선택 화면으로 */
     el('lead-title').textContent = '마음속 질문을 떠올려 주세요';
-    if(state.topic && el('lead-note')) el('lead-note').hidden = false;
+    if(el('lead-note')){
+      el('lead-note').textContent = state.topic ? '뽑은 카드는 상담사에게 전달됩니다' : '체험판 · 카드를 직접 뽑아볼 수 있어요';
+      el('lead-note').hidden = false;
+    }
     if(pickerMode){
       showPicker();                         // 이름만 있는 링크: 배열법만 고르게
     }else{
@@ -843,10 +862,13 @@
   }
 
   syncChips();
-  /* 상담 링크(?t=) 없이 들어온 경우: 구경 전용 — 이름 칸·전달 안내를 숨기고 버튼 문구도 바꾼다 */
+  /* 상담 링크(?t=) 없이 들어온 경우: 구경 전용 — 이름 칸을 숨기고 체험판 안내·버튼 문구로 바꾼다 */
   if(!state.topic){
     if(el('f-name')) el('f-name').hidden = true;
-    if(el('lead-note')) el('lead-note').hidden = true;
+    if(el('lead-note')){
+      el('lead-note').textContent = '체험판 · 카드를 직접 뽑아볼 수 있어요';
+      el('lead-note').hidden = false;
+    }
     if(el('btn-send')) el('btn-send').textContent = sendLabel();
   }
 })();
