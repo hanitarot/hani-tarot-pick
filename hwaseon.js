@@ -179,7 +179,7 @@
 
     /* ---------- 축 판독 ---------- */
     var axis = axisOf(opts.question, opts.subject);
-    var axisTitle = { contact: '연락', reunion: '재회', mind: '속마음', newlove: '새로운 연애', couple: '연애 중', money: '금전·일', work: '직장·일', flow: '관계 흐름' }[axis];
+    var axisTitle = { contact: '연락', reunion: '재회', mind: '속마음', newlove: '새로운 연애', couple: '연애 중', money: '금전', work: '직장·일', flow: '관계 흐름' }[axis];
     var axisLines = [];
 
     var hasAny = function (nums) { return nums.some(function (k) { return !!byNum(cards, k); }); };
