@@ -466,7 +466,7 @@
 
 <script src="vendor/mqtt.min.js"></script>
 <script src="transport.js?v=20261218n"></script>
-<script src="hwaseon.js?v=20261218q"></script>
+<script src="hwaseon.js?v=20261218r"></script>
 <script>
 (function(){
   "use strict";
@@ -740,13 +740,13 @@
   function deckCards(){ return DECK_CARDS[state.deck] || []; }
 
   function loadDeck(key, url){
-    return fetch(url, {cache:'no-cache'})
+    return fetch(url, {cache:'no-store'})
       .then(function(r){ return r.json(); })
       .then(function(data){ DECK_CARDS[key] = (data.cards||[]).filter(function(c){ return c.available !== false && c.img; }); })
       .catch(function(){ DECK_CARDS[key] = []; });
   }
 
-  Promise.all([ loadDeck('tarot', 'cards.json'), loadDeck('hwaseon', 'hwaseon.json') ]).then(function(){
+  Promise.all([ loadDeck('tarot', 'cards.json?v=20261218r'), loadDeck('hwaseon', 'hwaseon.json?v=20261218r') ]).then(function(){
     if(!DECK_CARDS.tarot.length) toast('카드 데이터를 불러오지 못했어요');
     if(LOCKED) return;
     /* 배열법(spread·n)까지 정해진 링크 → 바로 뽑기 / 이름만 있는 링크 → 배열법 선택 화면 */
