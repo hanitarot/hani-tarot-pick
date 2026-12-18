@@ -1033,7 +1033,7 @@
           else if (byNum(cards, 48)) guide = '풍악이 붙어도 사약만큼 안 좋은 자리예요 — 미련은 정리하고 새로운 즐거움, 새 판을 찾으세요';
           else guide = cardClose(closeCard);
         } else if (cards.length === 2 && tone === 'hold') {
-          guide = '두 장 합쳐도 결론이 한쪽으로 안 서는 자리 — 본 상담에서 앞뒤 흐름으로 마저 짚는 게 나아요';
+          guide = '두 장 합쳐도 결론이 한쪽으로 안 서는 자리 — 실제 1:1 상담에서 앞뒤 흐름으로 마저 짚는 게 나아요';
         } else {
           if (biz) guide = closeGuide(closeCard, sKey, fdir);
           else if (fdir === 'no' && closeCard.verdict === '조건부' && closeCard.guide_no) guide = plain(closeCard.guide_no);

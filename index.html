@@ -108,7 +108,7 @@
   .sns-links a{color:rgba(233,226,211,.42);text-decoration:none;border-bottom:1px solid rgba(233,226,211,.12);padding-bottom:1px}
   .sns-links a:active{color:rgba(233,226,211,.72);border-bottom-color:rgba(233,226,211,.3)}
   .sns-links .dot{color:rgba(233,226,211,.18);font-size:9px}
-  .consult-lead{text-align:center;font-size:12.5px;line-height:1.7;color:var(--ivory-dim);margin:16px 2px 8px;letter-spacing:.01em}
+  .consult-lead{text-align:center;font-size:12.5px;line-height:1.7;color:var(--ivory-dim);margin:16px 2px 8px;letter-spacing:.01em;text-wrap:balance}
   .consult-note{text-align:center;font-family:var(--serif);font-size:13.5px;font-weight:500;color:var(--ivory);margin:0 0 11px;letter-spacing:.01em}
   /* 체험판 결과 — 카카오 채널 버튼 위 작은 가격표 버튼과 메뉴판 팝업 */
   .price-btn{padding:11px 14px;font-size:12.5px;letter-spacing:.04em;margin:0 0 8px}
@@ -387,9 +387,9 @@
       <p class="extra-lead" id="extra-lead">조건부 카드가 나와 결론이 갈렸어요 — 흐름 확인을 위해 1장을 더 뽑아 주세요</p>
       <button class="btn accent extra-btn" id="btn-extra" type="button">흐름 확인용 1장 더 뽑기</button>
     </div>
-    <!-- 체험판 → 본 상담 유도 -->
+    <!-- 체험판 → 1:1 상담 유도 -->
     <div id="consult-box" hidden>
-      <p class="consult-lead" id="consult-lead">이 리딩은 큰 방향만 짚은 거예요, 앞으로의 구체적인 흐름과 상대 변수, 현실적인 방향은 타로 본 상담에서 이어서 짚어드려요</p>
+      <p class="consult-lead" id="consult-lead">이 리딩은 큰 방향만 짚은 거예요, 앞으로의 구체적인 흐름과 상대 변수, 현실적인 방향은 실제 1:1 타로 상담에서 이어서 짚어드려요</p>
       <p class="consult-note" id="consult-note">카드 한 장의 의미와 실제 상담은 달라요</p>
       <button class="btn ghost price-btn" id="btn-price" type="button">상담 가격표 보기</button>
       <a class="btn accent consult-btn" id="btn-consult" href="http://pf.kakao.com/_HuttG" target="_blank" rel="noopener noreferrer">카카오톡 채널 상담하기</a>
@@ -450,7 +450,7 @@
 
 <script src="vendor/mqtt.min.js"></script>
 <script src="transport.js?v=20261218n"></script>
-<script src="hwaseon.js?v=20261218m"></script>
+<script src="hwaseon.js?v=20261218o"></script>
 <script>
 (function(){
   "use strict";
@@ -1434,7 +1434,7 @@
     return '\u2018종합\u2019 흐름으로 읽었어요';
   }
 
-  /* 본 상담 유도 한 줄 — 지금 주제에 맞춰 '상담에서 뭘 더 짚어 주는지'를 구체적으로 */
+  /* 1:1 상담 유도 한 줄 — 지금 주제에 맞춰 '상담에서 뭘 더 짚어 주는지'를 구체적으로 */
   function consultLead(){
     var key = 'all';
     if(window.HWASEON && HWASEON.resolveSubject){
@@ -1451,24 +1451,27 @@
       }catch(e){}
     }
     if(tone === 'no'){
+      /* 금전·직장은 연애 뉘앙스('풀릴 여지·정리')를 쓰지 않고 흐름에 맞는 말로 따로 짚는다 */
+      if(key === 'money') return '이 리딩은 큰 방향만 짚은 거예요, 새는 지점과 돈 흐름이 트일 기준은 실제 1:1 타로 상담에서 이어서 짚어드려요';
+      if(key === 'work')  return '이 리딩은 큰 방향만 짚은 거예요, 막힌 지점과 다음 선택 기준은 실제 1:1 타로 상담에서 이어서 짚어드려요';
       /* 사약·문전박대·자객·부러진 비녀·칼부림 — 단호한 NO 카드일 때는 '풀릴 여지'를 다시 보자고 하지 않는다 */
       if(strong){
-        return '이 리딩은 큰 방향만 짚은 거예요, 왜 이 흐름이 닫혔는지, 지금 정리하고 다음 방향으로 넘어갈 기준을 짚어보고 싶다면 타로 본 상담에서 이어서 짚어드려요';
+        return '이 리딩은 큰 방향만 짚은 거예요, 왜 이 흐름이 닫혔는지, 지금 정리하고 다음 방향으로 넘어갈 기준을 짚어보고 싶다면 실제 1:1 타로 상담에서 이어서 짚어드려요';
       }
-      return '이 리딩은 큰 방향만 짚은 거예요, 지금 흐름이 왜 막혔는지, 풀릴 여지가 있는지 아니면 정리하는 쪽이 나을지 내 상황에 맞춰 타로 본 상담에서 이어서 짚어드려요';
+      return '이 리딩은 큰 방향만 짚은 거예요, 지금 흐름이 왜 막혔는지, 풀릴 여지가 있는지 아니면 정리하는 쪽이 나을지 내 상황에 맞춰 실제 1:1 타로 상담에서 이어서 짚어드려요';
     }
     var open = {
-      all:     '이 리딩은 큰 방향만 짚은 거예요, 앞으로의 구체적인 흐름과 상대 변수, 현실적인 방향은 타로 본 상담에서 이어서 짚어드려요',
-      contact: '이 리딩은 큰 방향만 짚은 거예요, 연락이 닿는 구체적인 흐름과 상대 변수, 현실적인 방향은 타로 본 상담에서 이어서 짚어드려요',
-      reunion: '이 리딩은 큰 방향만 짚은 거예요, 재회로 가는 구체적인 흐름과 상대 변수, 현실적인 방향은 타로 본 상담에서 이어서 짚어드려요',
-      mind:    '이 리딩은 큰 방향만 짚은 거예요, 상대의 진짜 속마음과 움직이는 흐름, 현실적인 방향은 타로 본 상담에서 이어서 짚어드려요',
-      newlove: '이 리딩은 큰 방향만 짚은 거예요, 새 인연이 들어오는 구체적인 흐름과 현실적인 방향은 타로 본 상담에서 이어서 짚어드려요',
-      couple:  '이 리딩은 큰 방향만 짚은 거예요, 관계가 풀리는 구체적인 흐름과 걸리는 지점, 현실적인 방향은 타로 본 상담에서 이어서 짚어드려요',
-      money:   '이 리딩은 큰 방향만 짚은 거예요, 돈이 들어오는 구체적인 흐름과 현실적인 방향은 타로 본 상담에서 이어서 짚어드려요',
-      work:    '이 리딩은 큰 방향만 짚은 거예요, 일이 풀리는 구체적인 흐름과 현실적인 방향은 타로 본 상담에서 이어서 짚어드려요'
+      all:     '이 리딩은 큰 방향만 짚은 거예요, 앞으로의 구체적인 흐름과 상대 변수, 현실적인 방향은 실제 1:1 타로 상담에서 이어서 짚어드려요',
+      contact: '이 리딩은 큰 방향만 짚은 거예요, 연락이 닿는 구체적인 흐름과 상대 변수, 현실적인 방향은 실제 1:1 타로 상담에서 이어서 짚어드려요',
+      reunion: '이 리딩은 큰 방향만 짚은 거예요, 재회로 가는 구체적인 흐름과 상대 변수, 현실적인 방향은 실제 1:1 타로 상담에서 이어서 짚어드려요',
+      mind:    '이 리딩은 큰 방향만 짚은 거예요, 상대의 진짜 속마음과 움직이는 흐름, 현실적인 방향은 실제 1:1 타로 상담에서 이어서 짚어드려요',
+      newlove: '이 리딩은 큰 방향만 짚은 거예요, 새 인연이 들어오는 구체적인 흐름과 현실적인 방향은 실제 1:1 타로 상담에서 이어서 짚어드려요',
+      couple:  '이 리딩은 큰 방향만 짚은 거예요, 관계가 풀리는 구체적인 흐름과 걸리는 지점, 현실적인 방향은 실제 1:1 타로 상담에서 이어서 짚어드려요',
+      money:   '이 리딩은 큰 방향만 짚은 거예요, 돈이 들어오는 구체적인 흐름과 현실적인 방향은 실제 1:1 타로 상담에서 이어서 짚어드려요',
+      work:    '이 리딩은 큰 방향만 짚은 거예요, 일이 풀리는 구체적인 흐름과 현실적인 방향은 실제 1:1 타로 상담에서 이어서 짚어드려요'
     };
     if(tone === 'yes') return open[key] || open.all;
-    return '이 리딩은 큰 방향만 짚은 거예요, 흐름이 어느 쪽으로 갈리는지와 상대 변수, 현실적인 방향은 타로 본 상담에서 이어서 짚어드려요';
+    return '이 리딩은 큰 방향만 짚은 거예요, 흐름이 어느 쪽으로 갈리는지와 상대 변수, 현실적인 방향은 실제 1:1 타로 상담에서 이어서 짚어드려요';
   }
 
   /* 상세 해석 — 체험판에서는 바로 보여주고, 상담 링크(?t=)에서는 내담자 화면에 띄우지 않는다
