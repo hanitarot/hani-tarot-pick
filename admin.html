@@ -380,7 +380,7 @@
 <div class="toast" id="toast"></div>
 
 <script src="vendor/mqtt.min.js"></script>
-<script src="transport.js"></script>
+<script src="transport.js?v=20261218n"></script>
 <script src="hwaseon.js?v=20261218m"></script>
 <script>
 (function(){
@@ -825,7 +825,7 @@
   }
 
   /* ---------- 실시간 수신 (공개 MQTT · WSS) ---------- */
-  /* transport.js 가 등록된 브로커(emqx·mosquitto·hivemq)를 모두 동시에 듣는다.
+  /* transport.js 가 등록된 브로커(eclipse·emqx·mosquitto·hivemq)를 모두 동시에 듣는다.
      발행이 어느 브로커로 가도 받는다. */
   var rt = null;               // 현재 구독
   var rtTopic = '';            // 구독 중인 토픽
@@ -864,10 +864,11 @@
     setStatus('접속 중', 'wait');
     rt = HANITRANSPORT.subscribe(topic, function(text, sec){
       ingest(messageId(text, sec), text, sec, 'private');
-    }, function(state, broker){
+    }, function(state, info){
+      /* transport.js 가 브로커 4곳의 상태를 모아 넘긴 집계 상태 — 1곳 이상 붙어 있으면 'on' */
       if(state === 'on') setStatus('실시간 수신 중', 'on');
       else if(state === 'wait') setStatus('재연결 중', 'wait');
-      else setStatus('일부 브로커 끊김', 'err');
+      else setStatus('연결 끊김', 'err');
     });
   }
 
@@ -899,10 +900,16 @@
     });
   }
   function pollNow(){ if(rtTopic !== topic) connect(); }   // 토픽이 바뀌었으면 다시 붙는다
+  function kickAll(){
+    try{ if(rt && rt.kick) rt.kick(); }catch(e){}
+    try{ if(rtTrial && rtTrial.kick) rtTrial.kick(); }catch(e){}
+  }
   function wake(){
     if(document.hidden) return;
     if(rtTopic !== topic) connect();
     connectTrial();
+    /* iPhone 홈 화면 PWA는 앱 전환·잠금 때 iOS가 WebSocket을 멈춘다 — 복귀하면 끊긴 소켓을 즉시 다시 붙인다 */
+    kickAll();
   }
   function setStatus(text, kind){
     el('statusText').textContent = text;

@@ -75,19 +75,52 @@
     });
   }
 
-  /* 구독 — 모든 브로커를 동시에 듣는다 */
+  /* 구독 — 모든 브로커를 동시에 듣는다.
+     브로커별 상태('wait' | 'on' | 'err')를 모아 집계한 상태만 onState 로 넘긴다.
+       연결된 브로커가 1개 이상 → 'on' (다른 브로커가 끊기거나 막혀도 수신은 되므로 유지)
+       연결된 브로커가 0개이고 접속·재연결 중인 브로커가 있음 → 'wait'
+       등록된 브로커가 모두 끊김 → 'err' */
   function subscribe(topic, onText, onState) {
-    if (!window.mqtt) { if (onState) onState('err'); return null; }
+    if (!window.mqtt) {
+      if (onState) onState('err', { connected: 0, total: BROKERS.length, names: [], pending: 0 });
+      return null;
+    }
     var t = topicOf(topic);
+    var states = {};        // name -> 'wait' | 'on' | 'err'
+    var attempting = {};    // 지금 접속을 시도 중인지(중복 connect 로 소켓이 겹치지 않게)
+    var closed = false;
+    var lastKey = '';
+    BROKERS.forEach(function (b) { states[b.name] = 'wait'; attempting[b.name] = true; });
+
+    function emit() {
+      if (closed || !onState) return;
+      var names = [], pending = 0;
+      BROKERS.forEach(function (b) {
+        if (states[b.name] === 'on') names.push(b.name);
+        else if (states[b.name] === 'wait') pending++;
+      });
+      var kind = names.length ? 'on' : (pending ? 'wait' : 'err');
+      var key = kind + '|' + names.length;
+      if (key === lastKey) return;
+      lastKey = key;
+      onState(kind, { connected: names.length, total: BROKERS.length, names: names });
+    }
+    function set(name, state) {
+      if (closed || states[name] === state) return;
+      states[name] = state;
+      emit();
+    }
+
     var clients = BROKERS.map(function (b) {
       var c = connectOne(b);
       c.on('connect', function () {
+        attempting[b.name] = false;
         c.subscribe(t, { qos: 1 });
-        if (onState) onState('on', b.name);
+        set(b.name, 'on');
       });
-      c.on('reconnect', function () { if (onState) onState('wait', b.name); });
-      c.on('error', function () { if (onState) onState('err', b.name); });
-      c.on('close', function () { if (onState) onState('err', b.name); });
+      c.on('reconnect', function () { attempting[b.name] = true; set(b.name, 'wait'); });
+      c.on('error', function () { attempting[b.name] = false; set(b.name, 'err'); });
+      c.on('close', function () { attempting[b.name] = false; set(b.name, 'err'); });
       c.on('message', function (topicIn, payload) {
         if (topicIn !== t) return;
         onText(payload.toString(), Math.floor(Date.now() / 1000));
@@ -95,7 +128,20 @@
       return c;
     });
     return {
-      close: function () { clients.forEach(function (c) { try { c.end(true); } catch (e) {} }); }
+      close: function () {
+        closed = true;
+        clients.forEach(function (c) { try { c.end(true); } catch (e) {} });
+      },
+      /* 화면 복귀(특히 iPhone 홈 화면 PWA) 때 끊겼거나 재연결을 기다리는 브로커만 지금 바로 다시 붙인다 */
+      kick: function () {
+        if (closed) return;
+        BROKERS.forEach(function (b, i) {
+          var c = clients[i];
+          if (!c || c.connected || attempting[b.name]) return;
+          attempting[b.name] = true;
+          try { c.reconnect(); } catch (e) { attempting[b.name] = false; }
+        });
+      }
     };
   }
 
