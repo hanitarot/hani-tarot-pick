@@ -1796,8 +1796,9 @@
 <script>
 (function(){
   "use strict";
-  var NS = 'hanitarot-pick';
-  var API = 'https://abacus.jasoncameron.dev/hit/' + NS + '/';
+  /* 카운터: countapi.mileshilliard.com (무료·무인증·CORS). 키 하나가 카운터 하나다. */
+  var API = 'https://countapi.mileshilliard.com/api/v1/hit/';
+  var PREFIX = 'hanitarot-pick-';
 
   /* 한국 시간(Asia/Seoul) 기준 오늘 날짜 YYYY-MM-DD */
   function kstDay(){
@@ -1833,11 +1834,13 @@
 
   function hit(key, done){
     var url = API + encodeURIComponent(key) + '?t=' + Date.now();
+    var ctl = (typeof AbortController === 'function') ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function(){ try{ ctl.abort(); }catch(e){} }, 8000) : null;
+    function clear(){ if(timer){ clearTimeout(timer); timer = null; } }
     try{
-      fetch(url, {mode:'cors', cache:'no-store', credentials:'omit', keepalive:true}).then(done, function(){});
-    }catch(e){
-      try{ var img = new Image(); img.src = url; img.onload = done; }catch(e2){}
-    }
+      fetch(url, {mode:'cors', cache:'no-store', credentials:'omit', keepalive:true, signal: ctl ? ctl.signal : undefined})
+        .then(function(r){ clear(); if(r && r.ok) done(); }, function(){ clear(); });
+    }catch(e){ clear(); }
   }
 
   function count(key, k, sweep){
@@ -1848,8 +1851,8 @@
 
   try{
     var day = kstDay();
-    count('day-' + day, 'hv_day_' + day, true);
-    count('all', 'hv_all_v1', false);
+    count(PREFIX + 'day-' + day, 'hv_day_' + day, true);
+    count(PREFIX + 'all', 'hv_all_v1', false);
   }catch(e){}
 })();
 </script>

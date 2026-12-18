@@ -1277,8 +1277,14 @@
 <script>
 (function(){
   "use strict";
-  var NS = 'hanitarot-pick';
-  var API = 'https://abacus.jasoncameron.dev/get/' + NS + '/';
+  /* 카운터: countapi.mileshilliard.com (무료·무인증·CORS). 키 하나가 카운터 하나다. */
+  var API = 'https://countapi.mileshilliard.com/api/v1/get/';
+  var PREFIX = 'hanitarot-pick-';
+  /* 2026-12-18 교체 전 기존 카운터(abacus)의 마지막 값. 새 카운터가 0부터 시작하므로 이어서 표시한다.
+     누적은 항상 더하고, 오늘(투데이)은 교체한 날 하루만 더한다. */
+  var BASE_TOTAL = 248;
+  var BASE_DAY = { '2026-12-18': 233 };
+  var CACHE_KEY = 'hv_admin_visits_v1';
   var box = document.getElementById('visits');
   var eToday = document.getElementById('vToday');
   var eTotal = document.getElementById('vTotal');
@@ -1297,8 +1303,10 @@
 
   function fmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 
-  function read(key){
-    return fetch(API + encodeURIComponent(key) + '?t=' + Date.now(), {mode:'cors', cache:'no-store', credentials:'omit'})
+  function readKey(key){
+    var ctl = (typeof AbortController === 'function') ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function(){ try{ ctl.abort(); }catch(e){} }, 8000) : null;
+    return fetch(API + encodeURIComponent(key) + '?t=' + Date.now(), {mode:'cors', cache:'no-store', credentials:'omit', signal: ctl ? ctl.signal : undefined})
       .then(function(r){
         if(r.status === 404) return 0;            /* 아직 아무도 안 온 카운터 */
         if(!r.ok) throw new Error('HTTP ' + r.status);
@@ -1306,9 +1314,30 @@
       })
       .then(function(j){
         var n = (j && typeof j === 'object') ? j.value : j;
+        if(typeof n === 'string' && n.trim() !== '') n = Number(n);
         if(typeof n !== 'number' || !isFinite(n)) throw new Error('bad payload');
         return n;
-      });
+      })
+      .then(function(n){ if(timer){ clearTimeout(timer); timer = null; } return n; },
+            function(e){ if(timer){ clearTimeout(timer); timer = null; } throw e; });
+  }
+
+  /* 마지막으로 성공한 표시값 — 잠깐 끊겨도 숫자가 꺼지지 않게 */
+  var last = null;
+  try{
+    var c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+    if(c && typeof c === 'object') last = c;
+  }catch(e){ last = null; }
+  var shownToday = null, shownTotal = null;
+  if(last){
+    if(last.day === kstDay() && typeof last.today === 'number'){ shownToday = last.today; eToday.textContent = fmt(shownToday); }
+    if(typeof last.total === 'number'){ shownTotal = last.total; eTotal.textContent = fmt(shownTotal); }
+  }
+  function saveCache(day, today, total){
+    try{
+      last = {day: day, today: today, total: total};
+      localStorage.setItem(CACHE_KEY, JSON.stringify(last));
+    }catch(e){}
   }
 
   var busy = false;
@@ -1319,15 +1348,20 @@
     var day = kstDay();
     eDate.textContent = day.slice(5).replace('-', '/') + ' 기준';
     Promise.all([
-      read('day-' + day).catch(function(){ return null; }),
-      read('all').catch(function(){ return null; })
+      readKey(PREFIX + 'day-' + day).catch(function(){ return null; }),
+      readKey(PREFIX + 'all').catch(function(){ return null; })
     ]).then(function(v){
-      var t = v[0], a = v[1];
-      if(t !== null) eToday.textContent = fmt(t);
-      if(a !== null) eTotal.textContent = fmt(a);
+      var rawToday = v[0], rawAll = v[1];
+      var t = (rawToday !== null) ? rawToday + (BASE_DAY[day] || 0) : null;
+      var a = (rawAll !== null) ? rawAll + BASE_TOTAL : null;
+      if(t !== null){ shownToday = t; eToday.textContent = fmt(t); }
+      else if(shownToday !== null){ eToday.textContent = fmt(shownToday); }   /* 캐시된 마지막 값 유지 */
+      if(a !== null){ shownTotal = a; eTotal.textContent = fmt(a); }
+      else if(shownTotal !== null){ eTotal.textContent = fmt(shownTotal); }
       var bad = (t === null || a === null);
       box.classList.toggle('err', bad);
       box.title = bad ? '방문 수를 불러오지 못했어요. ↻ 를 눌러 다시 시도해 주세요.' : '오늘·누적 방문자 수 (자동 새로고침 1분)';
+      if(!bad) saveCache(day, t, a);
     }).catch(function(){}).then(function(){
       busy = false;
       btn.classList.remove('busy');
