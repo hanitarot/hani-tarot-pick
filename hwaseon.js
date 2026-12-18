@@ -35,12 +35,12 @@
 
   /* NO 카드의 감정 잔존 — 판정은 닫힘이지만 감정이 0이라는 뜻은 아니다 (판독 규칙 v2 §1) */
   var QUALITY_NO = {
-    2: '가뭄 — 챙길 여력 고갈이지 무관심·애정 0은 아니에요',
+    2: '가뭄 — 챙길 여력 고갈이지 무관심하거나 애정이 없는 건 아니에요',
     3: '가위눌림 — 거절에 대한 두려움이지 마음이 없는 게 아니에요',
     6: '깨진 거울 — 질문자의 자기 평가 저하이지 상대의 평가가 아니에요',
     11: '망부석 — 과거에 굳은 고착이지 진심이 없는 게 아니에요',
     32: '아지랑이 — 확인되지 않은 추측이지, 상대 마음이 식었다는 단정은 아니에요',
-    21: '사랑방 — 관심의 이동이지 지난 정이 0이 된 건 아니에요',
+    21: '사랑방 — 관심의 이동이지 지난 정이 완전히 식은 건 아니에요',
     9: '누에고치 — 스스로 닫고 정리하는 것이지 포기는 아니에요',
     24: '상사화 — 시기·생활 구조가 어긋난 것이지 마음이 없는 게 아니에요',
     13: '문전박대 — 명시적 거절은 확정이지만, 상대 감정까지 사라졌다는 뜻은 아니에요',
@@ -522,7 +522,7 @@
     if (has(STRONG_NO, cards.length ? cards[0].num : -1) || cards.some(function (c) { return has(STRONG_NO, c.num); })) cautions.push('강한 NO(사약·문전박대·자객·부러진 비녀·칼부림)도 차단·잠적·소송이 실제 있었다는 확인 사실이 있을 때만 그 행동으로 특정해요');
     cautions.push(bizAxis
       ? 'YES/NO 판정은 질문한 현실 사건·결과의 방향이에요 — 조건·금액·계약처럼 확인 가능한 결과와 다른 축으로 읽어요'
-      : 'YES/NO 판정은 질문한 현실 사건·결과의 방향이에요 — 관계의 질·감정의 크기·진심과는 다른 축이라 YES라고 상대가 진심인 것도, NO라고 감정이 0인 것도 아니에요');
+      : 'YES/NO 판정은 질문한 현실 사건·결과의 방향이에요 — 관계의 질·감정의 크기·진심과는 다른 축이라 YES라고 상대가 진심인 것도, NO라고 감정이 아예 없는 것도 아니에요');
     cautions.push(bizAxis
       ? '화선 오라클은 보조덱 — 축별은 타로로 보고, 여기서는 일·돈의 흐름만 잡아요, 건강·가족·임신·이사·소송은 참고 신호로만 쓰고 최종 판단은 전문가·전문 기관 영역이에요'
       : '화선 오라클은 보조덱 — 축별은 타로로 보고, 여기서는 관계 흐름만 잡아요, 건강·가족·임신·이사·소송은 참고 신호로만 쓰고 최종 판단은 전문가·전문 기관 영역이에요');
@@ -770,7 +770,7 @@
   var BIZ_TIP = { money: '들어오고 나가는 돈부터 정리하고, 큰 지출은 미루세요',
                   work: '조건과 대우부터 확인하고, 말로 정해 두세요' };
   var BIZ_TIP_NO = { money: '지금은 빠져나가는 돈을 지켜야 하는 시기예요 — 뺏기지 않게 조심하세요',
-                     work: '지금은 새 일을 벌이지 말고, 하던 자리를 지키는 쪽으로 두세요' };
+                     work: '지금은 새 일을 벌이지 말고, 지금 맡은 일부터 지키세요' };
   var BIZ_TIP_MIX = { money: '작은 돈부터 어떻게 굴릴지 정해 두고, 나가는 돈은 막아 가며 지켜 보세요',
                       work: '한쪽으로 결론 내리기 전에, 지금 자리에서 지킬 것과 바꿀 것부터 정리해 보세요' };
   function closeGuide(c, sKey, dir) {
@@ -1070,11 +1070,11 @@
             var base50 = trialSay(closeCard, sKey);
             var yOther = (o0.c.num === 50) ? a.cards[1] : o0;
             var yoc = yOther.c;
-            if (yoc.num === 48 && !biz) why = base50 + ' — 웃음이나 즐거움으로 덮어 넘길 자리가 아니에요';
-            else if (yOther.voided) why = base50 + ' — ' + yoc.name + ' 쪽 좋은 기색도 사약에 밀려 무효예요';
+            if (yoc.num === 48 && !biz) why = base50 + '. 웃음이나 즐거움으로 덮어 넘길 자리가 아니에요';
+            else if (yOther.voided) why = base50 + '. ' + yoc.name + ' 쪽 좋은 기색도 사약에 밀려 무효예요';
             else {
               var yt = trialSay(yoc, sKey);
-              why = base50 + ' — 거기에 ' + yoc.name + '까지 붙어 ' + yt;
+              why = base50 + '. 거기에 ' + yoc.name + '까지 붙어 ' + yt;
             }
           } else {
           /* 두 장 방향이 갈리면 '거기에 …까지 붙어'로 덧붙이지 않고,
@@ -1085,7 +1085,7 @@
             var misc = (closeCard === c0) ? a.cards[1].c : c0;
             var flowRead = trialSay(closeCard, sKey) || why;
             var miscRead = trialSay(misc, sKey);
-            why = flowRead + ' — 다만 ' + misc.name + ' 쪽 기색도 섞여 있어요, ' + miscRead;
+            why = flowRead + '. 다만 ' + misc.name + ' 쪽 기색도 섞여 있어요. ' + miscRead;
           } else {
             var attach = '거기에 ' + a.cards[1].c.name + '까지 붙어 ' + comb;
             /* 첫 카드의 조건부 판정이 곧 이유일 때는 말을 되풀이하지 않는다.
@@ -1094,10 +1094,10 @@
               why = attach;
               if (fdir === 'no' || fdir === 'hold') {
                 var rbSay = trialSay(a.cards[1].c, sKey);
-                if (rbSay) why = attach + ' — ' + rbSay;
+                if (rbSay) why = attach + '. ' + rbSay;
               }
             } else {
-              why = why ? why + ' — ' + attach : attach;
+              why = why ? why + '. ' + attach : attach;
             }
           }
           }
@@ -1108,24 +1108,24 @@
         if (yak0) {
           /* 사약 조언 — 옥새가 없으면 무효화된 YES 카드의 조언은 쓰지 않는다.
              사약 + 풍악은 웃음으로 넘길 자리가 아니라 미련을 접고 새 즐거움·새 판을 찾으라는 쪽으로 나간다 */
-          if (byNum(cards, 48) && !biz) guide = '풍악이 붙어도 사약만큼 안 좋은 자리예요 — 미련은 정리하고 새로운 즐거움, 새 판을 찾으세요';
+          if (byNum(cards, 48) && !biz) guide = '풍악이 붙어도 사약만큼 안 좋은 자리예요. 미련은 정리하고 새로운 즐거움, 새 판을 찾으세요';
           else guide = trialTip(closeCard, sKey, 'no');
         } else if (cards.length === 2 && tone === 'hold') {
-          guide = '두 장 모두 방향이 한쪽으로 안 서요 — 실제 1:1 상담에서 앞뒤 흐름으로 마저 짚어 보세요';
+          guide = '두 장 모두 방향이 한쪽으로 안 서요. 실제 1:1 상담에서 앞뒤 흐름으로 마저 짚어 보세요';
         } else {
           guide = trialTip(closeCard, sKey, fdir);
           var w = otherO ? plain(otherO.c.warn || '') : '';
           if (biz && BIZ_BAN.test(w)) w = '';
           if (w && fdir !== 'hold') {
-            guide += ', 다만 ' + w + (fdir === 'yes'
+            guide += '. 다만 ' + w + (fdir === 'yes'
               ? '이 보이면 그 부분만 유의하고 원하는 방향은 놓지 말고 밀고 나가세요'
               : '이 보이면 거기 기대지 말고 한 번 더 확인하세요');
           }
         }
         /* 조언 앞머리가 둘째 줄에서 이미 한 말이면, 카드 문장을 되풀이하지 않는다 */
-        if (guide.indexOf(' — ') > 0) {
-          var gHead = guide.split(' — ')[0];
-          if (gHead.length > 6 && why && why.indexOf(gHead) >= 0) guide = guide.slice(gHead.length + 3);
+        if (guide.indexOf('. ') > 0) {
+          var gHead = guide.split('. ')[0];
+          if (gHead.length > 6 && why && why.indexOf(gHead) >= 0) guide = guide.slice(gHead.length + 2);
         }
         if (guide) lines.push({ t: guide });
         /* 문장이 두 줄로 겹치지 않게 한 번만 쓴다 */
