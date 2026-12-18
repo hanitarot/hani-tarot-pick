@@ -1066,19 +1066,16 @@
         /* ② 그렇게 읽히는 이유 — 카드×주제의 직접 리딩 문장(1장) + 붙은 카드의 자리(2장) */
         var why = trialSay(c0, sKey);
         if (cards.length === 2) {
+          var c1c = a.cards[1].c;
           if (yak0) {
             var base50 = trialSay(closeCard, sKey);
             var yOther = (o0.c.num === 50) ? a.cards[1] : o0;
             var yoc = yOther.c;
-            if (yoc.num === 48 && !biz) why = base50 + '. 웃음이나 즐거움으로 덮어 넘길 자리가 아니에요';
+            if (yoc.num === 48 && !biz) why = base50 + '. 풍악이 함께 나와도 웃음이나 즐거움으로 덮어 넘길 자리가 아니에요';
             else if (yOther.voided) why = base50 + '. ' + yoc.name + ' 쪽 좋은 기색도 사약에 밀려 무효예요';
-            else {
-              var yt = trialSay(yoc, sKey);
-              why = base50 + '. 거기에 ' + yoc.name + '까지 붙어 ' + yt;
-            }
+            else why = base50 + '. ' + yoc.name + ' 쪽 기색이 함께 나와도 결과를 뒤집지 못해요';
           } else {
-          /* 두 장 방향이 갈리면 '거기에 …까지 붙어'로 덧붙이지 않고,
-             결론 쪽 카드 문장을 앞에 두고 반대 카드 기색만 섞여 있다고 이어 준다 */
+          /* 두 장 방향이 갈리면 결론 쪽 카드 문장을 앞에 두고 반대 카드 기색만 섞여 있다고 이어 준다 */
           var d0 = cardDir(o0), d1 = cardDir(a.cards[1]);
           var clash = !o0.branch && !a.cards[1].branch && d0 !== 'hold' && d1 !== 'hold' && d0 !== d1;
           if (clash) {
@@ -1086,19 +1083,18 @@
             var flowRead = trialSay(closeCard, sKey) || why;
             var miscRead = trialSay(misc, sKey);
             why = flowRead + '. 다만 ' + misc.name + ' 쪽 기색도 섞여 있어요. ' + miscRead;
-          } else {
-            var attach = '거기에 ' + a.cards[1].c.name + '까지 붙어 ' + comb;
-            /* 첫 카드의 조건부 판정이 곧 이유일 때는 말을 되풀이하지 않는다.
-               다만 닫힌 쪽으로 확정되면 왜 막히는지 붙인 카드 문장을 덧붙인다 */
-            if (o0.branch) {
-              why = attach;
-              if (fdir === 'no' || fdir === 'hold') {
-                var rbSay = trialSay(a.cards[1].c, sKey);
-                if (rbSay) why = attach + '. ' + rbSay;
-              }
+          } else if (o0.branch) {
+            if (fdir === 'hold') {
+              /* 방향이 서로 엇갈려 결론이 안 설 때 — 첫 카드 기운과 옆 카드 기색을 나란히 둔다 */
+              why = trialSay(c0, sKey) + '. 다만 ' + c1c.name + ' 쪽 기색도 섞여 있어요. ' + trialSay(c1c, sKey);
             } else {
-              why = why ? why + '. ' + attach : attach;
+              /* 방향을 정한 두 번째 카드의 문장을 앞에 두고, 조건부 카드가 어느 쪽으로 기우는지 겹쳐 준다
+                 ('거기에 OO까지 붙어'로 이으면 주어가 바뀌어 읽히지 않는다) */
+              why = trialSay(c1c, sKey) + '. 여기에 ' + c0.name + '까지 겹쳐 ' + comb;
             }
+          } else {
+            var attach = '여기에 ' + c1c.name + '까지 겹쳐 ' + comb;
+            why = why ? why + '. ' + attach : attach;
           }
           }
         }
@@ -1111,7 +1107,10 @@
           if (byNum(cards, 48) && !biz) guide = '풍악이 붙어도 사약만큼 안 좋은 자리예요. 미련은 정리하고 새로운 즐거움, 새 판을 찾으세요';
           else guide = trialTip(closeCard, sKey, 'no');
         } else if (cards.length === 2 && tone === 'hold') {
-          guide = '두 장 모두 방향이 한쪽으로 안 서요. 실제 1:1 상담에서 앞뒤 흐름으로 마저 짚어 보세요';
+          var bothHold = (o0.c.verdict === '조건부' && a.cards[1].c.verdict === '조건부');
+          guide = bothHold
+            ? '두 장 모두 조건부라 방향이 아직 안 정해졌어요. 실제 1:1 상담에서 앞뒤 흐름으로 마저 짚어 보세요'
+            : '두 장의 방향이 엇갈려 결론이 한쪽으로 안 서요. 실제 1:1 상담에서 앞뒤 흐름으로 마저 짚어 보세요';
         } else {
           guide = trialTip(closeCard, sKey, fdir);
           var w = otherO ? plain(otherO.c.warn || '') : '';
