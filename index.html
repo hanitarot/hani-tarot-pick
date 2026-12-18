@@ -6,6 +6,17 @@
 <meta name="theme-color" content="#0b0c0e">
 <meta name="color-scheme" content="dark">
 <meta name="description" content="HANITARoT 시그니처 타로 카드 뽑기">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hanitarot.github.io/hani-tarot-pick/">
+<meta property="og:title" content="HANITAROT · 화선 오라클 체험판">
+<meta property="og:description" content="생각하는 질문을 속으로 되뇌이며 카드를 뽑아 보세요">
+<meta property="og:image" content="https://hanitarot.github.io/hani-tarot-pick/og-logo.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="HANITAROT · 화선 오라클 체험판">
+<meta name="twitter:description" content="생각하는 질문을 속으로 되뇌이며 카드를 뽑아 보세요">
+<meta name="twitter:image" content="https://hanitarot.github.io/hani-tarot-pick/og-logo.jpg">
 <title>HANITARoT · 카드 뽑기</title>
 <link rel="icon" href="cards/back.jpg">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -55,8 +66,11 @@
   .screen.active{display:block}
   @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
-  .lead{font-family:var(--serif);font-weight:400;font-size:17px;line-height:1.75;color:var(--ivory);margin:6px 0 26px;text-align:center;letter-spacing:.005em}
+  .lead{font-family:var(--serif);font-weight:400;font-size:17px;line-height:1.75;color:var(--ivory);margin:6px 0 14px;text-align:center;letter-spacing:.005em}
   .lead small{display:block;margin-top:10px;font-family:var(--sans);font-size:12px;color:var(--ivory-faint);letter-spacing:.02em}
+  .echo-line{font-family:var(--serif);font-size:13px;line-height:1.7;color:rgba(233,226,211,.72);text-align:center;letter-spacing:.02em;margin:0 0 24px}
+  .echo-line::before,.echo-line::after{content:"";display:inline-block;width:18px;height:1px;vertical-align:middle;background:rgba(203,186,141,.45);margin:0 9px}
+  .draw-echo{font-family:var(--serif);font-size:11.5px;line-height:1.6;color:rgba(233,226,211,.6);letter-spacing:.02em;margin:0 0 10px}
 
   .field{margin-bottom:18px}
   .field > label{display:block;font-size:11.5px;font-weight:500;letter-spacing:.09em;color:var(--ivory-faint);margin-bottom:8px}
@@ -310,6 +324,7 @@
       <span id="lead-title">마음속 질문을 떠올려 주세요</span>
       <small id="lead-note">뽑은 카드는 상담사에게 전달됩니다</small>
     </p>
+    <p class="echo-line" id="echo-line">생각하는 질문을 속으로 되뇌이며 뽑아 보세요</p>
     <div class="field" id="f-name">
       <label>이름 <span>· 선택</span></label>
       <input type="text" id="in-name" placeholder="이름 또는 닉네임" autocomplete="off" maxlength="24">
@@ -351,6 +366,7 @@
       <div class="greet" id="greet">마음이 가는 카드를 골라주세요</div>
       <div class="counter"><b id="c-now">0</b>/<span id="c-total">3</span></div>
     </div>
+    <div class="draw-echo" id="draw-echo">생각하는 질문을 되뇌이며 뽑으세요</div>
     <div class="question" id="q-line" hidden></div>
     <div class="spread-outer">
       <div class="spread-wrap" id="spreadWrap"><div class="spread" id="spread"></div></div>
@@ -384,12 +400,12 @@
     <section class="hw-read" id="reading" hidden></section>
     <!-- 첫 카드가 조건부면 흐름 확인용 1장 추가 뽑기 -->
     <div class="extra-box" id="extra-box" hidden>
-      <p class="extra-lead" id="extra-lead">조건부 카드가 나와 결론이 갈렸어요 — 흐름 확인을 위해 1장을 더 뽑아 주세요</p>
+      <p class="extra-lead" id="extra-lead">카드 한 장만으로는 방향이 안 정해졌어요 — 흐름을 확인할 카드 1장을 더 뽑아 주세요</p>
       <button class="btn accent extra-btn" id="btn-extra" type="button">흐름 확인용 1장 더 뽑기</button>
     </div>
     <!-- 체험판 → 1:1 상담 유도 -->
     <div id="consult-box" hidden>
-      <p class="consult-lead" id="consult-lead">이 리딩은 큰 방향만 짚은 거예요, 앞으로의 구체적인 흐름과 상대 변수, 현실적인 방향은 실제 1:1 타로 상담에서 이어서 짚어드려요</p>
+      <p class="consult-lead" id="consult-lead">이 리딩은 큰 방향만 짚은 거예요, 앞으로의 구체적인 흐름과 현실적인 방향은 실제 1:1 타로 상담에서 이어서 짚어드려요</p>
       <p class="consult-note" id="consult-note">카드 한 장의 의미와 실제 상담은 달라요</p>
       <button class="btn ghost price-btn" id="btn-price" type="button">상담 가격표 보기</button>
       <a class="btn accent consult-btn" id="btn-consult" href="http://pf.kakao.com/_HuttG" target="_blank" rel="noopener noreferrer">카카오톡 채널 상담하기</a>
@@ -450,7 +466,7 @@
 
 <script src="vendor/mqtt.min.js"></script>
 <script src="transport.js?v=20261218n"></script>
-<script src="hwaseon.js?v=20261218o"></script>
+<script src="hwaseon.js?v=20261218p"></script>
 <script>
 (function(){
   "use strict";
@@ -1452,8 +1468,8 @@
     }
     if(tone === 'no'){
       /* 금전·직장은 연애 뉘앙스('풀릴 여지·정리')를 쓰지 않고 흐름에 맞는 말로 따로 짚는다 */
-      if(key === 'money') return '이 리딩은 큰 방향만 짚은 거예요, 새는 지점과 돈 흐름이 트일 기준은 실제 1:1 타로 상담에서 이어서 짚어드려요';
-      if(key === 'work')  return '이 리딩은 큰 방향만 짚은 거예요, 막힌 지점과 다음 선택 기준은 실제 1:1 타로 상담에서 이어서 짚어드려요';
+      if(key === 'money') return '이 리딩은 큰 방향만 짚은 거예요, 돈이 어디서 새는지와 다시 트일 기준은 실제 1:1 타로 상담에서 이어서 짚어드려요';
+      if(key === 'work')  return '이 리딩은 큰 방향만 짚은 거예요, 어디서 막혔는지와 다음 선택 기준은 실제 1:1 타로 상담에서 이어서 짚어드려요';
       /* 사약·문전박대·자객·부러진 비녀·칼부림 — 단호한 NO 카드일 때는 '풀릴 여지'를 다시 보자고 하지 않는다 */
       if(strong){
         return '이 리딩은 큰 방향만 짚은 거예요, 왜 이 흐름이 닫혔는지, 지금 정리하고 다음 방향으로 넘어갈 기준을 짚어보고 싶다면 실제 1:1 타로 상담에서 이어서 짚어드려요';
@@ -1470,8 +1486,18 @@
       money:   '이 리딩은 큰 방향만 짚은 거예요, 돈이 들어오는 구체적인 흐름과 현실적인 방향은 실제 1:1 타로 상담에서 이어서 짚어드려요',
       work:    '이 리딩은 큰 방향만 짚은 거예요, 일이 풀리는 구체적인 흐름과 현실적인 방향은 실제 1:1 타로 상담에서 이어서 짚어드려요'
     };
+    var hold = {
+      all:     '이 리딩은 큰 방향만 짚은 거예요, 앞으로 어느 쪽으로 기울지와 현실적인 방향은 실제 1:1 타로 상담에서 이어서 짚어드려요',
+      contact: '이 리딩은 큰 방향만 짚은 거예요, 연락이 닿을지 어느 쪽으로 기울지와 현실적인 방향은 실제 1:1 타로 상담에서 이어서 짚어드려요',
+      reunion: '이 리딩은 큰 방향만 짚은 거예요, 재회 쪽으로 기울지와 현실적인 방향은 실제 1:1 타로 상담에서 이어서 짚어드려요',
+      mind:    '이 리딩은 큰 방향만 짚은 거예요, 상대 속마음이 어느 쪽으로 기울지와 현실적인 방향은 실제 1:1 타로 상담에서 이어서 짚어드려요',
+      newlove: '이 리딩은 큰 방향만 짚은 거예요, 새 인연이 어느 쪽으로 이어질지와 현실적인 방향은 실제 1:1 타로 상담에서 이어서 짚어드려요',
+      couple:  '이 리딩은 큰 방향만 짚은 거예요, 관계가 어느 쪽으로 풀릴지와 현실적인 방향은 실제 1:1 타로 상담에서 이어서 짚어드려요',
+      money:   '이 리딩은 큰 방향만 짚은 거예요, 돈이 어느 쪽으로 흐를지와 현실적인 방향은 실제 1:1 타로 상담에서 이어서 짚어드려요',
+      work:    '이 리딩은 큰 방향만 짚은 거예요, 일이 어느 쪽으로 풀릴지와 현실적인 방향은 실제 1:1 타로 상담에서 이어서 짚어드려요'
+    };
     if(tone === 'yes') return open[key] || open.all;
-    return '이 리딩은 큰 방향만 짚은 거예요, 흐름이 어느 쪽으로 갈리는지와 상대 변수, 현실적인 방향은 실제 1:1 타로 상담에서 이어서 짚어드려요';
+    return hold[key] || hold.all;
   }
 
   /* 상세 해석 — 체험판에서는 바로 보여주고, 상담 링크(?t=)에서는 내담자 화면에 띄우지 않는다
