@@ -343,8 +343,7 @@
     <div class="field" id="f-subject" hidden>
       <label>질문 주제</label>
       <div class="chips subject" id="subjectChips">
-        <button class="chip on" data-subject="all"><b>종합</b></button>
-        <button class="chip" data-subject="contact"><b>연락운</b></button>
+        <button class="chip on" data-subject="contact"><b>연락운</b></button>
         <button class="chip" data-subject="reunion"><b>재회</b></button>
         <button class="chip" data-subject="mind"><b>속마음</b></button>
         <button class="chip" data-subject="newlove"><b>새로운 연애</b></button>
@@ -548,10 +547,19 @@
          : 'three';
   }
 
-  /* 링크의 subject 값 — 예전 love(연애/속마음) 링크는 새로운 연애로 연다 */
+  /* 링크의 subject 값 — 예전 love(연애/속마음) 링크는 새로운 연애로 연다.
+     체험판 주제 칩에서 종합(all)을 뺐으니, 값이 없거나 all이면 첫 주제(연락운)로 연다 */
+  var SUBJ_DEFAULT = 'contact';
+  var SUBJ_KEYS = { contact:1, reunion:1, mind:1, newlove:1, couple:1, money:1, work:1 };
   function subjParam(v){
-    v = (v || '').trim() || 'all';
-    return v === 'love' ? 'newlove' : v;
+    v = (v || '').trim();
+    if(v === 'love') v = 'newlove';
+    return SUBJ_KEYS[v] ? v : SUBJ_DEFAULT;
+  }
+  function subjExplicit(v){
+    v = (v || '').trim();
+    if(v === 'love') v = 'newlove';
+    return !!SUBJ_KEYS[v];
   }
 
   var state = {
@@ -560,6 +568,7 @@
     topic: (qs('t') || '').trim(),
     deck: deckParam(),   // 고른 덱 키(tarot · hwaseon)
     subject: subjParam(qs('subject')),   // 질문 주제(화선 간단 리딩) — 속마음·새로운 연애·연애 중 분리
+    subjectManual: subjExplicit(qs('subject')),  // 칩을 직접 골랐는지 — 아니면 질문 키워드로 자동 맞춤
     total: 0,            // 아래 setDeck에서 링크 값으로 맞춘다
     baseCount: 3,        // 뽑는 장수
     sid: '',
@@ -791,6 +800,7 @@
   el('subjectChips').addEventListener('click', function(e){
     var b = e.target.closest('.chip'); if(!b) return;
     state.subject = b.dataset.subject;
+    state.subjectManual = true;           // 직접 고른 주제가 질문 키워드보다 우선한다
     [].forEach.call(this.children, function(c){ c.classList.toggle('on', c === b); });
   });
   function syncSubjectChips(){
@@ -798,6 +808,18 @@
       c.classList.toggle('on', c.dataset.subject === state.subject);
     });
   }
+  /* 질문에 주제 키워드가 있으면 그 주제 칩으로 맞춰 준다 — 7개 주제 안에서만.
+     칩을 직접 골랐으면 건드리지 않고, 걸리는 키워드가 없으면 지금 칩을 그대로 둔다 */
+  function matchSubjectFromQuestion(q){
+    if(state.subjectManual) return;
+    if(!window.HWASEON || !HWASEON.inferSubject) return;
+    var inf = HWASEON.inferSubject(q || '');
+    if(!inf || inf === 'all' || !SUBJ_KEYS[inf]) return;
+    if(state.subject === inf) return;
+    state.subject = inf;
+    syncSubjectChips();
+  }
+  if(el('in-q')) el('in-q').addEventListener('input', function(){ matchSubjectFromQuestion(this.value); });
 
   el('deckChips').addEventListener('click', function(e){
     var b = e.target.closest('.chip'); if(!b) return;
@@ -860,6 +882,7 @@
     if(!pickerMode){                      // 입력 칸이 숨은 모드에서는 링크의 name·q를 그대로 둔다
       if(el('in-name')) state.name = el('in-name').value.trim().slice(0,24);
       if(el('in-q')) state.question = el('in-q').value.trim().slice(0,200);
+      matchSubjectFromQuestion(state.question);
     }
     startSession();
   });
@@ -1238,14 +1261,14 @@
       app:'hanitarot-pick', v:2, kind:'trial', trial:true,
       deck: data.deck, spread: data.spread, sid: data.sid,
       name: state.name || '', question: data.question || '',
-      subject: 'all', count: data.count, cards: data.cards,
+      subject: state.deck === 'hwaseon' ? state.subject : '', count: data.count, cards: data.cards,
       reading: '', ts: data.ts, tz: data.tz
     };
     if(state.deck === 'hwaseon' && window.HWASEON && HWASEON.brief){
       try{
         var b = HWASEON.brief(state.base, { question: data.question, subject: state.subject });
         if(b){
-          out.subject = b.subject || 'all';
+          out.subject = b.subject || state.subject;
           out.readingTitle = b.title || '';
           out.reading = (b.lines || []).join(' / ');
         }
@@ -1401,27 +1424,27 @@
 
   /* 주제 키 → 한글 라벨 (화선 주제 칩 목록을 그대로 쓴다) */
   function subjectLabel(key){
-    var k = key || 'all';
+    var k = key || SUBJ_DEFAULT;
     var list = (window.HWASEON && HWASEON.SUBJECTS) || [];
     for(var i = 0; i < list.length; i++){ if(list[i].k === k) return list[i].t; }
-    var map = { all:'종합', contact:'연락운', reunion:'재회', mind:'속마음', newlove:'새로운 연애', couple:'연애 중', money:'금전', work:'직장/일' };
-    return map[k] || '종합';
+    var map = { contact:'연락운', reunion:'재회', mind:'속마음', newlove:'새로운 연애', couple:'연애 중', money:'금전', work:'직장/일' };
+    return map[k] || '연락운';
   }
 
   /* 결과 화면 상단 — 내가 입력한 질문 원문(과 고른 주제)을 그대로 되살린다
-     주제 칩을 '종합'으로 둔 채 질문만 적었으면, 질문 키워드로 붙은 주제를 '(질문 맞춤)'으로 알린다.
+     질문 키워드로 주제가 맞춰졌으면 '(질문 맞춤)'으로 알린다.
      사용자 입력은 textContent로만 넣는다 */
   function renderAsk(){
     var box = el('ask-box');
     if(!box) return;
     var q = (state.question || '').trim();
     var hw = state.deck === 'hwaseon';
-    var picked = hw && window.HWASEON ? HWASEON.subjectKey(state.subject) : (state.subject || 'all');
+    var picked = hw && window.HWASEON ? HWASEON.subjectKey(state.subject) : (state.subject || SUBJ_DEFAULT);
     var eff = picked;
     if(hw && window.HWASEON && HWASEON.resolveSubject) eff = HWASEON.resolveSubject(picked, q);
-    var auto = hw && picked === 'all' && eff !== 'all';   // 질문 키워드로 자동으로 붙은 주제
+    var auto = hw && !state.subjectManual && !!q && eff !== 'all' &&
+      !!(window.HWASEON && HWASEON.inferSubject && HWASEON.inferSubject(q) === eff);   // 질문 키워드로 자동으로 붙은 주제
     var tag = el('ask-tag'), qe = el('ask-q');
-    /* 질문이 있으면 주제는 '종합'일 때 굳이 덧붙이지 않는다 — 자동 매칭된 경우에는 알려 준다 */
     var showTag = hw && eff !== 'all';
     if(!q && !showTag){ box.hidden = true; return; }
     box.hidden = false;
@@ -1442,12 +1465,13 @@
     if(state.deck !== 'hwaseon' || !window.HWASEON || !HWASEON.resolveSubject) return '';
     var picked = HWASEON.subjectKey(state.subject);
     var eff = HWASEON.resolveSubject(picked, q);
-    var fromQ = !!q && (picked === 'all' || picked === '');
+    var fromQ = !!q && !state.subjectManual && eff !== 'all' &&
+      !!(HWASEON.inferSubject && HWASEON.inferSubject(q) === eff);
     if(eff && eff !== 'all'){
       /* 실제로는 주제·키워드 축으로 읽었다는 걸 솔직하게 보여 준다 */
       return (fromQ ? '질문에서 잡힌 ' : '') + '\u2018' + subjectLabel(eff) + '\u2019 흐름으로 읽었어요';
     }
-    return '\u2018종합\u2019 흐름으로 읽었어요';
+    return '\u2018' + subjectLabel(picked) + '\u2019 흐름으로 읽었어요';
   }
 
   /* 1:1 상담 유도 한 줄 — 지금 주제에 맞춰 '상담에서 뭘 더 짚어 주는지'를 구체적으로 */
@@ -1521,6 +1545,7 @@
     state.sent = false;
     state.question = '';
     if(el('in-q')) el('in-q').value = '';
+    if(!state.subjectManual){ state.subject = SUBJ_DEFAULT; syncSubjectChips(); }   // 자동 맞춤으로 바뀐 칩은 기본으로 되돌린다
     el('warn').hidden = true;
     el('warn').textContent = '';
     el('revealed').innerHTML = '';
@@ -1593,6 +1618,7 @@
   }
 
   /* 시작 상태 — 링크의 deck·spread·n을 먼저 반영한다 */
+  matchSubjectFromQuestion(state.question);
   syncSubjectChips();
   setDeck(state.deck);
   state.total = resolveTotal();
