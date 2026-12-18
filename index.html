@@ -390,7 +390,7 @@
     <!-- 체험판 → 본 상담 유도 -->
     <div id="consult-box" hidden>
       <p class="consult-lead" id="consult-lead">이 리딩은 큰 방향만 짚은 거예요, 앞으로의 구체적인 흐름과 상대 변수, 현실적인 방향은 타로 본 상담에서 이어서 짚어드려요</p>
-      <p class="consult-note" id="consult-note">더 궁금하면 채널 누르기</p>
+      <p class="consult-note" id="consult-note">카드 한 장의 의미와 실제 상담은 달라요</p>
       <button class="btn ghost price-btn" id="btn-price" type="button">상담 가격표 보기</button>
       <a class="btn accent consult-btn" id="btn-consult" href="http://pf.kakao.com/_HuttG" target="_blank" rel="noopener noreferrer">카카오톡 채널 상담하기</a>
       <div class="sns-links">
@@ -450,7 +450,7 @@
 
 <script src="vendor/mqtt.min.js"></script>
 <script src="transport.js"></script>
-<script src="hwaseon.js?v=20261218i"></script>
+<script src="hwaseon.js?v=20261218j"></script>
 <script>
 (function(){
   "use strict";
@@ -1481,7 +1481,7 @@
     if(el('consult-lead')){
       el('consult-lead').textContent = consultLead();
     }
-    if(el('consult-note')) el('consult-note').textContent = '더 궁금하면 채널 누르기';
+    if(el('consult-note')) el('consult-note').textContent = '카드 한 장의 의미와 실제 상담은 달라요';
     if(!show){ box.hidden = true; box.innerHTML = ''; return; }
     box.hidden = false;
     if(window.HWASEON){
