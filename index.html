@@ -116,6 +116,22 @@
   .extra-box{margin:16px 0 0;padding:14px 14px 12px;border:1px solid rgba(203,186,141,.3);border-radius:14px;background:rgba(203,186,141,.07)}
   .extra-lead{font-family:var(--serif);font-size:12.5px;line-height:1.75;color:rgba(233,226,211,.84);margin:0 0 11px;text-align:center;letter-spacing:.01em}
   .extra-btn{font-size:13.5px;padding:13px 16px;letter-spacing:.02em;margin:0}
+  /* 체험판 1회 사용 후 잠금 안내 */
+  .lock-card{margin:6px 0 0;padding:26px 18px 18px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));text-align:center}
+  .lock-eyebrow{display:inline-block;font-size:10.5px;font-weight:500;letter-spacing:.12em;color:rgba(233,226,211,.58);padding:3px 11px;border:1px solid rgba(233,226,211,.16);border-radius:999px;background:rgba(255,255,255,.02);margin:0 0 14px}
+  .lock-title{font-family:var(--serif);font-size:19px;font-weight:600;line-height:1.5;letter-spacing:.01em;color:var(--ivory);margin:0 0 12px;word-break:keep-all}
+  .lock-body{font-size:13px;line-height:1.75;color:var(--ivory-dim);margin:0 0 3px;letter-spacing:.005em;word-break:keep-all}
+  .lock-ask{color:rgba(233,226,211,.92);margin-top:9px}
+  .lock-notice{margin:16px 0 0;padding-top:12px;border-top:1px solid rgba(233,226,211,.1);font-size:11px;line-height:1.7;color:rgba(233,226,211,.48);letter-spacing:.015em;word-break:keep-all}
+  /* 체험판 결과 하단 공지 */
+  .trial-notice{margin:16px 0 0;padding-top:12px;border-top:1px solid rgba(233,226,211,.1);font-size:11px;line-height:1.7;color:rgba(233,226,211,.46);letter-spacing:.015em;text-align:center;word-break:keep-all}
+  .trial-notice p{margin:0}
+  .lock-prev{margin:18px 0 2px;padding:12px 14px;border:1px solid rgba(233,226,211,.13);border-radius:12px;background:rgba(0,0,0,.2);text-align:left}
+  .lock-prev-tag{display:inline-block;font-size:10px;font-weight:500;letter-spacing:.08em;color:rgba(233,226,211,.56);border:1px solid rgba(233,226,211,.16);border-radius:999px;padding:2px 9px;margin-bottom:8px}
+  .lock-prev-q{font-size:12.5px;line-height:1.65;color:rgba(233,226,211,.84);margin:0 0 3px;word-break:keep-all;overflow-wrap:anywhere}
+  .lock-prev-cards{font-size:11.5px;line-height:1.6;color:rgba(233,226,211,.52);margin:0;word-break:keep-all}
+  .lock-cta{margin-top:20px}
+  .lock-price{margin:10px 0 0}
   .menu-modal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:18px}
   .menu-modal[hidden]{display:none}
   .menu-back{position:absolute;inset:0;background:rgba(8,7,6,.82);backdrop-filter:blur(3px)}
@@ -383,6 +399,10 @@
         <a href="https://www.threads.com/@lhan21_h" target="_blank" rel="noopener noreferrer">스레드 · 개인</a><span class="dot" aria-hidden="true">·</span>
         <a href="https://www.threads.com/@hanitaro_t_21" target="_blank" rel="noopener noreferrer">스레드 · 타로</a>
       </div>
+      <div class="trial-notice" id="trial-notice">
+        <p>체험판일 뿐, 재미로 보세요</p>
+        <p>진짜 상담을 원하신다면 채널이나 디엠으로 연락 주세요</p>
+      </div>
     </div>
 
     <div class="btn-row">
@@ -390,6 +410,31 @@
       <button class="btn primary" id="btn-next">다음 질문 뽑기</button>
     </div>
     <button class="btn primary" id="btn-retry" style="margin-top:10px" hidden>다시 전달하기</button>
+  </section>
+
+  <!-- 4. 체험판 1회 사용 후 잠금 -->
+  <section class="screen" id="s-locked">
+    <div class="lock-card">
+      <p class="lock-eyebrow">체험판</p>
+      <h2 class="lock-title" id="lock-title">오늘 무료 체험을 이미 사용했어요</h2>
+      <p class="lock-body">체험판은 하루 한 번 들어왔을 때만 이용할 수 있어요</p>
+      <div class="lock-prev" id="lock-prev" hidden>
+        <span class="lock-prev-tag" id="lock-prev-tag">지난 체험</span>
+        <p class="lock-prev-q" id="lock-prev-q" hidden></p>
+        <p class="lock-prev-cards" id="lock-prev-cards" hidden></p>
+      </div>
+      <div class="lock-cta">
+        <a class="btn accent consult-btn" id="btn-consult-lock" href="http://pf.kakao.com/_HuttG" target="_blank" rel="noopener noreferrer">카카오톡 채널 상담하기</a>
+        <button class="btn ghost price-btn lock-price" id="btn-price-lock" type="button">상담 가격표 보기</button>
+        <div class="sns-links">
+          <a href="https://www.instagram.com/lhan21_h/" target="_blank" rel="noopener noreferrer">인스타 · 개인</a><span class="dot" aria-hidden="true">·</span>
+          <a href="https://www.instagram.com/hanitaro_t_21/" target="_blank" rel="noopener noreferrer">인스타 · 타로후기</a><span class="dot" aria-hidden="true">·</span>
+          <a href="https://www.threads.com/@lhan21_h" target="_blank" rel="noopener noreferrer">스레드 · 개인</a><span class="dot" aria-hidden="true">·</span>
+          <a href="https://www.threads.com/@hanitaro_t_21" target="_blank" rel="noopener noreferrer">스레드 · 타로</a>
+        </div>
+      </div>
+      <p class="lock-notice" id="lock-notice">체험판일 뿐, 재미로 보세요 · 진짜 상담을 원하신다면 채널이나 디엠으로 연락 주세요</p>
+    </div>
   </section>
 </div>
 <div class="toast" id="toast"></div>
@@ -516,7 +561,7 @@
   };
 
   var el = function(id){ return document.getElementById(id); };
-  var screens = { intro: el('s-intro'), draw: el('s-draw'), result: el('s-result') };
+  var screens = { intro: el('s-intro'), draw: el('s-draw'), result: el('s-result'), locked: el('s-locked') };
   function show(name){
     Object.keys(screens).forEach(function(k){ screens[k].classList.toggle('active', k === name); });
     window.scrollTo(0,0);
@@ -530,6 +575,138 @@
     for(var i = 0; i < 10; i++) s += 'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*32)];
     return s;
   }
+
+  /* ---------- 체험판 방문 잠금 ---------- */
+  /* 체험판(!state.topic)은 들어온 그 방문 동안 여러 번 뽑을 수 있고,
+     나갔다가 같은 날(KST) 다시 들어오면 잠금 화면이 뜬다. 날짜가 바뀌면 다시 열린다.
+     방문 구분은 sessionStorage의 랜덤 ID(탭을 닫으면 사라짐)로 하고,
+     사용 기록은 localStorage와 쿠키에 함께 남긴다(한쪽을 지워도 풀리지 않게).
+     타로·화선 구분 없이 같은 키 하나로 묶는다. ?unlock=hani는 비공개 해제용이다. */
+  var TRIAL_KEY = 'hani_trial_used_v1';
+  var TRIAL_SID_KEY = 'hani_trial_sid_v1';
+
+  function kstDate(){
+    try{
+      var v = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Seoul', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
+      if(/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+    }catch(e){}
+    var d = new Date(Date.now() + 9 * 3600000);
+    return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2);
+  }
+  function newSid(){
+    var s = '';
+    for(var i = 0; i < 12; i++) s += 'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*32)];
+    return s + Date.now().toString(36);
+  }
+  var TRIAL_SID = '';
+  try{
+    TRIAL_SID = window.sessionStorage.getItem(TRIAL_SID_KEY) || '';
+    if(!TRIAL_SID){ TRIAL_SID = newSid(); window.sessionStorage.setItem(TRIAL_SID_KEY, TRIAL_SID); }
+  }catch(e){ TRIAL_SID = newSid(); }
+
+  function readTrialCookie(){
+    try{
+      var m = document.cookie ? document.cookie.match(/(?:^|;\s*)hani_trial_used_v1=([^;]*)/) : null;
+      return m ? decodeURIComponent(m[1]) : '';
+    }catch(e){ return ''; }
+  }
+  function writeTrialCookie(json){
+    var secure = location.protocol === 'https:' ? '; Secure' : '';
+    try{ document.cookie = TRIAL_KEY + '=' + encodeURIComponent(json || '') + '; Max-Age=31536000; Path=/; SameSite=Lax' + secure; }catch(e){}
+  }
+  function parseTrial(raw){
+    if(!raw) return null;
+    if(raw === '1') return { v:1, date:'', sid:'' };
+    try{
+      var r = JSON.parse(raw);
+      if(r && typeof r === 'object') return r;
+    }catch(e){}
+    return { v:1, date:'', sid:'' };
+  }
+  function readTrial(){
+    var raw = '';
+    try{ raw = window.localStorage.getItem(TRIAL_KEY) || ''; }catch(e){}
+    if(!raw) raw = readTrialCookie();
+    return parseTrial(raw);
+  }
+  function writeTrial(rec){
+    var json = JSON.stringify(rec);
+    try{ window.localStorage.setItem(TRIAL_KEY, json); }catch(e){}
+    writeTrialCookie(json);
+  }
+  function clearTrial(){
+    try{ window.localStorage.removeItem(TRIAL_KEY); }catch(e){}
+    var secure = location.protocol === 'https:' ? '; Secure' : '';
+    try{
+      document.cookie = TRIAL_KEY + '=; Max-Age=0; Path=/; SameSite=Lax' + secure;
+      document.cookie = TRIAL_KEY + '=; Max-Age=0; Path=' + location.pathname.replace(/[^/]*$/, '') + '; SameSite=Lax' + secure;
+    }catch(e){}
+  }
+  /* 같은 날(KST) 다른 방문에서 이미 썼는지 — 오늘이고, 이 방문의 sid와 다르면 잠금 */
+  function trialLockedToday(){
+    if(state.topic) return false;
+    var rec = readTrial();
+    if(!rec) return false;
+    return rec.date === kstDate() && rec.sid !== TRIAL_SID;
+  }
+  function trialSummary(status){
+    var hw = state.deck === 'hwaseon';
+    var subj = '';
+    if(hw && window.HWASEON && HWASEON.resolveSubject){
+      try{
+        var eff = HWASEON.resolveSubject(HWASEON.subjectKey(state.subject), state.question);
+        if(eff && eff !== 'all') subj = subjectLabel(eff);
+      }catch(e){}
+    }
+    return {
+      v:1, date:kstDate(), sid:TRIAL_SID, status:status || 'draw',
+      deck:state.deck, deckName:hw ? '화선 오라클' : '타로',
+      subject:subj,
+      question:(state.question || '').trim().slice(0, 80),
+      cards:(state.base || []).map(function(c){ return c.name || ''; }).filter(Boolean),
+      ts:new Date().toISOString()
+    };
+  }
+  function markTrial(status){
+    if(state.topic) return;
+    writeTrial(trialSummary(status));
+  }
+  function showLocked(){
+    var rec = readTrial();
+    var prev = el('lock-prev');
+    if(prev){
+      var q = rec && rec.question ? rec.question : '';
+      var cards = rec && rec.cards ? rec.cards.filter(Boolean) : [];
+      var subj = rec && rec.subject ? rec.subject : '';
+      var hasPrev = !!(rec && (q || cards.length || subj || rec.deckName));
+      prev.hidden = !hasPrev;
+      if(hasPrev){
+        var tag = el('lock-prev-tag');
+        if(tag) tag.textContent = '오늘 체험' + (rec.deckName ? ' · ' + rec.deckName : '');
+        var qe = el('lock-prev-q');
+        var bits = [];
+        if(q) bits.push('\u201C' + q + '\u201D');
+        if(subj) bits.push('주제 · ' + subj);
+        if(qe){ qe.hidden = !bits.length; qe.textContent = bits.join(' · '); }
+        var ce = el('lock-prev-cards');
+        if(ce){ ce.hidden = !cards.length; ce.textContent = cards.length ? '뽑은 카드 · ' + cards.join(', ') : ''; }
+      }
+    }
+    show('locked');
+  }
+
+  var TRIAL_UNLOCK = (qs('unlock') || '').trim().toLowerCase() === 'hani';
+  if(TRIAL_UNLOCK){
+    clearTrial();
+    /* 해제 파라미터는 주소창에서 지운다 — 새로 들어온 방문처럼 열리고, 주소가 남아 헷갈리지 않게 */
+    try{
+      var usp = new URLSearchParams(location.search);
+      usp.delete('unlock');
+      var rest = usp.toString();
+      history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+    }catch(e){}
+  }
+  var LOCKED = trialLockedToday();
 
   /* ---------- 카드 데이터 ---------- */
   /* 덱마다 목록을 따로 불러온다 — 타로 cards.json · 화선 오라클 hwaseon.json */
@@ -545,6 +722,7 @@
 
   Promise.all([ loadDeck('tarot', 'cards.json'), loadDeck('hwaseon', 'hwaseon.json') ]).then(function(){
     if(!DECK_CARDS.tarot.length) toast('카드 데이터를 불러오지 못했어요');
+    if(LOCKED) return;
     /* 배열법(spread·n)까지 정해진 링크 → 바로 뽑기 / 이름만 있는 링크 → 배열법 선택 화면 */
     var spRaw = (qs('spread') || '').trim();
     var nRaw = parseInt(qs('n'), 10);
@@ -685,6 +863,7 @@
   }
 
   function startSession(){
+    if(trialLockedToday()){ showLocked(); return; }
     if(!deckCards().length){ toast('카드를 불러오는 중이에요. 잠시 후 다시 눌러주세요'); return; }
     configure();
     state.sid = randId();
@@ -949,6 +1128,8 @@
 
     state.picked.push(card);
     state.takenIdx.push(i);
+    /* 체험판은 첫 카드를 뽑는 순간 오늘의 방문 기록을 남긴다(같은 방문 sid면 계속 허용) */
+    if(state.picked.length === 1) markTrial('draw');
     flyToTray(slot);
     slot.classList.add('taken');
     setTimeout(function(){ slot.style.visibility = 'hidden'; }, 360);
@@ -1076,6 +1257,8 @@
     state.extraOffer = canOfferExtra();
     if(el('extra-box')) el('extra-box').hidden = !state.extraOffer;
     if(el('consult-box')) el('consult-box').hidden = !guest();
+    /* 체험판은 결과가 확정될 때마다 오늘의 기록(카드 이름·질문)을 갱신한다 */
+    if(guest()) markTrial('done');
     show('result');
     if(ok === false){ el('btn-retry').hidden = false; el('btn-retry').disabled = false; }
   }
@@ -1412,6 +1595,7 @@
     if(open && el('btn-menu-close')) el('btn-menu-close').focus();
   }
   if(el('btn-price')) el('btn-price').addEventListener('click', function(){ toggleMenu(true); });
+  if(el('btn-price-lock')) el('btn-price-lock').addEventListener('click', function(){ toggleMenu(true); });
   if(el('btn-menu-close')) el('btn-menu-close').addEventListener('click', function(){ toggleMenu(false); });
   if(el('menu-back')) el('menu-back').addEventListener('click', function(){ toggleMenu(false); });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape') toggleMenu(false); });
@@ -1434,6 +1618,7 @@
   if(!state.topic){
     if(el('f-name')) el('f-name').hidden = true;
     if(el('btn-send')) el('btn-send').textContent = sendLabel();
+    if(LOCKED) showLocked();
   }
 })();
 </script>
