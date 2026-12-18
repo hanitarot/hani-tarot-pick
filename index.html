@@ -335,9 +335,9 @@
       <textarea id="in-q" rows="2" placeholder="지금 마음에 있는 질문 (없으면 비워두세요)" maxlength="200"></textarea>
     </div>
     <div class="field" id="f-deck">
-      <label id="deck-label">1장 간단 해석</label>
+      <label id="deck-label">덱</label>
       <div class="chips deck" id="deckChips">
-        <button class="chip on" data-deck="hwaseon"><b>화선 오라클</b><span>수묵 50장</span></button>
+        <button class="chip on" data-deck="hwaseon"><b>화선 오라클</b><span id="deck-hwaseon-sub">수묵 50장 · 1장 간단 해석</span></button>
         <button class="chip" data-deck="tarot"><b>타로</b><span>시그니처 78장</span></button>
       </div>
     </div>
@@ -858,9 +858,10 @@
       el('lead-note').textContent = trial ? '마음을 물어보세요' : '뽑은 카드는 상담사에게 전달됩니다';
       el('lead-note').hidden = false;
     }
-    /* 덱 라벨 — 체험판 화선 오라클만 1장 간단 해석, 타로·상담 링크는 '덱' */
-    if(el('deck-label')){
-      el('deck-label').textContent = (trial && state.deck === 'hwaseon') ? '1장 간단 해석' : '덱';
+    /* 덱 라벨은 항상 '덱', '1장 간단 해석'은 체험판 화선 오라클 버튼 안에만 표기 */
+    if(el('deck-label')) el('deck-label').textContent = '덱';
+    if(el('deck-hwaseon-sub')){
+      el('deck-hwaseon-sub').textContent = trial ? '수묵 50장 · 1장 간단 해석' : '수묵 50장';
     }
   }
 
