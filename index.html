@@ -18,7 +18,8 @@
 <meta name="twitter:description" content="생각하는 질문을 속으로 되뇌이며 카드를 뽑아 보세요">
 <meta name="twitter:image" content="https://hanitarot.github.io/hani-tarot-pick/og-logo.jpg">
 <title>HANITARoT · 카드 뽑기</title>
-<link rel="icon" href="cards/back.jpg">
+<link rel="icon" type="image/png" href="logo-mark.png">
+<link rel="apple-touch-icon" href="logo-mark.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -58,8 +59,8 @@
       radial-gradient(70% 55% at 50% 108%, rgba(0,0,0,.55), transparent 70%);
   }
   .top{display:flex;align-items:center;justify-content:center;padding:6px 0 2px}
-  .brand{display:flex;align-items:center;gap:9px;font-family:var(--serif);font-size:15px;font-weight:600;letter-spacing:.26em;color:var(--ivory)}
-  .brand svg{width:15px;height:15px;max-width:15px;max-height:15px;opacity:.8;flex:0 0 15px}
+  .brand{display:flex;align-items:center;gap:11px;font-family:var(--serif);font-size:15px;font-weight:600;letter-spacing:.26em;color:var(--ivory)}
+  .brand img{width:28px;height:28px;max-width:28px;max-height:28px;object-fit:contain;flex:0 0 28px}
   .brand .tag{letter-spacing:.02em;font-family:var(--sans);font-weight:500;font-size:10.5px;color:var(--ivory-faint);border-left:1px solid var(--line);padding-left:9px;margin-left:2px}
   .rule{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:16px 0 24px}
   .screen{display:none;animation:fade .45s ease both}
@@ -311,7 +312,7 @@
 <div class="app">
   <header class="top">
     <div class="brand">
-      <svg width="15" height="15" viewBox="0 0 24 24" style="width:15px;height:15px" aria-hidden="true" focusable="false"><path d="M15.6 2.4a10 10 0 1 0 6 15.2A8 8 0 0 1 15.6 2.4z" fill="#e9e2d3"/></svg>
+      <img class="brand-mark" src="logo-mark.png" alt="" width="28" height="28" aria-hidden="true">
       <span>HANITAROT</span>
       <span class="tag">타로 심리 상담</span>
     </div>
@@ -321,8 +322,8 @@
   <!-- 1. 시작 -->
   <section class="screen active" id="s-intro">
     <p class="lead">
-      <span id="lead-title">마음속 질문을 떠올려 주세요</span>
-      <small id="lead-note">뽑은 카드는 상담사에게 전달됩니다</small>
+      <span id="lead-title">하니타로 체험판</span>
+      <small id="lead-note">마음을 물어보세요</small>
     </p>
     <p class="echo-line" id="echo-line">생각하는 질문을 속으로 되뇌이며 뽑아 보세요</p>
     <div class="field" id="f-name">
@@ -334,7 +335,7 @@
       <textarea id="in-q" rows="2" placeholder="지금 마음에 있는 질문 (없으면 비워두세요)" maxlength="200"></textarea>
     </div>
     <div class="field" id="f-deck">
-      <label>덱</label>
+      <label id="deck-label">1장 간단 해석</label>
       <div class="chips deck" id="deckChips">
         <button class="chip on" data-deck="hwaseon"><b>화선 오라클</b><span>수묵 50장</span></button>
         <button class="chip" data-deck="tarot"><b>타로</b><span>시그니처 78장</span></button>
@@ -847,14 +848,19 @@
   /* 안내 문구 — 모드(체험판·상담 링크)와 덱에 맞춰 */
   function updateLead(){
     var d = DECKS[state.deck];
+    var trial = !state.topic;
     if(el('lead-title')){
       el('lead-title').textContent = pickerMode
         ? withNim(state.name) + (spreadsOf(state.deck).length > 1 ? ', 덱과 배열법을 골라주세요' : ', 뽑을 덱을 골라주세요')
-        : d.lead;
+        : (trial ? '하니타로 체험판' : d.lead);
     }
     if(el('lead-note')){
-      el('lead-note').textContent = state.topic ? '뽑은 카드는 상담사에게 전달됩니다' : d.guestNote;
+      el('lead-note').textContent = trial ? '마음을 물어보세요' : '뽑은 카드는 상담사에게 전달됩니다';
       el('lead-note').hidden = false;
+    }
+    /* 덱 라벨 — 체험판 화선 오라클만 1장 간단 해석, 타로·상담 링크는 '덱' */
+    if(el('deck-label')){
+      el('deck-label').textContent = (trial && state.deck === 'hwaseon') ? '1장 간단 해석' : '덱';
     }
   }
 
