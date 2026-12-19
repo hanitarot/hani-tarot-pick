@@ -127,7 +127,7 @@
   .consult-note{text-align:center;font-family:var(--serif);font-size:13.5px;font-weight:500;color:var(--ivory);margin:0 0 11px;letter-spacing:.01em}
   /* 체험판 결과 — 카카오 채널 버튼 위 작은 가격표 버튼과 메뉴판 팝업 */
   .price-btn{padding:11px 14px;font-size:12.5px;letter-spacing:.04em;margin:0 0 8px}
-  /* 조건부 카드 → 흐름 확인용 1장 더 뽑기 안내 */
+  /* 흐름이 안 정해졌을 때 → 확인용 1장 더 뽑기 안내 */
   .extra-box{margin:16px 0 0;padding:14px 14px 12px;border:1px solid rgba(203,186,141,.3);border-radius:14px;background:rgba(203,186,141,.07)}
   .extra-lead{font-family:var(--serif);font-size:12.5px;line-height:1.75;color:rgba(233,226,211,.84);margin:0 0 11px;text-align:center;letter-spacing:.01em}
   .extra-btn{font-size:13.5px;padding:13px 16px;letter-spacing:.02em;margin:0}
@@ -398,9 +398,9 @@
     <div class="revealed" id="revealed"></div>
     <!-- 화선 오라클 간단 리딩 (체험판은 바로, 상담 링크는 상담사 콘솔에서) -->
     <section class="hw-read" id="reading" hidden></section>
-    <!-- 첫 카드가 조건부면 흐름 확인용 1장 추가 뽑기 -->
+    <!-- 첫 카드의 흐름이 안 정해지면 확인용 1장 추가 뽑기 -->
     <div class="extra-box" id="extra-box" hidden>
-      <p class="extra-lead" id="extra-lead">카드가 한 장 더 필요해 보여요 — 흐름을 이어서 한 장만 더 뽑아 보세요</p>
+      <p class="extra-lead" id="extra-lead">흐름이 한쪽으로 정해지지 않아 한 장 더 뽑아 봐요</p>
       <button class="btn accent extra-btn" id="btn-extra" type="button">한 장 더 뽑기</button>
     </div>
     <!-- 체험판 → 1:1 상담 유도 -->
@@ -466,7 +466,7 @@
 
 <script src="vendor/mqtt.min.js"></script>
 <script src="transport.js?v=20261218n"></script>
-<script src="hwaseon.js?v=20261219b"></script>
+<script src="hwaseon.js?v=20261219c"></script>
 <script>
 (function(){
   "use strict";
@@ -582,7 +582,7 @@
     last: null,
     sent: false,         // 지금 뽑은 카드를 전달했는지
     takenIdx: [],
-    extraUsed: false,    // 조건부 카드로 흐름 확인용 1장을 더 뽑았는지(1회 한정)
+    extraUsed: false,    // 흐름이 안 정해져 확인용 1장을 더 뽑았는지(1회 한정)
     extraOffer: false    // 결과 화면에 '1장 더 뽑기' 안내를 띄울지
   };
 
@@ -746,7 +746,7 @@
       .catch(function(){ DECK_CARDS[key] = []; });
   }
 
-  Promise.all([ loadDeck('tarot', 'cards.json?v=20261218r'), loadDeck('hwaseon', 'hwaseon.json?v=20261219b') ]).then(function(){
+  Promise.all([ loadDeck('tarot', 'cards.json?v=20261218r'), loadDeck('hwaseon', 'hwaseon.json?v=20261219c') ]).then(function(){
     if(!DECK_CARDS.tarot.length) toast('카드 데이터를 불러오지 못했어요');
     if(LOCKED) return;
     /* 배열법(spread·n)까지 정해진 링크 → 바로 뽑기 / 이름만 있는 링크 → 배열법 선택 화면 */
@@ -1309,7 +1309,7 @@
     if(ok === false){ el('btn-retry').hidden = false; el('btn-retry').disabled = false; }
   }
 
-  /* 체험판 화선 1장에서 첫 카드가 조건부면 흐름 확인용 1장을 더 뽑게 한다(최대 2장, 1회 한정) */
+  /* 체험판 화선 1장에서 첫 카드의 흐름이 안 정해지면 확인용 1장을 더 뽑게 한다(최대 2장, 1회 한정) */
   function canOfferExtra(){
     return guest() && state.deck === 'hwaseon' && state.base.length === 1 &&
       !!state.base[0] && state.base[0].verdict === '조건부' && !state.extraUsed;
@@ -1328,13 +1328,13 @@
     el('c-total').textContent = '2';
     el('c-now').textContent = String(state.picked.length);
     el('greet').textContent = (state.name ? withNim(state.name) + ', ' : '') + '한 장만 더 골라주세요';
-    el('hint').textContent = '흐름을 한 번 더 확인할 카드가 필요해요 — 한 장만 더 뽑아 주세요';
+    el('hint').textContent = '흐름이 아직 한쪽으로 안 정해졌어요 — 한 장만 더 골라 주세요';
     el('btn-send').textContent = sendLabel();
     el('btn-send').disabled = true;
     renderTray();
     show('draw');
     buildSpread();
-    toast('1장 더 뽑으면 흐름이 잡혀요');
+    toast('한 장 더 골라 흐름을 이어 볼게요');
   }
   if(el('btn-extra')) el('btn-extra').addEventListener('click', beginExtra);
 
@@ -1483,7 +1483,16 @@
 
   /* 1:1 상담 유도 한 줄 — 지금 주제에 맞춰 '상담에서 뭘 더 짚어 주는지'를 구체적으로 */
   function consultLead(){
+    var n = (state.base && state.base.length) || 1;
+    if(n >= 2) return '이 리딩은 ' + (n >= 3 ? n + '장' : '두 장') + '의 큰 흐름만 보여준 거예요. 자세한 흐름은 실제 1:1 타로 상담에서 이어서 봐드려요';
     return '이 리딩은 큰 방향만 보여준 거예요. 자세한 흐름은 실제 1:1 타로 상담에서 이어서 봐드려요';
+  }
+  /* 하단 고정 문구 — 이미 뽑은 장수에 맞춰 '한 장' 문구를 바꾼다 */
+  function consultNote(){
+    var n = (state.base && state.base.length) || 1;
+    if(n >= 3) return '카드 세 장의 흐름과 실제 상담은 달라요';
+    if(n === 2) return '카드 두 장의 조합과 실제 상담은 달라요';
+    return '카드 한 장의 의미와 실제 상담은 달라요';
   }
 
   /* 상세 해석 — 체험판에서는 바로 보여주고, 상담 링크(?t=)에서는 내담자 화면에 띄우지 않는다
@@ -1496,7 +1505,7 @@
     if(el('consult-lead')){
       el('consult-lead').textContent = consultLead();
     }
-    if(el('consult-note')) el('consult-note').textContent = '카드 한 장의 의미와 실제 상담은 달라요';
+    if(el('consult-note')) el('consult-note').textContent = consultNote();
     if(!show){ box.hidden = true; box.innerHTML = ''; return; }
     box.hidden = false;
     if(window.HWASEON){
