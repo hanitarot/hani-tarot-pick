@@ -400,7 +400,7 @@
     <section class="hw-read" id="reading" hidden></section>
     <!-- 첫 카드가 조건부면 흐름 확인용 1장 추가 뽑기 -->
     <div class="extra-box" id="extra-box" hidden>
-      <p class="extra-lead" id="extra-lead">조건부 카드가 나왔어요 — 한 장 더 뽑아 보세요</p>
+      <p class="extra-lead" id="extra-lead">카드가 한 장 더 필요해 보여요 — 흐름을 이어서 한 장만 더 뽑아 보세요</p>
       <button class="btn accent extra-btn" id="btn-extra" type="button">한 장 더 뽑기</button>
     </div>
     <!-- 체험판 → 1:1 상담 유도 -->
@@ -466,7 +466,7 @@
 
 <script src="vendor/mqtt.min.js"></script>
 <script src="transport.js?v=20261218n"></script>
-<script src="hwaseon.js?v=20261219a"></script>
+<script src="hwaseon.js?v=20261219b"></script>
 <script>
 (function(){
   "use strict";
@@ -746,7 +746,7 @@
       .catch(function(){ DECK_CARDS[key] = []; });
   }
 
-  Promise.all([ loadDeck('tarot', 'cards.json?v=20261218r'), loadDeck('hwaseon', 'hwaseon.json?v=20261219a') ]).then(function(){
+  Promise.all([ loadDeck('tarot', 'cards.json?v=20261218r'), loadDeck('hwaseon', 'hwaseon.json?v=20261219b') ]).then(function(){
     if(!DECK_CARDS.tarot.length) toast('카드 데이터를 불러오지 못했어요');
     if(LOCKED) return;
     /* 배열법(spread·n)까지 정해진 링크 → 바로 뽑기 / 이름만 있는 링크 → 배열법 선택 화면 */
@@ -1328,7 +1328,7 @@
     el('c-total').textContent = '2';
     el('c-now').textContent = String(state.picked.length);
     el('greet').textContent = (state.name ? withNim(state.name) + ', ' : '') + '한 장만 더 골라주세요';
-    el('hint').textContent = '조건부 카드가 나와 흐름 확인을 위해 1장 더 뽑아 주세요';
+    el('hint').textContent = '흐름을 한 번 더 확인할 카드가 필요해요 — 한 장만 더 뽑아 주세요';
     el('btn-send').textContent = sendLabel();
     el('btn-send').disabled = true;
     renderTray();
