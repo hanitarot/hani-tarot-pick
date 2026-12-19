@@ -382,7 +382,7 @@
 
 <script src="vendor/mqtt.min.js"></script>
 <script src="transport.js?v=20261218n"></script>
-<script src="hwaseon.js?v=20261219d"></script>
+<script src="hwaseon.js?v=20261219e"></script>
 <script>
 (function(){
   "use strict";
@@ -422,7 +422,7 @@
       CARD_LIST = (d.cards||[]).filter(function(c){ return c.available && c.img; });
       CARD_LIST.forEach(function(c){ cardMap[c.id] = c; });
     }).catch(function(){}),
-    fetch('hwaseon.json?v=20261219d', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+    fetch('hwaseon.json?v=20261219e', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
       HW_LIST = (d.cards||[]).filter(function(c){ return c.available !== false && c.img; });
       HW_LIST.forEach(function(c){ cardMap[c.id] = c; });
       fillManual();
