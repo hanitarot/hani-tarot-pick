@@ -172,17 +172,18 @@
   .spread-wrap{
     position:relative;padding:32px 0 16px;
     overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
-    scroll-snap-type:x mandatory;
-    -webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;
+    -webkit-overflow-scrolling:touch;touch-action:pan-y;
     scrollbar-width:none;-ms-overflow-style:none;
     cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
     -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%);
             mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%);
   }
   .spread-wrap::-webkit-scrollbar{display:none;width:0;height:0}
-  .spread-wrap.dragging{cursor:grabbing;scroll-snap-type:none}
+  .spread-wrap.dragging{cursor:grabbing}
   .spread{position:relative;height:1px}
-  .slot{position:absolute;left:0;top:0;scroll-snap-align:center;scroll-snap-stop:always;will-change:transform;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  /* 뽑힌 자리를 메울 때만 잠깐 left/transform을 이어 준다 */
+  .spread.reflowing .slot{transition:left .22s cubic-bezier(.2,.8,.3,1), transform .22s cubic-bezier(.2,.8,.3,1)}
+  .slot{position:absolute;left:0;top:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
   /* 덱별 카드 뒷면 — 타로와 화선 오라클을 분리한다 */
   body.deck-hwaseon{--card-back:url("hwaseon/back.jpg")}
   .cardback{
@@ -202,7 +203,7 @@
   .slot.taken{pointer-events:none}
   .slot.taken .cardback{opacity:0;transform:translateY(-20px) scale(.86)}
   /* 중앙을 통과하는 카드가 살짝 들리며 걸리는 느낌 */
-  .slot.pass .cardback{transform:translateY(-5px) scale(1.012);transition:transform .12s ease-out, box-shadow .12s ease-out;box-shadow:0 2px 4px rgba(0,0,0,.5), 0 18px 30px -16px rgba(0,0,0,.95), 0 0 0 1px rgba(233,226,211,.18)}
+  .slot.pass .cardback{transform:translateY(-10px) scale(1.028);transition:transform .12s ease-out, box-shadow .12s ease-out;box-shadow:0 2px 4px rgba(0,0,0,.5), 0 24px 34px -16px rgba(0,0,0,.98), 0 0 0 1px rgba(233,226,211,.26)}
 
   .edge{
     position:absolute;top:50%;margin-top:-17px;width:34px;height:34px;border-radius:50%;z-index:6;
@@ -993,8 +994,25 @@
   var spreadBox = el('spread'), wrap = el('spreadWrap');
   var SP = { cardW:0, cardH:0, step:0, pad:0, drop:0, trackW:0, view:0 };
 
+  function liveCount(){ return Math.max(0, state.order.length - state.takenIdx.length); }
+  function isTaken(i){ return state.takenIdx.indexOf(i) >= 0; }
+  /* 남은 카드 중 rank번째(0부터)의 슬롯 — 뽑혀 빠진 자리는 건너뛴다 */
+  function liveSlot(rank){
+    var kids = spreadBox.children, k = 0;
+    for(var i = 0; i < kids.length; i++){
+      if(isTaken(i)) continue;
+      if(k === rank) return kids[i];
+      k++;
+    }
+    return null;
+  }
+
   function buildSpread(){
+    stopSnapAnim();
+    interruptedSnap = false;
+    clearTimeout(snapTimer);
     spreadBox.innerHTML = '';
+    spreadBox.classList.remove('reflowing');
     var n = state.order.length;
     if(!n){ spreadBox.style.width = '100%'; spreadBox.style.height = '0px'; return; }
 
@@ -1008,11 +1026,9 @@
       : Math.max(32, Math.min(38, cardW * 0.27)));
     var pad = Math.max(18, (view - cardW) / 2);
     var drop = Math.max(20, Math.min(36, cardW * 0.26));
-    var trackW = Math.round(pad * 2 + cardW + (n - 1) * step);
 
-    spreadBox.style.width = trackW + 'px';
+    SP = { cardW:cardW, cardH:cardH, step:step, pad:pad, drop:drop, trackW:0, view:view };
     spreadBox.style.height = (cardH + drop + 6) + 'px';
-    SP = { cardW:cardW, cardH:cardH, step:step, pad:pad, drop:drop, trackW:trackW, view:view };
 
     for(var i = 0; i < n; i++){
       var s = document.createElement('div');
@@ -1020,10 +1036,6 @@
       s.dataset.i = i;
       s.style.width = cardW + 'px';
       s.style.height = cardH + 'px';
-      var t = n > 1 ? (i - (n - 1) / 2) / ((n - 1) / 2) : 0;
-      s.style.left = (pad + i * step).toFixed(1) + 'px';
-      s.style.transform = 'translate3d(0,' + (drop * t * t).toFixed(1) + 'px,0) rotate(' + (5.2 * t).toFixed(2) + 'deg)';
-      s.style.zIndex = String(i + 1);
       var back = document.createElement('div');
       back.className = 'cardback';
       s.appendChild(back);
@@ -1032,18 +1044,82 @@
 
     state.takenIdx.forEach(function(k){
       var s = spreadBox.children[k];
-      if(s){ s.classList.add('taken'); s.style.opacity = '0'; s.style.visibility = 'hidden'; }
+      if(s){ s.classList.add('taken'); s.style.visibility = 'hidden'; }
     });
 
+    reflowSpread(null, true);
     void wrap.scrollWidth;
-    wrap.scrollLeft = Math.max(0, (trackW - view) / 2);
-    syncSpread();
+    /* 가운데 카드가 정확히 스냅 위치에 오도록 시작한다 — 첫 스크롤 이벤트는 사용자 스크롤로 치지 않는다 */
+    var mid = Math.max(0, Math.min(Math.max(0, liveCount() - 1), Math.floor((liveCount() - 1) / 2)));
+    progScroll = true;
+    wrap.scrollLeft = snapLeftFor(mid);
+    if(progEndTimer) clearTimeout(progEndTimer);
+    progEndTimer = setTimeout(function(){ progScroll = false; progEndTimer = null; }, 80);
+    lastCenter = 0;
+    syncSpread(true);
+  }
+
+  /* 뽑힌 자리(.taken)를 빈 틈으로 남기지 않고 남은 카드를 step 간격으로 다시 세운다.
+     op = { rank:뽑은 자리의 순번, center:중앙 카드였는지 } 이면
+     스크롤도 같이 보정해 보고 있던 카드가 화면에서 밀리지 않게 한다. */
+  var reflowTimer = null, reflowUntil = 0, centerLiftPending = false;
+  function reflowSpread(op, silent){
+    if(!SP.step || !SP.cardW) return;
+    var n = state.order.length;
+    var m = liveCount();
+    var kids = spreadBox.children;
+    var shift = 0;
+    if(op && m > 0){
+      var mBefore = m + 1;             // 뽑기 전에는 한 장 더 있었다
+      var r0 = Math.round((wrap.scrollLeft + SP.view / 2 - SP.pad - SP.cardW / 2) / SP.step);
+      r0 = Math.max(0, Math.min(mBefore - 1, r0));
+      if(op.rank < r0) shift = -SP.step;        // 왼쪽 카드가 빠지면 중앙 카드도 왼쪽으로
+    }
+
+    if(op && !silent){
+      spreadBox.classList.add('reflowing');
+      clearTimeout(reflowTimer);
+      reflowTimer = setTimeout(function(){ spreadBox.classList.remove('reflowing'); }, 280);
+      reflowUntil = performance.now() + 250;
+      centerLiftPending = !!op.center;
+    }
+
+    var j = 0;
+    for(var i = 0; i < n; i++){
+      var s = kids[i];
+      if(!s || isTaken(i)) continue;
+      var tt = m > 1 ? (j - (m - 1) / 2) / ((m - 1) / 2) : 0;
+      s.style.left = (SP.pad + j * SP.step).toFixed(1) + 'px';
+      s.style.transform = 'translate3d(0,' + (SP.drop * tt * tt).toFixed(1) + 'px,0) rotate(' + (5.2 * tt).toFixed(2) + 'deg)';
+      s.style.zIndex = String(j + 1);
+      j++;
+    }
+
+    var live = Math.max(1, m);
+    SP.trackW = Math.round(SP.pad * 2 + SP.cardW + (live - 1) * SP.step);
+    spreadBox.style.width = SP.trackW + 'px';
+    var max = Math.max(0, SP.trackW - SP.view);
+    var target = Math.max(0, Math.min(max, wrap.scrollLeft + shift));
+
+    if(op && !silent && shift && Math.abs(target - wrap.scrollLeft) > 0.5){
+      animateScroll(target, 220);        // 카드가 닫히는 동안 화면도 같은 속도로 따라간다
+    }else{
+      if(wrap.scrollLeft > max) wrap.scrollLeft = max;
+      if(wrap.scrollLeft < 0) wrap.scrollLeft = 0;
+      syncSpread(true);
+      if(op && !silent && centerLiftPending){
+        centerLiftPending = false;
+        passLift(centerIndex() - 1);     // 중앙 카드를 뽑아 다음 카드가 그 자리로 들어오면 살짝 들리며 걸린다
+        tick(false);
+      }
+    }
   }
 
   function centerIndex(){
-    if(!SP.step) return 1;
+    var m = liveCount();
+    if(!SP.step || !m) return 1;
     var i = Math.round((wrap.scrollLeft + SP.view / 2 - SP.pad - SP.cardW / 2) / SP.step);
-    return Math.max(1, Math.min(state.order.length, i + 1));
+    return Math.max(1, Math.min(m, i + 1));
   }
 
   var lastCenter = 0;
@@ -1085,15 +1161,16 @@
       src.start(now); src.stop(now + dur + 0.02);
     }catch(e){}
   }
+
   function passLift(idx){
-    var s = spreadBox.children[idx];
+    var s = liveSlot(idx);
     if(!s) return;
     s.classList.add('pass');
     clearTimeout(s._passT);
-    s._passT = setTimeout(function(){ s.classList.remove('pass'); }, 170);
+    s._passT = setTimeout(function(){ s.classList.remove('pass'); }, 200);
   }
 
-  function syncSpread(){
+  function syncSpread(silent){
     var max = Math.max(0, SP.trackW - SP.view);
     var x = Math.max(0, Math.min(max, wrap.scrollLeft));
     el('edgeL').classList.toggle('show', x > 10);
@@ -1108,33 +1185,70 @@
     }
     var cur = centerIndex();
     if(cur !== lastCenter){
-      if(lastCenter){
+      if(lastCenter && !silent){
         try{ if(navigator.vibrate) navigator.vibrate(6); }catch(e){}
         tick(false);
         passLift(cur - 1);
       }
       lastCenter = cur;
     }
-    el('indNum').textContent = cur + ' / ' + state.order.length;
+    el('indNum').textContent = cur + ' / ' + liveCount();
   }
 
-  /* 손을 뗀 뒤 가장 가까운 한 장에 또렷하게 걸리게 한다(스냅 미지원·관성 큰 브라우저 대비) */
-  function snapToNearest(){
-    if(!SP.step || drag.on || pressing) return;
-    var i = Math.max(0, centerIndex() - 1);
+  /* 손을 뗀 자리에서 가까운 카드에 또렷이 멈추게 한다 —
+     CSS scroll-snap 없이 여기서 정한 목표로 짧게 감속해 멈춘다(스냅 충돌·관성 미끄러짐 없음) */
+  var snapRaf = 0, progScroll = false, progEndTimer = null, snapTimer = null, interruptedSnap = false;
+  var lastScrollAt = 0;
+  var SNAP_IDLE = 160;          // 휠·트랙패드처럼 스크롤이 멈춘 뒤 스냅까지 기다리는 시간
+  var SCROLL_TAP_GUARD = 140;   // 스크롤이 멈춘 직후 이 시간 안의 탭은 뽑지 않는다
+  function snapLeftFor(idx){
     var max = Math.max(0, SP.trackW - SP.view);
-    var left = Math.max(0, Math.min(max, SP.pad + i * SP.step + SP.cardW / 2 - SP.view / 2));
-    if(Math.abs(wrap.scrollLeft - left) > 1) wrap.scrollTo({ left: left, behavior:'smooth' });
+    return Math.max(0, Math.min(max, SP.pad + idx * SP.step + SP.cardW / 2 - SP.view / 2));
+  }
+  function stopSnapAnim(){
+    if(snapRaf){ cancelAnimationFrame(snapRaf); snapRaf = 0; interruptedSnap = true; lastScrollAt = performance.now(); }
+    if(progEndTimer){ clearTimeout(progEndTimer); progEndTimer = null; }
+    progScroll = false;
+  }
+  function animateScroll(target, dur){
+    if(snapRaf){ cancelAnimationFrame(snapRaf); snapRaf = 0; }
+    var from = wrap.scrollLeft, delta = target - from;
+    if(Math.abs(delta) < 0.5){
+      wrap.scrollLeft = target;
+      return;
+    }
+    if(!dur) dur = Math.max(130, Math.min(220, Math.abs(delta) * 0.65 + 95));
+    var t0 = performance.now();
+    progScroll = true;
+    function step(now){
+      var p = Math.min(1, (now - t0) / dur);
+      var e = 1 - Math.pow(1 - p, 3);
+      wrap.scrollLeft = from + delta * e;
+      if(p < 1){ snapRaf = requestAnimationFrame(step); return; }
+      snapRaf = 0;
+      wrap.scrollLeft = target;
+      lastScrollAt = performance.now();
+      if(progEndTimer) clearTimeout(progEndTimer);
+      progEndTimer = setTimeout(function(){ progScroll = false; progEndTimer = null; }, 90);
+      syncSpread();
+    }
+    snapRaf = requestAnimationFrame(step);
+  }
+  function snapToNearest(){
+    if(!SP.step || !SP.cardW || drag.on || pressing || snapRaf) return;
+    var m = liveCount();
+    if(!m) return;
+    animateScroll(snapLeftFor(Math.max(0, Math.min(m - 1, centerIndex() - 1))));
   }
 
   function nudge(dir){
     if(!SP.step) return;
     initAudio();
+    var m = liveCount();
+    if(!m) return;
     var cur = Math.max(0, centerIndex() - 1);
-    var to = Math.max(0, Math.min(state.order.length - 1, cur + dir));
-    var max = Math.max(0, SP.trackW - SP.view);
-    var left = Math.max(0, Math.min(max, SP.pad + to * SP.step + SP.cardW / 2 - SP.view / 2));
-    wrap.scrollTo({ left: left, behavior:'smooth' });
+    var to = Math.max(0, Math.min(m - 1, cur + dir));
+    animateScroll(snapLeftFor(to));
   }
   el('edgeL').addEventListener('click', function(e){ e.stopPropagation(); nudge(-1); });
   el('edgeR').addEventListener('click', function(e){ e.stopPropagation(); nudge(1); });
@@ -1143,48 +1257,79 @@
     if(max < 2) return;
     var r = this.getBoundingClientRect();
     var ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / (r.width || 1)));
+    stopSnapAnim();
+    interruptedSnap = false;
     wrap.scrollLeft = ratio * max;
+    lastScrollAt = performance.now();
+    syncSpread();
+    snapToNearest();
   });
 
   wrap.addEventListener('scroll', function(){
     syncSpread();
+    if(progScroll) return;                 // 스냅·되메우기 애니메이션은 사용자 스크롤로 치지 않는다
+    lastScrollAt = performance.now();
     clearTimeout(snapTimer);
-    snapTimer = setTimeout(snapToNearest, 170);
+    snapTimer = setTimeout(snapToNearest, SNAP_IDLE);
   }, { passive:true });
-  var snapTimer = null;
 
-  /* 터치·마우스: 8px 넘게 움직이면 탭이 아니라 스크롤로 본다 */
+  /* 터치·마우스: 8px 넘게 움직이면 탭이 아니라 스크롤로 본다.
+     터치는 touch-action:pan-y로 가로만 1:1로 직접 끌고, 손을 떼면 가까운 카드에 스냅한다.
+     세로 제스처는 브라우저가 페이지 스크롤로 가져간다(pointercancel). */
   var TAP_SLOP = 8;
-  var drag = { on:false, x:0, sl:0 };
+  var drag = { on:false, active:false, x:0, y:0, sl:0, id:null };
   var pressing = false;          // 손가락이 닿아 있는 동안에는 보정 스냅을 멈춘다
   var tap = { x:0, y:0, moved:false };
 
   wrap.addEventListener('pointerdown', function(e){
     initAudio();
+    if(drag.on) return;            // 두 번째 손가락은 무시
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    stopSnapAnim();
     pressing = true;
     tap.x = e.clientX; tap.y = e.clientY; tap.moved = false;
-    if(e.pointerType === 'mouse' && e.button === 0){
-      drag.on = true; drag.x = e.clientX; drag.sl = wrap.scrollLeft;
-    }
+    drag.on = true; drag.active = false; drag.id = e.pointerId;
+    drag.x = e.clientX; drag.y = e.clientY; drag.sl = wrap.scrollLeft;
   });
   wrap.addEventListener('pointermove', function(e){
+    if(!drag.on || (drag.id !== null && e.pointerId !== drag.id)) return;
     var dx = e.clientX - tap.x, dy = e.clientY - tap.y;
     if(!tap.moved && (Math.abs(dx) > TAP_SLOP || Math.abs(dy) > TAP_SLOP)) tap.moved = true;
-    if(drag.on){
-      var mx = e.clientX - drag.x;
-      if(Math.abs(mx) > TAP_SLOP){
-        wrap.scrollLeft = drag.sl - mx;
+    if(!drag.active){
+      var mx = e.clientX - drag.x, my = e.clientY - drag.y;
+      if(Math.abs(mx) > TAP_SLOP && Math.abs(mx) >= Math.abs(my)){
+        drag.active = true;
+        drag.x = e.clientX; drag.sl = wrap.scrollLeft;
         wrap.classList.add('dragging');
-        if(e.cancelable) e.preventDefault();
       }
     }
+    if(drag.active){
+      wrap.scrollLeft = drag.sl - (e.clientX - drag.x);
+      if(e.cancelable) e.preventDefault();
+    }
   }, { passive:false });
-  function endDrag(){ pressing = false; var wasMouse = drag.on; drag.on = false; wrap.classList.remove('dragging'); if(wasMouse) snapToNearest(); }
+  function endDrag(e){
+    if(e && e.pointerId !== undefined && drag.id !== null && e.pointerId !== drag.id) return;
+    var wasActive = drag.active;
+    var wasInterrupted = interruptedSnap;
+    interruptedSnap = false;
+    pressing = false; drag.on = false; drag.active = false; drag.id = null;
+    wrap.classList.remove('dragging');
+    if(wasActive || wasInterrupted){
+      lastScrollAt = performance.now();
+      clearTimeout(snapTimer);
+      snapToNearest();
+    }
+  }
   window.addEventListener('pointerup', endDrag);
-  window.addEventListener('pointercancel', function(){ tap.moved = true; endDrag(); });
+  window.addEventListener('pointercancel', function(e){ tap.moved = true; endDrag(e); });
 
   spreadBox.addEventListener('click', function(e){
     if(tap.moved){ tap.moved = false; return; }
+    /* 스크롤·스냅·되메우기 직후의 탭은 뽑기로 보지 않는다 */
+    if(snapRaf) return;
+    if(performance.now() < reflowUntil) return;
+    if(performance.now() - lastScrollAt < SCROLL_TAP_GUARD) return;
     var s = e.target.closest ? e.target.closest('.slot') : null;
     if(!s) return;
     pickCard(parseInt(s.dataset.i, 10));
@@ -1192,24 +1337,35 @@
 
   function pickCard(i){
     if(state.picked.length >= state.limit) return;
+    if(isTaken(i)) return;
     var slot = spreadBox.children[i];
-    if(!slot || slot.classList.contains('taken')) return;
+    if(!slot) return;
     var card = state.pool[state.order[i]];
     if(!card) return;
+
+    /* 지금 배치에서 i 앞에 남아 있는 카드 수 = 뽑힌 자리의 순번 */
+    var rank = 0;
+    for(var k = 0; k < i; k++) if(!isTaken(k)) rank++;
+    var wasCenter = (rank === centerIndex() - 1);
 
     state.picked.push(card);
     state.takenIdx.push(i);
     /* 체험판은 첫 카드를 뽑는 순간 오늘의 방문 기록을 남긴다(이 방문의 sid면 계속 허용) */
     if(state.picked.length === 1) markTrial('draw');
+
     flyToTray(slot);
     slot.classList.add('taken');
-    setTimeout(function(){ slot.style.visibility = 'hidden'; }, 360);
+    clearTimeout(slot._hideT);
+    slot._hideT = setTimeout(function(){
+      if(slot.classList.contains('taken')) slot.style.visibility = 'hidden';
+    }, 360);
 
     el('c-now').textContent = String(state.picked.length);
     renderTray();
     var enough = state.picked.length >= state.minPick;
     el('btn-send').disabled = !enough;
     el('hint').textContent = enough ? pickDoneHint() : '한 장 더 고르세요';
+    reflowSpread({ rank:rank, center:wasCenter });
     if(navigator.vibrate) try{ navigator.vibrate(12); }catch(e){}
   }
 
