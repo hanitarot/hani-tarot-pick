@@ -254,7 +254,7 @@
 
     /* ---------- 축 판독 ---------- */
     var axis = axisPre;
-    var axisTitle = { contact: '연락', reunion: '재회', mind: '속마음', newlove: '새로운 연애', couple: '연애 중', money: '금전', work: '직장·일', flow: '관계 흐름' }[axis];
+    var axisTitle = { contact: '연락', reunion: '재회', mind: '속마음', newlove: '새로운 연애', couple: '연애 중', money: '금전', work: '직장·일', today: '오늘의 운세', flow: '관계 흐름' }[axis];
     var axisLines = [];
 
     var hasAny = function (nums) { return nums.some(function (k) { return !!byNum(cards, k); }); };
@@ -367,6 +367,19 @@
       return out.slice(0, 6);
     }
 
+    /* 오늘의 운세 — 카드별 오늘의 운세 문장을 그대로 축 판독으로 보여 준다 */
+    function todayLines() {
+      var out = [];
+      cards.forEach(function (c) {
+        if (out.length >= 3) return;
+        var t = trialOf(c, 'today');
+        var txt = (t && t.say) ? plain(t.say) : coreOf(c);
+        if (txt) out.push(c.name + ' — ' + txt);
+      });
+      if (!out.length) out.push('오늘 하루 챙길 자리가 뚜렷하지 않아요');
+      return out.slice(0, 6);
+    }
+
     if (axis === 'contact') axisLines = contactLines();
     else if (axis === 'reunion') axisLines = reunionLines();
     else if (axis === 'mind') axisLines = mindLines();
@@ -374,6 +387,7 @@
     else if (axis === 'couple') axisLines = coupleLines();
     else if (axis === 'work') axisLines = workLines();
     else if (axis === 'money') axisLines = moneyLines();
+    else if (axis === 'today') axisLines = todayLines();
     else axisLines = contactLines().concat(reunionLines()).slice(0, 4);
 
     /* ---------- 조합 (구조적 판독 규칙 v2 §8 카드 관계) ---------- */
@@ -552,7 +566,7 @@
     };
   }
 
-  /* 질문 주제 — 종합 · 연락운 · 재회 · 속마음 · 새로운 연애 · 연애 중 · 금전 · 직장/일 */
+  /* 질문 주제 — 종합 · 연락운 · 재회 · 속마음 · 새로운 연애 · 연애 중 · 금전 · 직장/일 · 오늘의 운세 */
   var SUBJECTS = [
     { k:'all', t:'종합' },
     { k:'contact', t:'연락운' },
@@ -561,7 +575,8 @@
     { k:'newlove', t:'새로운 연애' },
     { k:'couple', t:'연애 중' },
     { k:'money', t:'금전' },
-    { k:'work', t:'직장/일' }
+    { k:'work', t:'직장/일' },
+    { k:'today', t:'오늘의 운세' }
   ];
 
   /* 예전 링크의 subject 값도 살린다 — love(연애/속마음)는 새로운 연애로 연다 */
@@ -579,6 +594,9 @@
      읽을지 정한다. 주제를 직접 고른 경우에는 쓰지 않는다 — 고른 주제가 언제나 우선이다.
      한 낱말이 여러 축에 걸리므로 점수를 더해 가장 높은 축을 고르고, 동점이면 아래 배열 순서를 따른다. */
   var Q_SIGNALS = [
+    /* 오늘의 운세 — '오늘의 운세·운세'는 확실히, '오늘·하루'는 다른 주제 신호가 없을 때만 잡히게 낮춘다 */
+    { k:'today', w:5, re:/오늘의 ?운세|오늘 ?운세|운세/ },
+    { k:'today', w:3, re:/오늘|하루/ },
     /* 속마음 — 상대의 속내를 직접 물은 경우가 가장 먼저다 ('남친 속마음' → 연애 중이 아니라 속마음) */
     { k:'mind', w:5, re:/속마음|속내|어장/ },
     { k:'mind', w:4, re:/무슨 ?생각|어떤 ?생각|진심|마음일까|날 ?어떻게|나를 ?어떻게|좋아하(?:는지|는 ?걸|는 ?마음|냐|니|실까|는 ?건지)/ },
@@ -640,7 +658,7 @@
   function axisOf(q, subject) {
     var key = subjectKey(subject);
     if (key && key !== 'all') {
-      return /^(contact|reunion|mind|newlove|couple|money|work)$/.test(key) ? key : 'flow';
+      return /^(contact|reunion|mind|newlove|couple|money|work|today)$/.test(key) ? key : 'flow';
     }
     return inferSubject(q) || 'flow';
   }
@@ -893,15 +911,18 @@
                hold: '금전운은 아직 열려 있어요 — 어떻게 관리하느냐에 따라 들어올지 새어 나갈지 갈려요' },
     work:    { yes: '일이 풀리는 흐름이 보여요',
                no: '일이 막히기 쉬운 흐름이에요',
-               hold: '일은 아직 열려 있어요 — 어떻게 움직이느냐에 따라 풀릴지 막힐지 갈려요' }
+               hold: '일은 아직 열려 있어요 — 어떻게 움직이느냐에 따라 풀릴지 막힐지 갈려요' },
+    today:   { yes: '오늘은 기운이 앞으로 나가는 날이에요 — 벌여 둔 일이 결실 쪽으로 기울어요',
+               no: '오늘은 기운이 막히기 쉬운 날이에요 — 새로 벌이기보다 지키는 쪽이 나아요',
+               hold: '오늘은 방향이 아직 안 정해진 날이에요 — 어떻게 움직이느냐에 따라 갈려요' }
   };
 
   /* 질문 주제 라벨 — 리딩 줄 앞에 붙는 짧은 이름 */
   var LBL = { all: '종합', contact: '연락운', reunion: '재회', mind: '속마음',
-              newlove: '새로운 연애', couple: '연애 중', money: '금전', work: '직장/일' };
+              newlove: '새로운 연애', couple: '연애 중', money: '금전', work: '직장/일', today: '오늘의 운세' };
   /* 간단 리딩 박스 제목 — 축 이름 + 흐름 */
   var QTITLE = { contact: '연락', reunion: '재회', mind: '속마음', newlove: '새로운 연애',
-                 couple: '연애 중', money: '금전', work: '직장·일' };
+                 couple: '연애 중', money: '금전', work: '직장·일', today: '오늘의 운세' };
 
   /* 질문 주제에 맞는 카드 문장 고르기 (1~2장 맛보기용) — 종합은 속마음, 없으면 첫 문장 */
   function readOf(c, subject) {
@@ -957,6 +978,19 @@
       if (o.voided) block.appendChild(el('p', 'hw-line ls', '사약 상쇄로 무효 — 이 카드의 좋은 기색과 조언은 최종 판독에 쓰지 않아요'));
       if (lineOk(c.meaning)) block.appendChild(el('p', 'hw-line', '핵심 — ' + c.meaning));
       if (c.link) block.appendChild(el('p', 'hw-line', plain(c.link)));
+      if (sKey === 'today') {
+        /* 오늘의 운세 — 관계별 reads 대신 오늘의 운세 문장(say·조언·주의)을 보여 준다 */
+        var tt = trialOf(c, 'today');
+        if (tt) {
+          if (tt.say) block.appendChild(el('p', 'hw-line', '오늘 — ' + plain(tt.say)));
+          var td = cardDir(o);
+          var tipToday = trialTip(c, 'today', td);
+          if (tipToday) block.appendChild(el('p', 'hw-line ls', '지침 — ' + tipToday));
+          if (tt.caution) block.appendChild(el('p', 'hw-line ls', plain(tt.caution)));
+        }
+        wrap.appendChild(block);
+        return;
+      }
       if (biz) {
         /* 금전·직장/일 리딩에서는 관계·감정 문구를 덜어내고 그 축의 카드 문장만 보여 준다 */
         var bbr = '';
@@ -1153,7 +1187,7 @@
         });
         var rTitle = (sKey === 'all')
           ? (cards.length === 2 ? '두 장이 말하는 것' : '카드가 말하는 것')
-          : (QTITLE[sKey] || a.axisTitle) + ' 흐름';
+          : (sKey === 'today' ? '오늘의 운세' : (QTITLE[sKey] || a.axisTitle) + ' 흐름');
         section(box, rTitle, lines, true);
         /* 주의 — 뽑은 카드마다 본문에 없는 주의 하나씩(2장이면 두 장 다) */
         var cauList = [];

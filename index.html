@@ -146,6 +146,8 @@
   .lock-prev-q{font-size:12.5px;line-height:1.65;color:rgba(233,226,211,.84);margin:0 0 3px;word-break:keep-all;overflow-wrap:anywhere}
   .lock-prev-cards{font-size:11.5px;line-height:1.6;color:rgba(233,226,211,.52);margin:0;word-break:keep-all}
   .lock-cta{margin-top:20px}
+  .lock-today{margin:0 0 10px}
+  .lock-free{font-size:11.5px;line-height:1.65;color:rgba(233,226,211,.58);margin:0 0 10px;letter-spacing:.01em;word-break:keep-all}
   .lock-price{margin:10px 0 0}
   .menu-modal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:18px}
   .menu-modal[hidden]{display:none}
@@ -352,6 +354,7 @@
         <button class="chip" data-subject="couple"><b>연애 중</b></button>
         <button class="chip" data-subject="money"><b>금전</b></button>
         <button class="chip" data-subject="work"><b>직장/일</b></button>
+        <button class="chip" data-subject="today"><b>오늘의 운세</b></button>
       </div>
     </div>
     <div class="field" id="f-spread">
@@ -441,6 +444,8 @@
         <p class="lock-prev-cards" id="lock-prev-cards" hidden></p>
       </div>
       <div class="lock-cta">
+        <p class="lock-free" id="lock-free">오늘의 운세는 횟수 제한 없이 무료로 볼 수 있어요</p>
+        <button class="btn primary lock-today" id="btn-today-free" type="button">오늘의 운세 무료로 보기</button>
         <a class="btn accent consult-btn" id="btn-consult-lock" href="http://pf.kakao.com/_HuttG" target="_blank" rel="noopener noreferrer">카카오톡 채널 상담하기</a>
         <button class="btn ghost price-btn lock-price" id="btn-price-lock" type="button">상담 가격표 보기</button>
         <div class="sns-links">
@@ -467,7 +472,7 @@
 
 <script src="vendor/mqtt.min.js"></script>
 <script src="transport.js?v=20261218n"></script>
-<script src="hwaseon.js?v=20261220a"></script>
+<script src="hwaseon.js?v=20261220b"></script>
 <script>
 (function(){
   "use strict";
@@ -550,9 +555,10 @@
   }
 
   /* 링크의 subject 값 — 예전 love(연애/속마음) 링크는 새로운 연애로 연다.
-     체험판 주제 칩에서 종합(all)을 뺐으니, 값이 없거나 all이면 첫 주제(연락운)로 연다 */
+     체험판 주제 칩에서 종합(all)을 뺐으니, 값이 없거나 all이면 첫 주제(연락운)로 연다.
+     today(오늘의 운세)는 체험판 횟수와 관계없이 무제한 열려 있다 */
   var SUBJ_DEFAULT = 'contact';
-  var SUBJ_KEYS = { contact:1, reunion:1, mind:1, newlove:1, couple:1, money:1, work:1 };
+  var SUBJ_KEYS = { contact:1, reunion:1, mind:1, newlove:1, couple:1, money:1, work:1, today:1 };
   function subjParam(v){
     v = (v || '').trim();
     if(v === 'love') v = 'newlove';
@@ -681,8 +687,8 @@
     return out;
   }
   /* 잠금 사유 — 'limit'(총 5일 소진) · 'today'(당일 재방문) · ''(열림)
-     이 방문의 sid이면 같은 방문으로 보고 열어 둔다 */
-  function trialLockState(){
+     이 방문의 sid이면 같은 방문으로 보고 열어 둔다. 오늘의 운세 제외는 여기서 하지 않는다 */
+  function trialLockReason(){
     if(state.topic) return '';
     var rec = readTrial();
     if(!rec) return '';
@@ -690,6 +696,13 @@
     if(trialDays(rec).length >= 5) return 'limit';
     if(rec.date === kstDate()) return 'today';
     return '';
+  }
+  /* 오늘의 운세는 체험 횟수와 관계없이 무제한 열리는 주제다(화선 주제일 때만) */
+  function todayFree(){ return state.deck === 'hwaseon' && state.subject === 'today'; }
+  function trialLockState(){
+    if(state.topic) return '';
+    if(todayFree()) return '';
+    return trialLockReason();
   }
   function trialLockedToday(){ return !!trialLockState(); }
   function trialSummary(status){
@@ -712,6 +725,7 @@
   }
   function markTrial(status){
     if(state.topic) return;
+    if(todayFree()) return;          // 오늘의 운세는 체험 횟수를 차감하지 않는다
     var rec = trialSummary(status);
     var days = trialDays(readTrial());
     if(days.indexOf(rec.date) < 0) days.push(rec.date);
@@ -720,7 +734,7 @@
   }
   function showLocked(){
     var rec = readTrial();
-    var reason = trialLockState();
+    var reason = trialLockReason();
     var title = el('lock-title');
     if(title) title.textContent = reason === 'limit' ? '무료 체험(총 5일)을 모두 사용했어요' : '오늘 무료 체험을 이미 사용했어요';
     var body = el('lock-body') || document.querySelector('#s-locked .lock-body');
@@ -747,6 +761,19 @@
     show('locked');
   }
 
+  /* 잠금 화면의 '오늘의 운세 무료로 보기' — 주제를 오늘의 운세로 바꾸고 뽑기 화면으로 바로 들어간다 */
+  function enterTodayFree(){
+    if(state.deck !== 'hwaseon') setDeck('hwaseon');
+    state.subject = 'today';
+    state.subjectManual = true;
+    syncSubjectChips();
+    if(!deckCards().length){ toast('카드를 불러오는 중이에요. 잠시 후 다시 눌러주세요'); return; }
+    state.total = resolveTotal();
+    renderSpreadChips();
+    startSession();
+  }
+  if(el('btn-today-free')) el('btn-today-free').addEventListener('click', enterTodayFree);
+
   var TRIAL_UNLOCK = (qs('unlock') || '').trim().toLowerCase() === 'hani';
   if(TRIAL_UNLOCK){
     clearTrial();
@@ -772,7 +799,7 @@
       .catch(function(){ DECK_CARDS[key] = []; });
   }
 
-  Promise.all([ loadDeck('tarot', 'cards.json?v=20261218r'), loadDeck('hwaseon', 'hwaseon.json?v=20261220a') ]).then(function(){
+  Promise.all([ loadDeck('tarot', 'cards.json?v=20261218r'), loadDeck('hwaseon', 'hwaseon.json?v=20261220b') ]).then(function(){
     if(!DECK_CARDS.tarot.length) toast('카드 데이터를 불러오지 못했어요');
     if(LOCKED) return;
     /* 배열법(spread·n)까지 정해진 링크 → 바로 뽑기 / 이름만 있는 링크 → 배열법 선택 화면 */
@@ -826,7 +853,15 @@
   });
   el('subjectChips').addEventListener('click', function(e){
     var b = e.target.closest('.chip'); if(!b) return;
+    var prev = state.subject;
     state.subject = b.dataset.subject;
+    /* 잠긴 상태에서 다른 7개 주제를 고르려 하면 잠금 안내 — 오늘의 운세만 열려 있다 */
+    if(trialLockState()){
+      state.subject = prev;
+      syncSubjectChips();
+      showLocked();
+      return;
+    }
     state.subjectManual = true;           // 직접 고른 주제가 질문 키워드보다 우선한다
     [].forEach.call(this.children, function(c){ c.classList.toggle('on', c === b); });
   });
@@ -835,10 +870,12 @@
       c.classList.toggle('on', c.dataset.subject === state.subject);
     });
   }
-  /* 질문에 주제 키워드가 있으면 그 주제 칩으로 맞춰 준다 — 7개 주제 안에서만.
-     칩을 직접 골랐으면 건드리지 않고, 걸리는 키워드가 없으면 지금 칩을 그대로 둔다 */
+  /* 질문에 주제 키워드가 있으면 그 주제 칩으로 맞춰 준다 — 8개 주제 안에서만.
+     칩을 직접 골랐으면 건드리지 않고, 걸리는 키워드가 없으면 지금 칩을 그대로 둔다.
+     잠긴 상태에서 오늘의 운세를 보고 있으면 키워드로 다른 주제에 넘기지 않는다 */
   function matchSubjectFromQuestion(q){
     if(state.subjectManual) return;
+    if(todayFree() && trialLockReason()) return;
     if(!window.HWASEON || !HWASEON.inferSubject) return;
     var inf = HWASEON.inferSubject(q || '');
     if(!inf || inf === 'all' || !SUBJ_KEYS[inf]) return;
