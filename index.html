@@ -172,7 +172,7 @@
   .spread-wrap{
     position:relative;padding:32px 0 16px;
     overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
-    -webkit-overflow-scrolling:touch;touch-action:pan-y;
+    -webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;
     scrollbar-width:none;-ms-overflow-style:none;
     cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
     -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%);
@@ -1274,8 +1274,7 @@
   }, { passive:true });
 
   /* 터치·마우스: 8px 넘게 움직이면 탭이 아니라 스크롤로 본다.
-     터치는 touch-action:pan-y로 가로만 1:1로 직접 끌고, 손을 떼면 가까운 카드에 스냅한다.
-     세로 제스처는 브라우저가 페이지 스크롤로 가져간다(pointercancel). */
+     터치는 브라우저 네이티브 가로 스크롤(touch-action:pan-x pan-y)에 맡기고, 마우스만 1:1 드래그한다. */
   var TAP_SLOP = 8;
   var drag = { on:false, active:false, x:0, y:0, sl:0, id:null };
   var pressing = false;          // 손가락이 닿아 있는 동안에는 보정 스냅을 멈춘다
@@ -1283,18 +1282,18 @@
 
   wrap.addEventListener('pointerdown', function(e){
     initAudio();
-    if(drag.on) return;            // 두 번째 손가락은 무시
-    if(e.pointerType === 'mouse' && e.button !== 0) return;
     stopSnapAnim();
     pressing = true;
     tap.x = e.clientX; tap.y = e.clientY; tap.moved = false;
-    drag.on = true; drag.active = false; drag.id = e.pointerId;
-    drag.x = e.clientX; drag.y = e.clientY; drag.sl = wrap.scrollLeft;
+    if(e.pointerType === 'mouse' && e.button === 0){
+      drag.on = true; drag.active = false; drag.id = e.pointerId;
+      drag.x = e.clientX; drag.y = e.clientY; drag.sl = wrap.scrollLeft;
+    }
   });
   wrap.addEventListener('pointermove', function(e){
-    if(!drag.on || (drag.id !== null && e.pointerId !== drag.id)) return;
     var dx = e.clientX - tap.x, dy = e.clientY - tap.y;
     if(!tap.moved && (Math.abs(dx) > TAP_SLOP || Math.abs(dy) > TAP_SLOP)) tap.moved = true;
+    if(!drag.on || (drag.id !== null && e.pointerId !== drag.id)) return;
     if(!drag.active){
       var mx = e.clientX - drag.x, my = e.clientY - drag.y;
       if(Math.abs(mx) > TAP_SLOP && Math.abs(mx) >= Math.abs(my)){
@@ -1309,7 +1308,7 @@
     }
   }, { passive:false });
   function endDrag(e){
-    if(e && e.pointerId !== undefined && drag.id !== null && e.pointerId !== drag.id) return;
+    if(drag.on && e && e.pointerId !== undefined && drag.id !== null && e.pointerId !== drag.id) return;
     var wasActive = drag.active;
     var wasInterrupted = interruptedSnap;
     interruptedSnap = false;
@@ -1318,7 +1317,7 @@
     if(wasActive || wasInterrupted){
       lastScrollAt = performance.now();
       clearTimeout(snapTimer);
-      snapToNearest();
+      snapTimer = setTimeout(snapToNearest, SNAP_IDLE);
     }
   }
   window.addEventListener('pointerup', endDrag);
