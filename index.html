@@ -428,12 +428,12 @@
     <button class="btn primary" id="btn-retry" style="margin-top:10px" hidden>다시 전달하기</button>
   </section>
 
-  <!-- 4. 체험판 1회 사용 후 잠금 -->
+  <!-- 4. 체험판 잠금(당일 재방문 · 총 5일 소진) -->
   <section class="screen" id="s-locked">
     <div class="lock-card">
       <p class="lock-eyebrow">체험판</p>
       <h2 class="lock-title" id="lock-title">오늘 무료 체험을 이미 사용했어요</h2>
-      <p class="lock-body">체험판은 하루 한 번 들어왔을 때만 이용할 수 있어요</p>
+      <p class="lock-body" id="lock-body">체험판은 하루 한 번, 총 5일까지 이용할 수 있어요</p>
       <div class="lock-prev" id="lock-prev" hidden>
         <span class="lock-prev-tag" id="lock-prev-tag">지난 체험</span>
         <p class="lock-prev-q" id="lock-prev-q" hidden></p>
@@ -604,7 +604,8 @@
 
   /* ---------- 체험판 방문 잠금 ---------- */
   /* 체험판(!state.topic)은 들어온 그 방문 동안 여러 번 뽑을 수 있고,
-     나갔다가 그날(KST) 다시 들어오면 잠금 화면이 뜬다. 날짜가 바뀌면 다시 열린다.
+     나갔다가 그날(KST) 다시 들어오면 당일 잠금 화면이 뜬다. 날짜가 바뀌면 다시 열린다.
+     다만 사용한 KST 날짜를 rec.days에 쌓아 총 5일을 채우면, 새 방문은 영구 잠금이다.
      방문 구분은 sessionStorage의 랜덤 ID(탭을 닫으면 사라짐)로 하고,
      사용 기록은 localStorage와 쿠키에 함께 남긴다(한쪽을 지워도 풀리지 않게).
      타로·화선 구분 없이 한 키로 묶는다. ?unlock=hani는 비공개 해제용이다. */
@@ -668,13 +669,28 @@
       document.cookie = TRIAL_KEY + '=; Max-Age=0; Path=' + location.pathname.replace(/[^/]*$/, '') + '; SameSite=Lax' + secure;
     }catch(e){}
   }
-  /* 그날(KST) 다른 방문에서 이미 썼는지 — 오늘이고, 이 방문의 sid와 다르면 잠금 */
-  function trialLockedToday(){
-    if(state.topic) return false;
-    var rec = readTrial();
-    if(!rec) return false;
-    return rec.date === kstDate() && rec.sid !== TRIAL_SID;
+  /* 사용한 KST 날짜 목록 — 예전 기록에 days가 없고 date만 있으면 [rec.date]로 본다 */
+  function trialDays(rec){
+    if(!rec) return [];
+    var list = Array.isArray(rec.days) ? rec.days : (rec.date ? [rec.date] : []);
+    var out = [];
+    for(var i = 0; i < list.length; i++){
+      if(typeof list[i] === 'string' && list[i] && out.indexOf(list[i]) < 0) out.push(list[i]);
+    }
+    return out;
   }
+  /* 잠금 사유 — 'limit'(총 5일 소진) · 'today'(당일 재방문) · ''(열림)
+     이 방문의 sid이면 같은 방문으로 보고 열어 둔다 */
+  function trialLockState(){
+    if(state.topic) return '';
+    var rec = readTrial();
+    if(!rec) return '';
+    if(rec.sid === TRIAL_SID) return '';
+    if(trialDays(rec).length >= 5) return 'limit';
+    if(rec.date === kstDate()) return 'today';
+    return '';
+  }
+  function trialLockedToday(){ return !!trialLockState(); }
   function trialSummary(status){
     var hw = state.deck === 'hwaseon';
     var subj = '';
@@ -695,10 +711,19 @@
   }
   function markTrial(status){
     if(state.topic) return;
-    writeTrial(trialSummary(status));
+    var rec = trialSummary(status);
+    var days = trialDays(readTrial());
+    if(days.indexOf(rec.date) < 0) days.push(rec.date);
+    rec.days = days;
+    writeTrial(rec);
   }
   function showLocked(){
     var rec = readTrial();
+    var reason = trialLockState();
+    var title = el('lock-title');
+    if(title) title.textContent = reason === 'limit' ? '무료 체험(총 5일)을 모두 사용했어요' : '오늘 무료 체험을 이미 사용했어요';
+    var body = el('lock-body') || document.querySelector('#s-locked .lock-body');
+    if(body) body.textContent = reason === 'limit' ? '체험판은 하루 한 번, 총 5일까지만 이용할 수 있어요' : '체험판은 하루 한 번, 총 5일까지 이용할 수 있어요';
     var prev = el('lock-prev');
     if(prev){
       var q = rec && rec.question ? rec.question : '';
@@ -708,7 +733,7 @@
       prev.hidden = !hasPrev;
       if(hasPrev){
         var tag = el('lock-prev-tag');
-        if(tag) tag.textContent = '오늘 체험' + (rec.deckName ? ' · ' + rec.deckName : '');
+        if(tag) tag.textContent = (reason === 'limit' ? '최근 체험' : '오늘 체험') + (rec.deckName ? ' · ' + rec.deckName : '');
         var qe = el('lock-prev-q');
         var bits = [];
         if(q) bits.push('\u201C' + q + '\u201D');
@@ -732,7 +757,7 @@
       history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
     }catch(e){}
   }
-  var LOCKED = trialLockedToday();
+  var LOCKED = trialLockState();
 
   /* ---------- 카드 데이터 ---------- */
   /* 덱마다 목록을 따로 불러온다 — 타로 cards.json · 화선 오라클 hwaseon.json */
