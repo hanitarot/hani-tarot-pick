@@ -472,6 +472,7 @@
 
 <script src="vendor/mqtt.min.js"></script>
 <script src="transport.js?v=20261218n"></script>
+<script src="visitlog.js?v=20261222a"></script>
 <script src="hwaseon.js?v=20261220b"></script>
 <script>
 (function(){
@@ -1472,6 +1473,27 @@
       count: cards.length, cards: cards, ts: s.ts, tz: s.tz
     };
     state.last = { kind:'base', data:data };
+    /* 구글 시트 영구 로그 — 조용히 한 줄 남긴다(실패해도 화면은 그대로) */
+    if(window.HANILOG && HANILOG.draw){
+      try{
+        var lgSubj = '';
+        if(state.deck === 'hwaseon'){
+          var lgEff = state.subject;
+          if(window.HWASEON && HWASEON.resolveSubject){
+            lgEff = HWASEON.resolveSubject(HWASEON.subjectKey(state.subject), state.question);
+          }
+          if(!lgEff || lgEff === 'all') lgEff = state.subject;
+          lgSubj = subjectLabel(lgEff);
+        }
+        HANILOG.draw({
+          deck: state.deck === 'hwaseon' ? '화선' : '타로',
+          subject: lgSubj,
+          question: state.question || '',
+          cards: cards.map(function(c){ return c.name || ''; }).filter(Boolean).join(' / '),
+          sid: state.sid || ''
+        });
+      }catch(e){}
+    }
     transmit(data);
   }
 
