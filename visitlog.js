@@ -27,7 +27,7 @@
     host = String(host || '').toLowerCase();
     if (!host) return '';
     if (host.indexOf('instagram') >= 0 || host.indexOf('ig.me') >= 0) return 'insta';
-    if (host.indexOf('threads') >= 0) return 'threads';
+    if (host.indexOf('threads') >= 0 || /(^|\.)threads\.(net|com)$/.test(host)) return 'threads';
     if (host.indexOf('daangn') >= 0 || host.indexOf('karrot') >= 0) return 'daangn';
     if (host.indexOf('naver') >= 0) return 'naver';
     if (host.indexOf('google') >= 0) return 'google';
@@ -54,11 +54,33 @@
     return 'direct';
   }
 
-  function deviceOf(){
-    var ua = navigator.userAgent || '';
-    if (/iPhone|iPad|iPod/i.test(ua)) return 'iOS';
-    if (/Android/i.test(ua)) return 'Android';
-    return 'PC';
+  /* 기기 — 봇/미리보기 우선, 아니면 OS · 앱/브라우저 (예: 'iOS · 인스타', 'PC · 크롬', '봇 · Meta미리보기')
+     시트의 기존 device 열에 그대로 들어가도록 30자 이내로 짧게 유지한다 */
+  function deviceOf(ua){
+    ua = (ua === undefined || ua === null)
+      ? ((typeof navigator !== 'undefined' && navigator.userAgent) || '')
+      : String(ua);
+    /* 봇·링크 미리보기 크롤러 */
+    if (/facebookexternalhit|Facebot|Meta-ExternalAgent|Meta-ExternalFetcher/i.test(ua)) return '봇 · Meta미리보기';
+    if (/kakaotalk-scrap/i.test(ua)) return '봇 · 카톡미리보기';
+    if (/Googlebot|bingbot|Yeti|NaverBot|Slurp|DuckDuckBot|Applebot/i.test(ua)) return '봇 · 검색크롤러';
+    if (/HeadlessChrome|Playwright|Puppeteer|\bbot\b|crawler|spider/i.test(ua)) return '봇 · 자동접속';
+    var os = /iPhone|iPad|iPod/i.test(ua) ? 'iOS' : (/Android/i.test(ua) ? 'Android' : 'PC');
+    var app = '';
+    /* 인스타보다 스레드(Barcelona)를 먼저 — 일부 스레드 UA에 Instagram 토큰이 함께 들어온다 */
+    if (/Barcelona/i.test(ua)) app = '스레드';
+    else if (/Instagram/i.test(ua)) app = '인스타';
+    else if (/KAKAOTALK/i.test(ua)) app = '카톡';
+    else if (/FBAN|FBAV|FBIOS|FB_IAB/i.test(ua)) app = '페북';
+    else if (/NAVER/i.test(ua)) app = '네이버';
+    else if (/DaumApps/i.test(ua)) app = '다음';
+    else if (/SamsungBrowser/i.test(ua)) app = '삼성브라우저';
+    else if (/Whale/i.test(ua)) app = '웨일';
+    else if (/EdgiOS|EdgA|Edg\//i.test(ua)) app = '엣지';
+    else if (/CriOS|Chrome/i.test(ua)) app = '크롬';
+    else if (/Safari/i.test(ua) && !/Firefox|FxiOS/i.test(ua)) app = '사파리';
+    var label = app ? (os + ' · ' + app) : os;
+    return label.slice(0, 30);
   }
 
   /* 익명 기기ID — 이 브라우저에만 남는 랜덤 씨앗을 짧은 해시로 바꾼다 */
