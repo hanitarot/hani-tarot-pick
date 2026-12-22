@@ -308,6 +308,31 @@
     width:max-content;max-width:calc(100vw - 48px);text-align:center;line-height:1.5;
   }
   .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  /* 오늘의 운세 전용 모드 — 제목·날짜·1장 뽑기만 (body.today-mode) */
+  .today-head{display:none;text-align:center;margin:2px 0 6px}
+  body.today-mode #s-intro{display:none !important}
+  body.today-mode #today-head{display:block}
+  body.today-mode #s-draw .draw-head,
+  body.today-mode #s-draw .draw-echo{display:none}
+  body.today-mode #btn-shuffle{display:none}
+  body.today-mode #s-draw .spread-outer{margin-top:2px}
+  .today-title{font-family:var(--serif);font-size:27px;font-weight:600;letter-spacing:.05em;color:var(--ivory);margin:0 0 9px;line-height:1.3}
+  .today-date{font-size:12px;letter-spacing:.09em;color:rgba(233,226,211,.62);margin:0 0 7px}
+  .today-lead{font-size:13px;line-height:1.65;color:var(--ivory-dim);margin:0;word-break:keep-all}
+  /* 오늘의 운세 결과 — 흐름 한 줄 + 라벨 블록 4개(해야 할 것·조심할 것·연애운·금전운) */
+  .today-read{margin:22px 0 0}
+  .today-flow{font-family:var(--serif);font-size:14.5px;line-height:1.8;color:rgba(233,226,211,.9);text-align:center;margin:0 2px 16px;letter-spacing:.005em;word-break:keep-all}
+  .today-blocks{display:flex;flex-direction:column;gap:9px}
+  .today-block{padding:13px 15px 14px;border:1px solid rgba(233,226,211,.14);border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012));text-align:left}
+  .today-label{display:inline-block;font-size:10.5px;font-weight:600;letter-spacing:.08em;padding:3px 10px;border-radius:999px;border:1px solid rgba(233,226,211,.2);background:rgba(255,255,255,.03);color:var(--ivory);margin:0 0 8px}
+  .today-block.do .today-label{border-color:rgba(143,191,154,.45);background:rgba(143,191,154,.1);color:#cfe1cd}
+  .today-block.caution .today-label{border-color:rgba(138,63,63,.65);background:rgba(138,63,63,.16);color:#e2bcbc}
+  .today-block.love .today-label{border-color:rgba(203,186,141,.42);background:rgba(203,186,141,.08);color:#e2d8bd}
+  .today-block.money .today-label{border-color:rgba(203,186,141,.42);background:rgba(203,186,141,.08);color:#e2d8bd}
+  .today-text{margin:0;font-size:13.5px;line-height:1.75;color:rgba(233,226,211,.92);letter-spacing:.005em;word-break:keep-all;overflow-wrap:anywhere}
+  .today-other-link{display:block;text-align:center;margin:18px 0 2px;padding:4px 0;font-size:12px;letter-spacing:.02em;color:rgba(233,226,211,.52);text-decoration:none}
+  .today-other-link:active{color:rgba(233,226,211,.88)}
 </style>
 </head>
 <body>
@@ -366,6 +391,12 @@
 
   <!-- 2. 뽑기 -->
   <section class="screen" id="s-draw">
+    <!-- 오늘의 운세 전용 머리 — ?subject=today 로 들어오면 이 제목·날짜만 보이고 질문·덱·주제는 숨긴다 -->
+    <div class="today-head" id="today-head">
+      <p class="today-title">오늘의 운세</p>
+      <p class="today-date" id="today-date">오늘 하루의 흐름</p>
+      <p class="today-lead">한 장을 골라 오늘 조심할 것과 흐름을 확인해 보세요</p>
+    </div>
     <div class="draw-head">
       <div class="greet" id="greet">마음이 가는 카드를 골라주세요</div>
       <div class="counter"><b id="c-now">0</b>/<span id="c-total">3</span></div>
@@ -402,6 +433,11 @@
     <div class="revealed" id="revealed"></div>
     <!-- 화선 오라클 간단 리딩 (체험판은 바로, 상담 링크는 상담사 콘솔에서) -->
     <section class="hw-read" id="reading" hidden></section>
+    <!-- 오늘의 운세 전용 결과 — 흐름 한 줄 + 해야 할 것·조심할 것·연애운·금전운 -->
+    <section class="today-read" id="today-reading" hidden>
+      <p class="today-flow" id="today-flow" hidden></p>
+      <div class="today-blocks" id="today-blocks"></div>
+    </section>
     <!-- 첫 카드의 흐름이 안 정해지면 확인용 1장 추가 뽑기 -->
     <div class="extra-box" id="extra-box" hidden>
       <p class="extra-lead" id="extra-lead">흐름이 한쪽으로 정해지지 않아 한 장 더 뽑아 봐요</p>
@@ -429,6 +465,7 @@
       <button class="btn ghost" id="btn-copy">결과 텍스트 복사</button>
       <button class="btn primary" id="btn-next">다음 질문 뽑기</button>
     </div>
+    <a class="today-other-link" id="today-other-link" href="index.html" hidden>다른 질문으로 체험하기</a>
     <button class="btn primary" id="btn-retry" style="margin-top:10px" hidden>다시 전달하기</button>
   </section>
 
@@ -571,11 +608,16 @@
     return !!SUBJ_KEYS[v];
   }
 
+  /* 오늘의 운세 전용 모드 — ?subject=today(상담 링크 ?t= 없음)면 일반 체험판 화면 대신
+     제목·날짜·화선 오라클 1장 뽑기만 있는 심플 화면으로 연다.
+     잠금 해제 버튼(enterTodayFree)으로 들어와도 이 모드로 연다. */
+  var TODAY_MODE = ((qs('subject') || '').trim() === 'today') && !(qs('t') || '').trim();
+
   var state = {
     name: (qs('name') || '').trim().slice(0,24),
     question: (qs('q') || '').trim().slice(0,200),
     topic: (qs('t') || '').trim(),
-    deck: deckParam(),   // 고른 덱 키(tarot · hwaseon)
+    deck: TODAY_MODE ? 'hwaseon' : deckParam(),   // 오늘의 운세 전용은 화선 오라클 고정 · 고른 덱 키(tarot · hwaseon)
     subject: subjParam(qs('subject')),   // 질문 주제(화선 간단 리딩) — 속마음·새로운 연애·연애 중 분리
     subjectManual: subjExplicit(qs('subject')),  // 칩을 직접 골랐는지 — 아니면 질문 키워드로 자동 맞춤
     total: 0,            // 아래 setDeck에서 링크 값으로 맞춘다
@@ -764,10 +806,12 @@
 
   /* 잠금 화면의 '오늘의 운세 무료로 보기' — 주제를 오늘의 운세로 바꾸고 뽑기 화면으로 바로 들어간다 */
   function enterTodayFree(){
+    TODAY_MODE = true;
     if(state.deck !== 'hwaseon') setDeck('hwaseon');
     state.subject = 'today';
     state.subjectManual = true;
     syncSubjectChips();
+    applyTodayUi();
     if(!deckCards().length){ toast('카드를 불러오는 중이에요. 잠시 후 다시 눌러주세요'); return; }
     state.total = resolveTotal();
     renderSpreadChips();
@@ -801,7 +845,17 @@
   }
 
   Promise.all([ loadDeck('tarot', 'cards.json?v=20261218r'), loadDeck('hwaseon', 'hwaseon.json?v=20261220b') ]).then(function(){
-    if(!DECK_CARDS.tarot.length) toast('카드 데이터를 불러오지 못했어요');
+    if(!DECK_CARDS.tarot.length && !TODAY_MODE) toast('카드 데이터를 불러오지 못했어요');
+    /* 오늘의 운세 전용 — 첫 화면부터 바로 화선 오라클 1장 뽑기(질문·덱·주제 없이) */
+    if(TODAY_MODE){
+      if(!DECK_CARDS.hwaseon.length){
+        document.body.classList.remove('today-mode');   // 카드 로드 실패 시 기본 화면이라도 보이게
+        toast('카드를 불러오지 못했어요');
+        return;
+      }
+      startSession();
+      return;
+    }
     if(LOCKED) return;
     /* 배열법(spread·n)까지 정해진 링크 → 바로 뽑기 / 이름만 있는 링크 → 배열법 선택 화면 */
     var spRaw = (qs('spread') || '').trim();
@@ -933,6 +987,47 @@
   function withNim(name){
     if(!name) return '';
     return name.slice(-1) === '님' ? name : name + '님';
+  }
+
+  /* ---------- 오늘의 운세 전용 화면 ---------- */
+  /* 오늘 날짜(KST) — '12월 22일 · 오늘 하루의 흐름' */
+  function todayDateLabel(){
+    var m = 0, d = 0;
+    try{
+      var parts = new Intl.DateTimeFormat('en-US', {timeZone:'Asia/Seoul', month:'numeric', day:'numeric'}).formatToParts(new Date());
+      for(var i = 0; i < parts.length; i++){
+        if(parts[i].type === 'month') m = parseInt(parts[i].value, 10);
+        if(parts[i].type === 'day') d = parseInt(parts[i].value, 10);
+      }
+    }catch(e){}
+    if(!m || !d){
+      var k = kstDate();
+      m = parseInt(k.slice(5, 7), 10); d = parseInt(k.slice(8, 10), 10);
+    }
+    return m + '월 ' + d + '일 · 오늘 하루의 흐름';
+  }
+  /* '다른 질문으로 체험하기' 링크 — 지금 주소에서 subject만 떼고 ref 등은 유지 */
+  function otherTrialHref(){
+    try{
+      var usp = new URLSearchParams(location.search);
+      usp.delete('subject');
+      var rest = usp.toString();
+      return 'index.html' + (rest ? '?' + rest : '');
+    }catch(e){ return 'index.html'; }
+  }
+  /* 오늘의 운세 전용 모드 화면 다듬기 — 제목·날짜·하단 링크·버튼 문구 */
+  function applyTodayUi(){
+    if(!TODAY_MODE) return;
+    document.body.classList.add('today-mode');
+    document.title = '오늘의 운세 · HANITARoT';
+    if(el('today-date')) el('today-date').textContent = todayDateLabel();
+    if(el('today-other-link')){
+      el('today-other-link').href = otherTrialHref();
+      el('today-other-link').hidden = false;
+    }
+    if(el('btn-next')) el('btn-next').textContent = '오늘의 운세 다시 뽑기';
+    if(el('lead-title')) el('lead-title').textContent = '오늘의 운세';
+    if(el('lead-note')) el('lead-note').textContent = '오늘 하루의 흐름';
   }
 
   /* 이름만 지정된 링크: 이름·질문 입력 칸은 숨기고 덱·배열법만 고르게 한다 */
@@ -1548,15 +1643,17 @@
     if(ok === false){ el('btn-retry').hidden = false; el('btn-retry').disabled = false; }
   }
 
-  /* 체험판 화선 1장에서 첫 카드의 흐름이 안 정해지면 확인용 1장을 더 뽑게 한다(최대 2장, 1회 한정) */
+  /* 체험판 화선 1장에서 첫 카드의 흐름이 안 정해지면 확인용 1장을 더 뽑게 한다(최대 2장, 1회 한정)
+     오늘의 운세 전용 모드는 조건부여도 무조건 1장만 뽑고 끝낸다 */
   function canOfferExtra(){
+    if(TODAY_MODE) return false;
     return guest() && state.deck === 'hwaseon' && state.base.length === 1 &&
       !!state.base[0] && state.base[0].verdict === '조건부' && !state.extraUsed;
   }
 
   /* 결과 화면의 '1장 더 뽑기' — 이미 뽑은 카드는 트레이에 두고 2장째만 고르게 한다 */
   function beginExtra(){
-    if(!state.extraOffer) return;
+    if(TODAY_MODE || !state.extraOffer) return;
     state.extraUsed = true;
     state.extraOffer = false;
     if(el('extra-box')) el('extra-box').hidden = true;
@@ -1661,11 +1758,102 @@
 
   function renderResult(){
     if(el('base-title')){
-      el('base-title').textContent = state.deck === 'hwaseon' ? '화선 오라클 · 뽑은 카드' : '내가 뽑은 카드';
+      el('base-title').textContent = TODAY_MODE ? '오늘 뽑은 카드'
+        : (state.deck === 'hwaseon' ? '화선 오라클 · 뽑은 카드' : '내가 뽑은 카드');
     }
     renderAsk();
     renderGroup(el('revealed'), state.base);
-    renderReading();
+    if(TODAY_MODE) renderTodayReading();
+    else renderReading();
+  }
+
+  /* ---------- 오늘의 운세 전용 결과 ---------- */
+  /* 카드 해설 데이터(hwaseon.json)의 오늘 문구를 읽는다.
+     새 구조(today_do·today_caution·today_love·today_money, 또는 trial.today의 do·caution·love·money)가
+     있으면 그대로 쓰고, 아직 기존 trial.today(say·yes/no/hold·caution)만 있으면 그 문장으로 채운다.
+     해설 문구 자체는 이 파일에서 만들지 않고 데이터에 있는 문장만 보여 준다. */
+  function todayAsText(v){
+    if(!v) return '';
+    if(typeof v === 'string') return v.replace(/[`*]/g, '').replace(/\s+/g, ' ').trim();
+    if(typeof v === 'object') return todayAsText(v.today_do || v.do || v.text || v.t || v.say || v.caution || v.love || v.money || '');
+    return '';
+  }
+  /* 기존 주의 문장 앞에 붙은 '카드명 — ' 말머리는 라벨 블록에서는 떼어 낸다 */
+  function todayStripName(s, name){
+    s = String(s || '');
+    if(name){
+      var heads = [name + ' — ', name + ' - ', name + ': ', name + ' · '];
+      for(var i = 0; i < heads.length; i++){
+        if(s.indexOf(heads[i]) === 0) return s.slice(heads[i].length).replace(/^\s+/, '');
+      }
+    }
+    return s;
+  }
+  function todayCardTexts(c){
+    var tt = (c && c.trial && c.trial.today) ? c.trial.today : null;
+    var tObj = (tt && typeof tt === 'object') ? tt : {};
+    var day = (c && c.today && typeof c.today === 'object') ? c.today : {};
+    var nm = c ? c.name : '';
+    /* 오늘 하루의 흐름 — 기존 trial.today.say */
+    var flow = todayAsText(c && (c.today_flow || c.today_say)) || todayAsText(day.flow || day.say) ||
+               (typeof tt === 'string' ? todayAsText(tt) : todayAsText(tObj.say || tObj.flow));
+    /* 오늘 해야 할 것 */
+    var doText = todayAsText(c && (c.today_do || c.today_action)) || todayAsText(day.do || day.today_do || day.action) ||
+                 todayAsText(tObj.today_do || tObj.do || tObj.action);
+    if(!doText && tt && typeof tt === 'object'){
+      var v = c ? c.verdict : '';
+      doText = todayAsText(v === 'YES' ? (tObj.yes || tObj.hold) : v === 'NO' ? tObj.no : (tObj.hold || tObj.yes || tObj.no));
+    }
+    if(!doText) doText = todayAsText(flow || (c && (c.guide || c.meaning)));
+    /* 오늘 조심할 것 */
+    var caution = todayAsText(c && (c.today_caution || c.today_watch)) || todayAsText(day.caution || day.today_caution || day.watch) ||
+                  todayAsText(tObj.today_caution || tObj.caution);
+    if(!caution) caution = todayAsText(c && (c.watch || c.shadow || c.warn));
+    caution = todayStripName(caution, nm);
+    /* 오늘의 연애운 — 새 필드가 없으면 기존 연애 축 문장으로 대신한다 */
+    var love = todayAsText(c && (c.today_love || c.today_romance)) || todayAsText(day.love || day.today_love) ||
+               todayAsText(tObj.today_love || tObj.love);
+    if(!love && c && c.trial){
+      love = todayAsText(c.trial.newlove && c.trial.newlove.say) ||
+             todayAsText(c.trial.couple && c.trial.couple.say) ||
+             todayAsText(c.trial.mind && c.trial.mind.say);
+    }
+    /* 오늘의 금전운 — 새 필드가 없으면 기존 금전 축 문장으로 대신한다 */
+    var money = todayAsText(c && (c.today_money || c.today_finance)) || todayAsText(day.money || day.today_money) ||
+                todayAsText(tObj.today_money || tObj.money);
+    if(!money && c && c.trial) money = todayAsText(c.trial.money && c.trial.money.say);
+    return { flow: flow, doText: doText, caution: caution, love: love, money: money };
+  }
+  function renderTodayReading(){
+    var box = el('today-reading'), blocks = el('today-blocks'), flowEl = el('today-flow');
+    if(el('reading')){ el('reading').hidden = true; el('reading').innerHTML = ''; }
+    if(!box) return;
+    var c = state.base && state.base[0];
+    if(!c){ box.hidden = true; return; }
+    var d = todayCardTexts(c);
+    box.hidden = false;
+    if(flowEl){
+      flowEl.hidden = !d.flow;
+      flowEl.textContent = d.flow || '';
+    }
+    if(blocks){
+      blocks.innerHTML = '';
+      var rows = [
+        { k:'do', label:'오늘 해야 할 것', text:d.doText },
+        { k:'caution', label:'오늘 조심할 것', text:d.caution },
+        { k:'love', label:'오늘의 연애운', text:d.love },
+        { k:'money', label:'오늘의 금전운', text:d.money }
+      ];
+      rows.forEach(function(r){
+        if(!r.text) return;
+        var b = document.createElement('div');
+        b.className = 'today-block ' + r.k;
+        var l = document.createElement('span'); l.className = 'today-label'; l.textContent = r.label;
+        var p = document.createElement('p'); p.className = 'today-text'; p.textContent = r.text;
+        b.appendChild(l); b.appendChild(p);
+        blocks.appendChild(b);
+      });
+    }
   }
 
   /* 주제 키 → 한글 라벨 (화선 주제 칩 목록을 그대로 쓴다) */
@@ -1683,6 +1871,7 @@
   function renderAsk(){
     var box = el('ask-box');
     if(!box) return;
+    if(TODAY_MODE){ box.hidden = true; return; }   // 오늘의 운세 전용 — 질문·주제 상자 없이
     var q = (state.question || '').trim();
     var hw = state.deck === 'hwaseon';
     var picked = hw && window.HWASEON ? HWASEON.subjectKey(state.subject) : (state.subject || SUBJ_DEFAULT);
@@ -1806,6 +1995,11 @@
     el('revealed').innerHTML = '';
     if(el('ask-box')) el('ask-box').hidden = true;
     if(el('reading')){ el('reading').innerHTML = ''; el('reading').hidden = true; }
+    if(el('today-reading')){
+      el('today-reading').hidden = true;
+      if(el('today-blocks')) el('today-blocks').innerHTML = '';
+      if(el('today-flow')){ el('today-flow').hidden = true; el('today-flow').textContent = ''; }
+    }
     el('btn-retry').hidden = true;
     el('btn-retry').disabled = false;
     el('btn-send').disabled = true;
@@ -1824,6 +2018,12 @@
 
   function nextQuestion(){
     resetResult();
+    /* 오늘의 운세 전용 — 질문 화면 없이 같은 오늘의 운세로 한 번 더 뽑는다 */
+    if(TODAY_MODE){
+      state.total = 1;
+      startSession();
+      return;
+    }
     var spRaw = (qs('spread') || '').trim();
     var nRaw = parseInt(qs('n'), 10);
     var hasSpread = !!spRaw || !!(nRaw && allowedN(state.deck)[nRaw]);
@@ -1879,6 +2079,7 @@
   state.total = resolveTotal();
   renderSpreadChips();
   updateLead();
+  if(TODAY_MODE) applyTodayUi();
   /* 상담 링크(?t=) 없이 들어온 경우: 구경 전용 — 이름 칸을 숨기고 체험판 안내·버튼 문구로 바꾼다 */
   if(!state.topic){
     if(el('f-name')) el('f-name').hidden = true;
