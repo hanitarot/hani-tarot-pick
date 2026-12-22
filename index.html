@@ -193,28 +193,34 @@
   /* 카드 뒷면 — CSS 변수 background 대신 실제 <img>로 그린다.
      iOS Safari에서 CSS 변수+url() 배경이 통째로 비는 사례가 있어 img(원본·선명·즉시 로드)를 기본으로 둔다. */
   .cardback{
-    width:100%;height:100%;border-radius:6.5%/4.4%;overflow:hidden;
+    position:relative;width:100%;height:100%;border-radius:6.5%/4.4%;overflow:hidden;
     background:#efe6d2;
-    box-shadow:0 1px 2px rgba(0,0,0,.6), 0 12px 26px -14px rgba(0,0,0,.95), 0 0 0 1px rgba(0,0,0,.4);
+    box-shadow:0 0 0 1px rgba(233,226,211,.55), 0 0 16px -2px rgba(233,226,211,.28), 0 2px 5px rgba(0,0,0,.55), 0 14px 28px -12px rgba(0,0,0,.95);
     transition:transform .22s cubic-bezier(.2,.8,.3,1), box-shadow .22s, opacity .3s;
+  }
+  /* 검은 배경 위에서도 윤곽이 또렷하게 — 은은한 밝은 테두리 안쪽 선 */
+  .cardback::after{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.32), inset 0 0 12px rgba(255,255,255,.06);
   }
   .cardback img{
     display:block;width:100%;height:100%;max-width:none;max-height:none;
     object-fit:cover;object-position:center;border-radius:inherit;
+    filter:brightness(1.08) contrast(1.07) saturate(1.04);
     pointer-events:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none;
   }
   .slot:hover{z-index:900 !important}
   .slot:hover .cardback{
     transform:translateY(-13px) scale(1.02);
-    box-shadow:0 2px 4px rgba(0,0,0,.5), 0 22px 34px -16px rgba(0,0,0,.95), 0 0 0 1px rgba(233,226,211,.24);
+    box-shadow:0 0 0 1px rgba(233,226,211,.68), 0 0 18px -2px rgba(233,226,211,.32), 0 2px 4px rgba(0,0,0,.5), 0 22px 34px -16px rgba(0,0,0,.95);
   }
   @media (hover:none){
-    .slot:active .cardback{transform:translateY(-9px) scale(1.01);box-shadow:0 2px 4px rgba(0,0,0,.5), 0 18px 30px -14px rgba(0,0,0,.95), 0 0 0 1px rgba(233,226,211,.2)}
+    .slot:active .cardback{transform:translateY(-9px) scale(1.01);box-shadow:0 0 0 1px rgba(233,226,211,.55), 0 0 16px -2px rgba(233,226,211,.28), 0 2px 4px rgba(0,0,0,.5), 0 18px 30px -14px rgba(0,0,0,.95)}
   }
   .slot.taken{pointer-events:none}
   .slot.taken .cardback{opacity:0;transform:translateY(-20px) scale(.86)}
   /* 중앙을 통과하는 카드가 살짝 들리며 걸리는 느낌 */
-  .slot.pass .cardback{transform:translateY(-10px) scale(1.028);transition:transform .12s ease-out, box-shadow .12s ease-out;box-shadow:0 2px 4px rgba(0,0,0,.5), 0 24px 34px -16px rgba(0,0,0,.98), 0 0 0 1px rgba(233,226,211,.26)}
+  .slot.pass .cardback{transform:translateY(-10px) scale(1.028);transition:transform .12s ease-out, box-shadow .12s ease-out;box-shadow:0 0 0 1px rgba(233,226,211,.6), 0 0 18px -2px rgba(233,226,211,.3), 0 2px 4px rgba(0,0,0,.5), 0 24px 34px -16px rgba(0,0,0,.98)}
 
   .edge{
     position:absolute;top:50%;margin-top:-17px;width:34px;height:34px;border-radius:50%;z-index:56;
@@ -344,6 +350,8 @@
   .today-text{margin:0;font-size:13.5px;line-height:1.75;color:rgba(233,226,211,.92);letter-spacing:.005em;word-break:keep-all;overflow-wrap:anywhere}
   .today-other-link{display:block;text-align:center;margin:18px 0 2px;padding:4px 0;font-size:12px;letter-spacing:.02em;color:rgba(233,226,211,.52);text-decoration:none}
   .today-other-link:active{color:rgba(233,226,211,.88)}
+  /* 오늘의 운세 결과 상단 날짜 한 줄 */
+  .today-result-date{text-align:center;font-size:12px;letter-spacing:.09em;color:rgba(233,226,211,.68);margin:0 0 4px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -435,6 +443,7 @@
 
   <!-- 3. 결과 -->
   <section class="screen" id="s-result">
+    <p class="today-result-date" id="today-result-date" hidden></p>
     <div class="done" id="done-title">전달 완료</div>
     <p class="done-sub" id="done-sub">카드가 상담사에게 전달되었습니다</p>
     <p class="warn" id="warn" hidden></p>
@@ -522,7 +531,7 @@
 
 <script src="vendor/mqtt.min.js"></script>
 <script src="transport.js?v=20261218n"></script>
-<script src="visitlog.js?v=20261222a"></script>
+<script src="visitlog.js?v=20261222d"></script>
 <script src="hwaseon.js?v=20261220b"></script>
 <script>
 (function(){
@@ -1025,8 +1034,8 @@
   }
 
   /* ---------- 오늘의 운세 전용 화면 ---------- */
-  /* 오늘 날짜(KST) — '12월 22일 · 오늘 하루의 흐름' */
-  function todayDateLabel(){
+  /* 오늘 날짜(KST) — '12월 22일' · 화면별 문구는 부른다 */
+  function todayMonthDay(){
     var m = 0, d = 0;
     try{
       var parts = new Intl.DateTimeFormat('en-US', {timeZone:'Asia/Seoul', month:'numeric', day:'numeric'}).formatToParts(new Date());
@@ -1039,8 +1048,10 @@
       var k = kstDate();
       m = parseInt(k.slice(5, 7), 10); d = parseInt(k.slice(8, 10), 10);
     }
-    return m + '월 ' + d + '일 · 오늘 하루의 흐름';
+    return m + '월 ' + d + '일';
   }
+  function todayDateLabel(){ return todayMonthDay() + ' · 오늘 하루의 흐름'; }
+  function todayResultLabel(){ return todayMonthDay() + ' · 오늘의 운세'; }
   /* '다른 질문으로 체험하기' 링크 — 지금 주소에서 subject만 떼고 ref 등은 유지 */
   function otherTrialHref(){
     try{
@@ -1317,6 +1328,17 @@
     var i = Math.round((wrap.scrollLeft + SP.view / 2 - SP.pad - SP.cardW / 2) / SP.step);
     return Math.max(1, Math.min(m, i + 1));
   }
+  /* 화면 가운데 카드의 원래 덱 순번(0부터) — 뽑아서 남은 카드가 줄어도 분모는 전체 장수(50/78) 그대로 둔다 */
+  function centerOrigIndex(){
+    var rank = centerIndex() - 1;
+    var kids = spreadBox.children, k = 0;
+    for(var i = 0; i < kids.length; i++){
+      if(isTaken(i)) continue;
+      if(k === rank) return i;
+      k++;
+    }
+    return -1;
+  }
 
   var lastCenter = 0;
 
@@ -1388,7 +1410,9 @@
       }
       lastCenter = cur;
     }
-    el('indNum').textContent = cur + ' / ' + liveCount();
+    var orig = centerOrigIndex();
+    var total = state.order.length || liveCount();
+    el('indNum').textContent = (orig >= 0 ? (orig + 1) : cur) + ' / ' + total;
   }
 
   /* 손을 뗀 자리에서 가까운 카드에 또렷이 멈추게 한다 —
@@ -1820,6 +1844,10 @@
   }
 
   function renderResult(){
+    if(el('today-result-date')){
+      el('today-result-date').hidden = !TODAY_MODE;
+      el('today-result-date').textContent = TODAY_MODE ? todayResultLabel() : '';
+    }
     if(el('base-title')){
       el('base-title').textContent = TODAY_MODE ? '오늘 뽑은 카드'
         : (state.deck === 'hwaseon' ? '화선 오라클 · 뽑은 카드' : '내가 뽑은 카드');
@@ -2063,6 +2091,7 @@
       if(el('today-blocks')) el('today-blocks').innerHTML = '';
       if(el('today-flow')){ el('today-flow').hidden = true; el('today-flow').textContent = ''; }
     }
+    if(el('today-result-date')){ el('today-result-date').hidden = true; el('today-result-date').textContent = ''; }
     el('btn-retry').hidden = true;
     el('btn-retry').disabled = false;
     el('btn-send').disabled = true;
