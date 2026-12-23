@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>하니타로 · 카드 스톱</title>
+<meta name="description" content="빠르게 바뀌는 카드, 마음이 가는 순간 멈춰 보세요. 멈춘 카드가 오늘의 답이에요.">
+<meta property="og:title" content="하니타로 · 카드 스톱">
+<meta property="og:description" content="터치해서 멈춘 카드가 오늘의 답이에요">
+<meta property="og:image" content="https://hanitarot.github.io/hani-tarot-pick/og-logo.jpg">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#0a0a0c;color:#f2ede4;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+body{min-height:100dvh;background:radial-gradient(120% 60% at 50% 0%,#1c1a20 0%,#0a0a0c 60%)}
+.wrap{max-width:480px;margin:0 auto;padding:18px 18px 40px;display:flex;flex-direction:column;align-items:center}
+.logo{width:44px;height:44px;object-fit:contain;opacity:.95}
+h1{font-size:26px;margin:10px 0 4px;letter-spacing:.02em;font-weight:800}
+.sub{font-size:14px;color:#b9b2a4;margin:0 0 16px;text-align:center;line-height:1.5}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tab{border:1px solid #3a3642;background:#16141b;color:#cfc8b8;padding:9px 18px;border-radius:999px;font-size:14px;font-weight:700;cursor:pointer}
+.tab.on{background:#f2ede4;color:#141218;border-color:#f2ede4}
+.topics{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-bottom:18px}
+.topic{border:1px solid #332f3c;background:transparent;color:#b9b2a4;padding:7px 13px;border-radius:999px;font-size:13px;cursor:pointer}
+.topic.on{border-color:#c33;color:#fff;background:rgba(180,40,40,.18)}
+.stage{position:relative;width:min(78vw,320px);aspect-ratio:2/3;cursor:pointer;user-select:none}
+.stage img{width:100%;height:100%;object-fit:cover;border-radius:14px;display:block;box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.08)}
+.stage.running img{filter:saturate(.92)}
+.stage.stopped img{animation:pop .38s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.025)}100%{transform:scale(1)}}
+.hint{margin:16px 0 0;font-size:15px;color:#d8d1c0;font-weight:700;min-height:22px;text-align:center}
+.stopbtn{margin-top:14px;border:0;background:#b42828;color:#fff;font-size:18px;font-weight:800;padding:15px 54px;border-radius:999px;cursor:pointer;box-shadow:0 10px 30px rgba(180,40,40,.35)}
+.stopbtn:active{transform:scale(.97)}
+.result{width:100%;margin-top:22px;background:#15131a;border:1px solid #2c2836;border-radius:18px;padding:20px;display:none}
+.result.show{display:block;animation:rise .45s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.rname{font-size:22px;font-weight:800;margin:0 0 2px}
+.rmeta{font-size:13px;color:#a79f8d;margin:0 0 14px}
+.rlabel{font-size:12px;font-weight:800;letter-spacing:.14em;color:#d66;margin:14px 0 5px}
+.rlabel:first-of-type{margin-top:0}
+.rtext{font-size:16px;line-height:1.65;margin:0;color:#efe9db}
+.again{margin-top:20px;width:100%;border:1px solid #3a3642;background:#1d1a24;color:#f2ede4;font-size:16px;font-weight:800;padding:14px;border-radius:999px;cursor:pointer}
+.links{margin-top:26px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.links a{color:#cfc8b8;text-decoration:none;font-size:14px;font-weight:700;border:1px solid #332f3c;padding:10px 16px;border-radius:999px}
+.foot{margin-top:22px;font-size:12px;color:#6f6a5e;text-align:center;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img class="logo" src="logo-mark.png" alt="하니타로">
+  <h1>카드 스톱</h1>
+  <p class="sub">질문을 속으로 되뇌이며<br>마음이 가는 순간 멈춰 보세요</p>
+
+  <div class="tabs">
+    <button class="tab on" id="tabHwaseon" type="button">화선 오라클</button>
+    <button class="tab" id="tabUniversal" type="button">유니버설 타로</button>
+  </div>
+
+  <div class="topics" id="topics"></div>
+
+  <div class="stage running" id="stage" role="button" aria-label="카드 멈추기">
+    <img id="cardImg" src="hwaseon/back.jpg" alt="카드">
+  </div>
+  <p class="hint" id="hint">카드를 터치하면 멈춰요</p>
+  <button class="stopbtn" id="stopBtn" type="button">STOP</button>
+
+  <section class="result" id="result">
+    <p class="rname" id="rName"></p>
+    <p class="rmeta" id="rMeta"></p>
+    <div id="rBody"></div>
+    <button class="again" id="againBtn" type="button">다시 돌리기</button>
+  </section>
+
+  <nav class="links">
+    <a href="./">무료 체험 한 장 뽑기</a>
+    <a href="https://hanitarot.github.io/hanitarot/">상담 안내 · 프로필</a>
+  </nav>
+  <p class="foot">재미로 보는 한 장이에요 · 깊은 상담은 프로필 링크에서</p>
+</div>
+
+<script>
+// 화선: 질문에 중요한 카드만 추림 (온돌 제외 — 해석 기준 확정 전)
+const HWASEON_PICKS=[1,6,8,11,13,15,16,18,20,24,27,31,33,34,36,38,41,42,44,45,47,48,49,50];
+const TOPICS=[
+  {key:'today',label:'오늘의 운세'},
+  {key:'contact',label:'연락운'},
+  {key:'reunion',label:'재회'},
+  {key:'mind',label:'속마음'},
+  {key:'newlove',label:'새로운 연애'},
+  {key:'money',label:'금전'},
+  {key:'work',label:'직장/일'}
+];
+// 유니버설: 메이저 22장, 오늘 한마디
+const UNIVERSAL=[
+ ['fool','바보','생각보다 몸이 먼저 움직이는 날이에요. 계획에 없던 일이 오히려 길을 열어요'],
+ ['magician','마법사','말과 손이 잘 맞는 날이에요. 미뤄 둔 연락이나 제안을 오늘 꺼내면 반응이 와요'],
+ ['high_priestess','여사제','겉으로 드러나지 않은 게 있는 날이에요. 서두르지 말고 한 번 더 지켜보세요'],
+ ['empress','여황제','챙기고 베푸는 쪽에서 흐름이 풀려요. 먹는 것, 쉬는 것부터 채우세요'],
+ ['emperor','황제','기준을 정하면 일이 정리되는 날이에요. 애매하게 두지 말고 선을 그으세요'],
+ ['hierophant','교황','그럴듯한 말에 넘어가기 쉬운 날이에요. 명분보다 실제 이득이 누구한테 가는지 보세요'],
+ ['lovers','연인','마음이 가는 쪽과 맞는 쪽이 갈리는 날이에요. 선택을 미루면 둘 다 흐려져요'],
+ ['chariot','전차','밀어붙이면 움직이는 날이에요. 다만 속도가 붙을수록 방향을 먼저 확인하세요'],
+ ['strength','힘','세게 누르기보다 부드럽게 다루는 쪽이 이기는 날이에요'],
+ ['hermit','은둔자','혼자 정리하는 시간이 필요한 날이에요. 답은 밖이 아니라 안에서 나와요'],
+ ['wheel','운명의 수레바퀴','흐름이 바뀌는 날이에요. 안 풀리던 건 풀리고, 잘되던 건 한 번 점검하세요'],
+ ['justice','정의','한 만큼 돌아오는 날이에요. 계약이나 돈 얘기는 기록을 남기세요'],
+ ['hanged_man','매달린 사람','멈춰 있는 것처럼 보여도 보는 각도가 바뀌는 날이에요. 억지로 움직이지 마세요'],
+ ['death','죽음','끝낼 건 끝나는 날이에요. 붙잡고 있던 걸 놓아야 다음이 들어와요'],
+ ['temperance','절제','섞고 맞추면 풀리는 날이에요. 극단으로 가지 말고 중간을 찾으세요'],
+ ['devil','악마','끊어야 하는 습관이나 관계에 다시 끌리는 날이에요. 오늘은 한 번만 참아 보세요'],
+ ['tower','탑','예상 못 한 일이 터질 수 있는 날이에요. 무너지는 건 원래 금이 가 있던 쪽이에요'],
+ ['star','별','희망이 보이는 날이에요. 멀리 보되, 오늘 할 수 있는 한 가지는 하세요'],
+ ['moon','달','불안하고 애매한 날이에요. 확인 안 된 이야기로 결론 내리지 마세요'],
+ ['sun','태양','밝게 드러나는 날이에요. 숨기지 말고 보여 주는 쪽이 유리해요'],
+ ['judgement','심판','기다리던 소식이 닿을 수 있는 날이에요. 부르는 쪽이 움직여야 흐름이 열려요'],
+ ['world','세계','마무리되는 날이에요. 완성하려다 자기 세계에 갇히지 않게, 끝냈으면 다음으로 넘어가세요']
+];
+
+let deck='hwaseon', topic='today', timer=null, pool=[], idx=0, current=null, hwaseonCards={};
+
+const $=id=>document.getElementById(id);
+const stage=$('stage'), img=$('cardImg'), hint=$('hint'), stopBtn=$('stopBtn'), result=$('result');
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function buildTopics(){
+  const box=$('topics'); box.innerHTML='';
+  TOPICS.forEach(t=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='topic'+(t.key===topic?' on':''); b.textContent=t.label;
+    b.onclick=()=>{topic=t.key; buildTopics(); if(current&&!timer) showResult();};
+    box.appendChild(b);
+  });
+  box.style.display = deck==='hwaseon' ? 'flex' : 'none';
+}
+
+function buildPool(){
+  if(deck==='hwaseon'){
+    pool=shuffle(HWASEON_PICKS.map(n=>hwaseonCards[n]).filter(Boolean));
+  }else{
+    pool=shuffle(UNIVERSAL.map(u=>({id:u[0],name:u[1],say:u[2],img:'cards/'+u[0]+'.jpg'})));
+  }
+  idx=0;
+  pool.forEach(c=>{const i=new Image(); i.src=c.img;});
+}
+
+function start(){
+  buildPool();
+  result.classList.remove('show');
+  stage.classList.remove('stopped'); stage.classList.add('running');
+  stopBtn.style.display=''; hint.textContent='카드를 터치하면 멈춰요';
+  clearInterval(timer);
+  const tick=()=>{ current=pool[idx%pool.length]; img.src=current.img; img.alt=current.name; idx++; };
+  tick();
+  timer=setInterval(tick,95);
+}
+
+function block(label,text){
+  if(!text) return '';
+  return '<p class="rlabel">'+label+'</p><p class="rtext">'+text+'</p>';
+}
+
+function showResult(){
+  if(!current) return;
+  const label=(TOPICS.find(t=>t.key===topic)||{}).label||'오늘의 운세';
+  if(deck==='hwaseon'){
+    const tr=(current.trial&&current.trial[topic])||{};
+    $('rName').textContent=current.num+' · '+current.name;
+    $('rMeta').textContent='화선 오라클 · '+label+(current.keyword?' · '+current.keyword:'');
+    let html=block(label,tr.say);
+    if(topic==='today'){
+      html+=block('해야 할 것',tr.do)+block('조심할 것',tr.caution)+block('연애운',tr.love)+block('금전운',tr.money);
+    }else{
+      html+=block('이렇게 해보세요',tr.yes||tr.no||tr.hold)+block('주의',tr.caution);
+    }
+    $('rBody').innerHTML=html;
+  }else{
+    $('rName').textContent=current.name;
+    $('rMeta').textContent='유니버설 타로 · 오늘 한마디';
+    $('rBody').innerHTML=block('오늘 한마디',current.say);
+  }
+  result.classList.add('show');
+}
+
+function stop(){
+  if(!timer) return;
+  clearInterval(timer); timer=null;
+  stage.classList.remove('running'); stage.classList.add('stopped');
+  stopBtn.style.display='none';
+  hint.textContent='멈춘 카드가 오늘의 답이에요';
+  showResult();
+  setTimeout(()=>result.scrollIntoView({behavior:'smooth',block:'nearest'}),350);
+}
+
+stage.addEventListener('click',()=>{ if(timer) stop(); });
+stopBtn.addEventListener('click',stop);
+$('againBtn').addEventListener('click',()=>{ window.scrollTo({top:0,behavior:'smooth'}); start(); });
+
+function setDeck(d){
+  deck=d;
+  $('tabHwaseon').classList.toggle('on',d==='hwaseon');
+  $('tabUniversal').classList.toggle('on',d==='universal');
+  buildTopics(); start();
+}
+$('tabHwaseon').addEventListener('click',()=>setDeck('hwaseon'));
+$('tabUniversal').addEventListener('click',()=>setDeck('universal'));
+
+buildTopics();
+fetch('hwaseon.json?v=20261223h')
+  .then(r=>r.json())
+  .then(j=>{ (j.cards||[]).forEach(c=>hwaseonCards[c.num]=c); start(); })
+  .catch(()=>{ hint.textContent='카드를 불러오지 못했어요. 새로고침해 주세요'; });
+</script>
+</body>
+</html>
