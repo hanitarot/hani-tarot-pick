@@ -5,7 +5,14 @@
   'use strict';
 
   /* ---------- 마스터 규칙 데이터 ---------- */
-  var COND_NUMS = [9, 20, 22, 23, 25, 30, 31, 34, 40, 46];   // 조건부 10장
+  var COND_NUMS = [9, 20, 22, 23, 25, 30, 31, 34, 40, 41, 46];   // 조건부 11장 (참회 포함 — 마음만으론 안 열리고 행동이 붙어야 함)
+  var REL_ONLY = [17, 33, 39, 41, 42, 43, 49];                  // 관계 전용 — 돈·직장에선 판정이 아니라 보조 결
+  var STUCK = [3, 5, 6, 9, 11, 24, 30];                         // 못 움직임 7종
+  var HIDE = [14, 26, 34, 45];                                  // 숨김 4종
+  var THIRD = [5, 10, 21, 42];                                  // 제3자 4종
+  var GROW = [9, 20, 31];                                       // 성장 조건부 3종
+  var MONEY_OUT = [2, 12, 26];                                  // 돈 나감·못 받음 (가뭄·머슴·시치미)
+  var OFFICIAL = [1, 39, 49];                                   // 공식 3종 (옥새 확정·족두리 지위·합가 결합)
   var STRONG_NO = [50, 13, 37, 18, 44];                        // 사약·문전박대·자객·부러진 비녀·칼부림
   var MORTAL = [13, 18, 37, 44, 50];                           // 치명타·단절 5종
   /* 화선 3장 확정 배열 — 1 근본 · 2 현재 · 3 결과 */
@@ -29,7 +36,6 @@
     1: '옥새 — 확정됐다는 말일수록 그 안의 마음과 조건을 따로 확인해 보세요',
     36: '은괴 — 살림이 안정돼도 마음의 거리는 따로 좁혀 가야 해요',
     39: '족두리 — 겉으로 자리가 잡혔다고 해서 속까지 편해진 건 아닐 수 있어요',
-    41: '참회 — 사과를 받았어도 신뢰는 다시 쌓는 시간이 필요하니, 급하게 마음을 열지 않아도 돼요',
     25: '솟대 — 외부 도움만 기다리지 말고, 내가 실제로 내미는 손이 있는지 돌아봐요'
   };
 
@@ -60,6 +66,7 @@
     31: { yes: '반복되는 관리로 싹이 트기 시작해요', no: '방치돼 썩거나 자라지 못할 수 있어요' },
     34: { yes: '꺼내지 못한 말과 감정을 실제로 전하게 돼요', no: '끝내 보내지 못하고 속으로만 간직할 수 있어요' },
     40: { yes: '소개 뒤 당사자끼리 응답해 실제 만남까지 가요', no: '연결이 무산되고 말 수 있어요' },
+    41: { yes: '뉘우침에 실제 사과·보상 행동이 붙어 열려요', no: '뉘우침만 있고 행동이 붙지 않아 그 자리에서 멈춰요' },
     46: { yes: '인사를 튼 뒤 후속 연락·만남으로 실제 관계로 발전해요', no: '인사만 나누고 그대로 흐지부지될 수 있어요' }
   };
 
@@ -89,6 +96,8 @@
           work:  { yes: '꾸준히 키우면 작은 성과로 자라요', no: '방치하면 싹도 못 틔우고 사라질 수 있어요' } },
     34: { money: { yes: '미뤄 둔 제안이나 회신을 꺼내 실제로 보내게 돼요', no: '끝내 못 보내고 속에만 담아 둘 수 있어요' },
           work:  { yes: '미뤄 둔 지원서나 제안을 꺼내 실제로 내게 돼요', no: '끝내 못 내고 속에만 담아 둘 수 있어요' } },
+    41: { money: { yes: '보상 행동이 붙어 금액과 지급이 문서로 정해져요', no: '보상하겠다는 말만 있고 실제 지급은 없어요' },
+          work:  { yes: '시정 행동이 붙어 담당과 기한이 정해져요', no: '인정하는 말만 있고 시정은 없어요' } },
     40: { money: { yes: '중개 건이 실제 계약까지 이어져요', no: '중개 건이 중간에 끊길 수 있어요' },
           work:  { yes: '채용 연결이 실제 면접과 합격까지 이어져요', no: '채용 연결이 중간에 끊길 수 있어요' } },
     46: { money: { yes: '첫 거래를 튼 뒤 실제 계약으로 이어져요', no: '첫 접촉만 하고 흐지부지될 수 있어요' },
@@ -285,6 +294,7 @@
       pushIf(out, byNum(cards, 14) && hasAny([17, 35, 47]), '밀정 + ' + pickNums([17, 35, 47]) + ' — 서툰 호감 표현일 수 있으니 다음 약속을 스스로 잡는지로 가려요');
       pushIf(out, byNum(cards, 32) && hasAny([20, 34, 41]), '아지랑이 + ' + pickNums([20, 34, 41]) + ' — 흔적이 아니라 상대의 실제 연락·행동이 있었는지가 기준이에요');
       pushIf(out, byNum(cards, 9) && hasAny([20, 34, 27]), '누에고치 + ' + pickNums([20, 34, 27]) + ' — 미련과 전할 말이 남아 있어요');
+      pushIf(out, byNum(cards, 41) && !hasAny([27, 47, 15]), '참회 — 사과할 마음은 있어도 먼저 꺼내는 행동 카드가 없으면 실제 연락까지는 안 와요');
       pushIf(out, byNum(cards, 5) && hasAny([27, 28]), '구설 + ' + pickNums([27, 28]) + ' — 직접 확인하고 말로 풀 여지가 있어요');
       if (!out.length) out.push('연락 쪽을 짚는 자리가 뚜렷하지 않아요');
       return out.slice(0, 7);
@@ -319,6 +329,8 @@
       pushIf(out, byNum(cards, 43) && hasAny([39, 49, 33]), '첫날밤 + ' + pickNums([39, 49, 33]) + ' — 끌림이 공식 관계·생활 결합으로 이어지는 흐름이에요');
       pushIf(out, byNum(cards, 32), '아지랑이 — 친절·업무적 호의·예의·농담을 호감으로 바꿔 읽는 지점을 조심해요, 다음 약속·개인적 관심·자기 개방이 실제 신호예요');
       pushIf(out, byNum(cards, 23), '삼거리 — 한 명을 못 고르고 양쪽을 재면 미루는 동안 양쪽 다 상해요');
+      pushIf(out, hasAny([49, 39, 33]), pickNums([49, 39, 33]) + ' — 새 만남 초반엔 과한 무게예요, 생활 결합·공식 지위·깊은 끈이 아니라 빠르게 붙으려 한다는 결로 읽어요');
+      pushIf(out, byNum(cards, 41), '참회 — 새 사람에게 뉘우침은 전제가 없어요, 과거를 돌아본 뒤 가볍게 시작하는 조건으로만 읽어요');
       pushIf(out, byNum(cards, 29), '심마니 — 눈앞의 가벼운 호감보다 오래 찾던 기준에 맞는 사람인지 천천히 확인해요');
       if (!out.length) out.push('새 인연 쪽을 짚는 자리가 뚜렷하지 않아요');
       return out.slice(0, 6);
@@ -537,10 +549,25 @@
     if (subj.length) cautions.push(bizAxis
       ? '주어 기준 — ' + names(subj) + ' 쪽은 거래처·윗선 쪽으로 볼지, 내 상태·행동으로 볼지 주어를 먼저 맞춰요'
       : '주어 기준 — ' + names(subj) + ' 쪽은 속마음 배열이면 상대, 내 상태·행동 배열이면 나로 주어를 맞춰 읽어요');
+    var relOnly = cards.filter(function (c) { return has(REL_ONLY, c.num); });
+    if (bizAxis && relOnly.length) cautions.push('관계 전용 카드 보조 결 — ' + names(relOnly) + ' 쪽은 돈·직장에서 판정 카드가 아니라 자리·속도·연결의 보조 결로만 읽어요, 금액·시기·자리 판정은 옆 카드와 문서 조건이 해요');
+    var stuck = cards.filter(function (c) { return has(STUCK, c.num); });
+    if (stuck.length >= 3) cautions.push('못 움직임 ' + stuck.length + '장 겹침 — ' + names(stuck) + ', 앞 두 장은 왜 못 움직이는지 심리만 설명하고 세 번째부터는 결론 카드로 읽어요, 심리만 쌓으면 이야기가 멈춰요');
+    else if (stuck.length === 2) cautions.push('못 움직임 2장 — ' + names(stuck) + ', 가위눌림은 두려움·깨진 거울은 자격지심·씨름은 자존심·구설은 남 눈치·누에고치는 동굴 방어·망부석은 과거 고착·상사화는 타이밍 어긋남으로 갈라 읽어요');
+    var hide = cards.filter(function (c) { return has(HIDE, c.num); });
+    if (hide.length >= 2) cautions.push('숨김 ' + hide.length + '장 겹침 — ' + names(hide) + ', 탈은 처음부터 연기·시치미는 사후 발뺌·밀정은 캐내려는 접근·연서는 못 꺼낸 진심으로 방향을 갈라 읽어요');
+    var third = cards.filter(function (c) { return has(THIRD, c.num); });
+    if (third.length >= 2 && axis !== 'mind' && axis !== 'couple') cautions.push('제3자 ' + third.length + '장 겹침 — ' + names(third) + ', 사랑방은 관심 이동·첩은 세컨드 지위·눈엣가시는 질투·구설은 주변 말이에요, 제3자가 없는 질문이면 억지로 삼각으로 읽지 않아요');
+    var grow = cards.filter(function (c) { return has(GROW, c.num); });
+    if (grow.length >= 2) cautions.push('성장 조건부 ' + grow.length + '장 겹침 — ' + names(grow) + ', 씨앗은 미래(키우면 자람)·불씨는 과거(꺼져가는 잔여)·누에고치는 현재(닫고 정리 중)로 시간 방향을 갈라 읽어요');
+    var official = cards.filter(function (c) { return has(OFFICIAL, c.num); });
+    if (bizAxis && official.length >= 2) cautions.push('공식 ' + official.length + '장 겹침 — ' + names(official) + ', 옥새는 결과 확정·족두리는 지위·합가는 결합이에요, 공식만 쌓이면 금액과 시기는 문서 조건으로 따로 정해요');
+    if (axis === 'money') { var mout = cards.filter(function (c) { return has(MONEY_OUT, c.num); });
+      if (mout.length) cautions.push('돈 나감·못 받음 축 — ' + names(mout) + ', 가뭄은 수입 마름·머슴은 몫 착취·시치미는 정산 발뺌이에요, 들어옴 판정과 갈라 읽어요'); }
     var state = cards.filter(function (c) { return has(STATE, c.num); });
     if (state.length && cards.length <= 2) cautions.push(bizAxis
       ? '카드 1장은 상태·방향까지만 말해요 — ' + names(state) + ' 하나로 실제 결정(계약·지원·투자·이직·결제)을 단정하지 말고, 확인 가능한 조건과 사실로 가려요'
-      : '카드 1장은 상태·심리·방향까지만 말해요 — ' + names(state) + ' 하나로 실제 행동(연락·방문·고백·이직·계약·재회)을 단정하지 말고, 확인 가능한 사실과 행동 카드(신문고·투호·버선발·참회·통성명·족두리)로 가려요');
+      : '카드 1장은 상태·심리·방향까지만 말해요 — ' + names(state) + ' 하나로 실제 행동(연락·방문·고백·이직·계약·재회)을 단정하지 말고, 확인 가능한 사실과 행동 카드(신문고·투호·버선발·통성명·족두리)로 가려요');
     if (hold) cautions.push('방향이 갈리는 카드는 양옆 카드의 흐름과 조건 충족 여부로 정해요 — 단독으로 열림·닫힘을 정하지 않아요');
     if (axis === 'reunion') cautions.push('재회는 상대가 실제로 움직여야 성립해요 — 카드가 좋게 나와도 확정은 일러요');
     if (has(STRONG_NO, cards.length ? cards[0].num : -1) || cards.some(function (c) { return has(STRONG_NO, c.num); })) cautions.push('강한 NO(사약·문전박대·자객·부러진 비녀·칼부림)도 차단·잠적·소송이 실제 있었다는 확인 사실이 있을 때만 그 행동으로 특정해요');
