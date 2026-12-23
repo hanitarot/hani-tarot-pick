@@ -840,6 +840,11 @@
   }
 
   /* 체험판 내담자용 직접 리딩 문장 — 카드×주제의 'say', 방향별 조언 'yes/no/hold' */
+  function universalOf(c, sKey) {
+    if (!c || !c.universal) return '';
+    var map = { contact:'love', reunion:'love', mind:'love', newlove:'love', couple:'love', money:'money', work:'work', today:'state', all:'choice' };
+    return plain(c.universal[map[sKey] || 'choice'] || '');
+  }
   function trialOf(c, sKey) { return (c && c.trial && c.trial[sKey]) ? c.trial[sKey] : null; }
   /* 방향선(GUIDE)에 이미 나온 말머리는 걸러 내고 카드 고유 문장만 돌려준다 */
   var DIRHEAD = /^(?:전체로는|연락은|연락이|지금은 연락이|재회는|재회 쪽으로|상대 마음은|상대 속내는|새 인연은|새 인연이|지금은 새 인연이|관계는|지금 관계는|관계가|돈은|돈이|금전운은|일은|일이)[^—]{0,32}—\s*/;
@@ -918,11 +923,11 @@
     all:     { yes: '전체로는 열릴 수 있는 결이에요',
                no: '전체로는 지금은 열리기 어려운 결에 가까워요',
                hold: '전체로는 조건부예요 — 어떻게 움직이느냐에 따라 결과가 달라져요' },
-    contact: { yes: '연락이 닿을 수 있는 결이에요',
-               no: '연락은 지금 닿기 어려운 결이에요',
+    contact: { yes: '연락이 와요',
+               no: '연락은 오지 않아요',
                hold: '연락은 조건부예요 — 어떻게 움직이느냐에 따라 갈려요' },
-    reunion: { yes: '재회로 이어질 수 있는 결이에요',
-               no: '재회는 지금은 어려운 결이에요',
+    reunion: { yes: '재회가 돼요',
+               no: '재회는 안 돼요',
                hold: '재회는 조건부예요 — 상대가 실제로 움직이느냐에 따라 갈려요' },
     mind:    { yes: '상대 마음이 열릴 수 있는 결이에요',
                no: '상대 마음은 아직 닫혀 있는 결이에요',
@@ -1005,6 +1010,8 @@
       if (o.voided) block.appendChild(el('p', 'hw-line ls', '사약 상쇄로 무효 — 이 카드의 좋은 기색과 조언은 최종 판독에 쓰지 않아요'));
       if (lineOk(c.meaning)) block.appendChild(el('p', 'hw-line', '핵심 — ' + c.meaning));
       if (c.link) block.appendChild(el('p', 'hw-line', plain(c.link)));
+      var uni = universalOf(c, sKey);
+      if (uni && lineOk(uni)) block.appendChild(el('p', 'hw-line', '영역 — ' + uni));
       if (sKey === 'today') {
         /* 오늘의 운세 — 관계별 reads 대신 오늘의 운세 문장(say·조언·주의)을 보여 준다 */
         var tt = trialOf(c, 'today');
