@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>하니타로 · 카드 스톱</title>
-<meta name="description" content="빠르게 바뀌는 카드, 마음 가는 순간 멈춰 멈춘 카드가 오늘의 답이야">
-<meta property="og:title" content="하니타로 · 카드 스톱">
+<title>하니타로 카드 스톱</title>
+<meta name="description" content="원하는 걸 생각하며 스톱하세요">
+<meta property="og:title" content="하니타로 카드 스톱">
 <meta property="og:description" content="터치해서 멈춘 카드가 오늘의 답이야">
 <meta property="og:image" content="https://hanitarot.github.io/hani-tarot-pick/og-logo.jpg">
 <style>
@@ -16,7 +16,7 @@ body.rec-on{overflow:hidden}
 .wrap{max-width:480px;margin:0 auto;padding:14px 16px 40px;display:flex;flex-direction:column;align-items:center}
 .logo{width:40px;height:40px;object-fit:contain;opacity:.95}
 h1{font-size:24px;margin:6px 0 3px;letter-spacing:.02em;font-weight:800}
-.sub{font-size:13px;color:#b9b2a4;margin:0 0 12px;text-align:center;line-height:1.5}
+.sub{font-size:13.5px;color:#b9b2a4;margin:0 0 12px;text-align:center;line-height:1.5}
 .tabs{display:flex;gap:8px;margin-bottom:10px}
 .tab{border:1px solid #3a3642;background:#16141b;color:#cfc8b8;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:700;cursor:pointer}
 .tab.on{background:#f2ede4;color:#141218;border-color:#f2ede4}
@@ -35,7 +35,7 @@ h1{font-size:24px;margin:6px 0 3px;letter-spacing:.02em;font-weight:800}
 .stage.running img.front{filter:saturate(.94) contrast(1.02)}
 .stage.stopped img.front{animation:pop .38s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.025)}100%{transform:scale(1)}}
-.hint{margin:14px 0 0;font-size:14px;color:#d8d1c0;font-weight:700;min-height:20px;text-align:center}
+.hint{margin:10px 0 0;font-size:13px;color:#d8d1c0;font-weight:700;min-height:18px;text-align:center}
 .stopbtn{margin-top:12px;border:0;background:#b42828;color:#fff;font-size:18px;font-weight:800;padding:14px 52px;border-radius:999px;cursor:pointer;box-shadow:0 10px 30px rgba(180,40,40,.35)}
 .stopbtn:active{transform:scale(.97)}
 .result{width:100%;margin-top:20px;background:#15131a;border:1px solid #2c2836;border-radius:18px;padding:18px;display:none}
@@ -96,19 +96,16 @@ h1{font-size:24px;margin:6px 0 3px;letter-spacing:.02em;font-weight:800}
 <body>
 <div class="wrap">
   <img class="logo" src="logo-mark.png" alt="하니타로">
-  <h1>카드 스톱</h1>
-  <p class="sub">질문을 속으로 되뇌며 마음이 가는 순간 멈춰</p>
+  <h1>하니타로 카드 스톱</h1>
+  <p class="sub">원하는 걸 생각하며 스톱하세요</p>
 
   <div class="tabs">
     <button class="tab on" id="tabUniversal" type="button">유니버설 78장</button>
     <button class="tab" id="tabHwaseon" type="button">화선 오라클</button>
   </div>
 
-  <div class="chips" id="topicChips"></div>
-
   <div class="recrow">
     <button class="recbtn" id="openRec" type="button">9:16 촬영 화면 열기</button>
-    <span class="badge" id="poolCount">24장</span>
   </div>
 
   <div class="stagewrap" id="editorSlot">
@@ -129,16 +126,20 @@ h1{font-size:24px;margin:6px 0 3px;letter-spacing:.02em;font-weight:800}
   </section>
 
   <details class="panel" id="settingsPanel">
-    <summary>촬영 문구 · 설정 바꾸기</summary>
+    <summary>촬영 설정 · 주제 바꾸기</summary>
     <div class="pbody">
+      <p class="plabel">주제</p>
+      <div class="chips" id="topicChips" style="justify-content:flex-start"></div>
+
       <p class="plabel">카드 풀</p>
       <div class="rowline">
         <div class="seg" id="poolSeg">
           <button type="button" data-pool="topic" id="poolTopic" class="on">주제별 24장</button>
           <button type="button" data-pool="all" id="poolAll">전체 78장</button>
         </div>
-        <span class="cap" style="margin-top:0">주제마다 꼭 필요한 카드 24장만 추려 돌아가</span>
+        <span class="badge" id="poolCount">24장</span>
       </div>
+      <p class="cap">주제마다 꼭 필요한 카드 24장만 추려 돌아가</p>
 
       <p class="plabel">촬영 제목·질문</p>
       <input class="field" id="qInput" type="text" maxlength="48" placeholder="질문을 적어 줘" autocomplete="off">
@@ -167,7 +168,6 @@ h1{font-size:24px;margin:6px 0 3px;letter-spacing:.02em;font-weight:800}
     <a href="./">무료 체험 한 장 뽑기</a>
     <a href="https://hanitarot.github.io/hanitarot/">상담 안내 · 프로필</a>
   </nav>
-  <p class="foot">재미로 보는 한 장 · 깊은 상담은 프로필 링크에서</p>
 </div>
 
 <!-- 9:16 촬영 모드 -->
@@ -236,12 +236,21 @@ function saveState(){
 }
 
 var state=loadState();
+// URL 파라미터로 주제·풀 지정 가능: ?topic=reunion&pool=all&q=질문
+try{
+  var qs=new URLSearchParams(window.location.search||'');
+  var qt=qs.get('topic');
+  if(qt && topicsByKey[qt]){ state.topic=qt; state.question=topicsByKey[qt].hook; }
+  if(qs.get('pool')==='all') state.poolMode='all';
+  var qq=qs.get('q');
+  if(qq) state.question=String(qq).slice(0,48);
+}catch(e){}
 var univ=null;            // universal78.json
 var hwaseonCards={};      // num -> card
 var universalReady=false, hwaseonReady=false, hwaseonLoading=false;
 var universalError=false, hwaseonError=false;
 
-var pool=[], idx=0, current=null, timer=null, running=false, frontA=true, startToken=0;
+var pool=[], idx=0, current=null, timer=null, running=false, frontIsA=true, swapping=false, queued=false, startToken=0, preloaded=[];
 var recOn=false;
 
 var imgA=$('imgA'), imgB=$('imgB'), stage=$('stage'), hint=$('hint'), stopBtn=$('stopBtn'), result=$('result');
@@ -311,33 +320,52 @@ function makePool(){
 }
 
 function preloadAll(list){
-  var load=Promise.all(list.map(function(c){
+  preloaded=list.map(function(c){ var im=new Image(); im.src=c.img; return im; });
+  var load=Promise.all(preloaded.map(function(im){
     return new Promise(function(res){
-      var im=new Image();
+      if(im.complete){ res(true); return; }
       im.onload=function(){res(true);};
       im.onerror=function(){res(false);};
-      im.src=c.img;
-      if(im.complete) res(true);
     });
   }));
-  var wait=new Promise(function(res){ setTimeout(function(){res(false);},4000); });
+  var wait=new Promise(function(res){ setTimeout(function(){res(false);},8000); });
   return Promise.race([load,wait]);
 }
 
-function setCard(card){
-  var show=frontA?imgA:imgB, hide=frontA?imgB:imgA;
-  show.src=card.img;
-  show.alt=card.name||'카드';
-  show.classList.add('front');
-  hide.classList.remove('front');
-  frontA=!frontA;
-}
-
+// 더블 버퍼: 뒤 이미지에 다음 카드를 넣고 디코드가 끝난 뒤에만 앞으로 올려 빈 화면을 막는다
 function tick(){
   if(!pool.length) return;
-  current=pool[idx%pool.length];
+  if(swapping){ queued=true; return; }
+  var card=pool[idx%pool.length];
   idx++;
-  setCard(current);
+  current=card;
+  swapping=true;
+  var back=frontIsA?imgB:imgA, front=frontIsA?imgA:imgB, done=false;
+  function finish(ok){
+    if(done) return;
+    done=true;
+    if(ok!==false){
+      back.classList.add('front');
+      front.classList.remove('front');
+      frontIsA=!frontIsA;
+    }
+    swapping=false;
+    if(queued && running){ queued=false; tick(); }
+    else{ queued=false; }
+  }
+  back.alt=card.name||'카드';
+  back.src=card.img;
+  if(back.decode){
+    back.decode().then(function(){ finish(true); }).catch(function(){
+      back.onload=function(){ finish(true); };
+      back.onerror=function(){ finish(false); };
+      if(back.complete && back.naturalWidth) finish(true);
+    });
+  }else{
+    back.onload=function(){ finish(true); };
+    back.onerror=function(){ finish(false); };
+    if(back.complete) finish(true);
+  }
 }
 
 function clearTimer(){ if(timer){ clearInterval(timer); timer=null; } }
@@ -372,7 +400,7 @@ function start(rebuild){
     tick();
     timer=setInterval(tick, SPEED_MS[state.speed]);
     running=true;
-    hint.textContent='카드를 터치하면 멈춰';
+    hint.textContent='';
   });
 }
 
@@ -442,7 +470,7 @@ function stop(){
   running=false; clearTimer();
   stage.classList.remove('running'); stage.classList.add('stopped');
   stopBtn.style.display='none';
-  hint.textContent='멈춘 카드가 오늘의 답이야';
+  hint.textContent='';
   renderResult(); result.classList.add('show');
   if(recOn){ rec.classList.add('stopped'); renderRecReading(); }
   else{ setTimeout(function(){ try{result.scrollIntoView({behavior:'smooth',block:'nearest'});}catch(e){} },300); }
@@ -452,7 +480,7 @@ function resume(){
   rec.classList.remove('stopped'); recReading.classList.remove('show');
   stage.classList.remove('stopped'); stage.classList.add('running');
   stopBtn.style.display='';
-  hint.textContent='카드를 터치하면 멈춰';
+  hint.textContent='';
   timer=setInterval(tick, SPEED_MS[state.speed]);
   running=true;
 }
