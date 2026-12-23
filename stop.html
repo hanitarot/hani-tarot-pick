@@ -14,7 +14,7 @@ html,body{margin:0;padding:0;background:#0a0a0c;color:#f2ede4;font-family:-apple
 body{min-height:100dvh;background:radial-gradient(120% 60% at 50% 0%,#1c1a20 0%,#0a0a0c 60%)}
 body.rec-on{overflow:hidden}
 .wrap{max-width:480px;margin:0 auto;padding:14px 16px 40px;display:flex;flex-direction:column;align-items:center}
-.logo{width:40px;height:40px;object-fit:contain;opacity:.95}
+.brand{display:flex;align-items:center;gap:10px;margin-top:2px}.logo{width:46px;height:46px;object-fit:contain;opacity:.98}.brandname{font-size:24px;font-weight:900;letter-spacing:.14em}
 h1{font-size:24px;margin:6px 0 3px;letter-spacing:.02em;font-weight:800}
 .sub{font-size:13.5px;color:#b9b2a4;margin:0 0 12px;text-align:center;line-height:1.5}
 .tabs{display:flex;gap:8px;margin-bottom:10px}
@@ -36,7 +36,7 @@ h1{font-size:24px;margin:6px 0 3px;letter-spacing:.02em;font-weight:800}
 .stage.stopped img.front{animation:pop .38s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.025)}100%{transform:scale(1)}}
 .hint{margin:10px 0 0;font-size:13px;color:#d8d1c0;font-weight:700;min-height:18px;text-align:center}
-.stopbtn{margin-top:12px;border:0;background:#b42828;color:#fff;font-size:18px;font-weight:800;padding:14px 52px;border-radius:999px;cursor:pointer;box-shadow:0 10px 30px rgba(180,40,40,.35)}
+.stopbtn{margin-top:14px;width:min(84vw,330px);border:2px solid rgba(255,255,255,.35);background:#c81e1e;color:#fff;font-size:24px;font-weight:900;letter-spacing:.18em;padding:17px 0;border-radius:999px;cursor:pointer;box-shadow:0 12px 34px rgba(200,30,30,.45)}
 .stopbtn:active{transform:scale(.97)}
 .result{width:100%;margin-top:20px;background:#15131a;border:1px solid #2c2836;border-radius:18px;padding:18px;display:none}
 .result.show{display:block;animation:rise .45s ease both}
@@ -74,9 +74,11 @@ h1{font-size:24px;margin:6px 0 3px;letter-spacing:.02em;font-weight:800}
   background:radial-gradient(70% 42% at 50% 36%,rgba(84,72,98,.42) 0%,rgba(10,10,14,0) 68%),linear-gradient(180deg,#0d0c12 0%,#16141d 46%,#08080b 100%);
   user-select:none;cursor:pointer}
 .rectop{width:100%;padding:5.5% 8% 0;display:flex;flex-direction:column;align-items:center;gap:8px}
-.recbrand{display:flex;align-items:center;gap:6px;opacity:.9}
-.recbrand img{width:20px;height:20px;object-fit:contain}
-.recbrand span{font-size:11px;font-weight:800;letter-spacing:.22em;color:#c9c2b2}
+.recbrand{display:flex;align-items:center;gap:9px;opacity:1}
+.recbrand img{width:38px;height:38px;object-fit:contain}
+.recbrand span{font-size:19px;font-weight:900;letter-spacing:.2em;color:#f2ede4}
+.recstopbtn{width:76%;border:2px solid rgba(255,255,255,.4);background:#c81e1e;color:#fff;font-size:clamp(20px,5.6vw,27px);font-weight:900;letter-spacing:.18em;padding:15px 0;border-radius:999px;cursor:pointer;box-shadow:0 12px 34px rgba(200,30,30,.5);flex:none}
+.recstopbtn:active{transform:scale(.97)}
 .recq{margin:0;font-size:clamp(17px,4.6vw,23px);font-weight:800;color:#f6f1e6;text-align:center;line-height:1.36;letter-spacing:.005em;text-shadow:0 2px 18px rgba(0,0,0,.6);word-break:keep-all}
 .recmid{flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:0;padding:10px 9%;box-sizing:border-box}
 .recmid .stage{height:100%;width:auto;max-width:100%;aspect-ratio:2/3;border-radius:18px}
@@ -95,8 +97,8 @@ h1{font-size:24px;margin:6px 0 3px;letter-spacing:.02em;font-weight:800}
 </head>
 <body>
 <div class="wrap">
-  <img class="logo" src="logo-mark.png" alt="하니타로">
-  <h1>하니타로 카드 스톱</h1>
+  <div class="brand"><img class="logo" src="logo-mark.png" alt="하니타로 로고"><span class="brandname">하니타로</span></div>
+  <h1>카드 스톱</h1>
   <p class="sub">원하는 걸 생각하며 스톱하세요</p>
 
   <div class="tabs">
@@ -180,6 +182,7 @@ h1{font-size:24px;margin:6px 0 3px;letter-spacing:.02em;font-weight:800}
     </div>
     <div class="recmid" id="recSlot"></div>
     <div class="recbottom">
+      <button class="recstopbtn" id="recStopBtn" type="button">STOP</button>
       <div class="recreading" id="recReading">
         <p class="rrt" id="rrTitle"></p>
         <p class="rrl" id="rrLine"></p>
@@ -255,7 +258,7 @@ var recOn=false;
 
 var imgA=$('imgA'), imgB=$('imgB'), stage=$('stage'), hint=$('hint'), stopBtn=$('stopBtn'), result=$('result');
 var editorSlot=$('editorSlot'), recSlot=$('recSlot'), rec=$('rec'), recFrame=$('recFrame');
-var recQ=$('recQ'), recCta=$('recCta'), recReading=$('recReading'), rrTitle=$('rrTitle'), rrLine=$('rrLine');
+var recQ=$('recQ'), recCta=$('recCta'), recReading=$('recReading'), rrTitle=$('rrTitle'), rrLine=$('rrLine'), recStopBtn=$('recStopBtn');
 var qInput=$('qInput'), ctaInput=$('ctaInput'), poolCount=$('poolCount');
 
 /* ── UI build ── */
@@ -377,7 +380,7 @@ function start(rebuild){
   rec.classList.remove('stopped');
   recReading.classList.remove('show');
   stage.classList.remove('stopped'); stage.classList.add('running');
-  stopBtn.style.display='';
+  stopBtn.style.display=''; recStopBtn.textContent='STOP';
   hint.textContent='카드를 불러오는 중';
 
   if(rebuild!==false){
@@ -469,7 +472,7 @@ function stop(){
   if(!running) return;
   running=false; clearTimer();
   stage.classList.remove('running'); stage.classList.add('stopped');
-  stopBtn.style.display='none';
+  stopBtn.style.display='none'; recStopBtn.textContent='다시 돌리기';
   hint.textContent='';
   renderResult(); result.classList.add('show');
   if(recOn){ rec.classList.add('stopped'); renderRecReading(); }
@@ -479,7 +482,7 @@ function resume(){
   if(running || !pool.length) return;
   rec.classList.remove('stopped'); recReading.classList.remove('show');
   stage.classList.remove('stopped'); stage.classList.add('running');
-  stopBtn.style.display='';
+  stopBtn.style.display=''; recStopBtn.textContent='STOP';
   hint.textContent='';
   timer=setInterval(tick, SPEED_MS[state.speed]);
   running=true;
@@ -512,7 +515,7 @@ function exitRec(){
 }
 
 recFrame.addEventListener('click',function(e){
-  if(e.target && e.target.id==='recExit') return;
+  if(e.target && (e.target.id==='recExit' || e.target.id==='recStopBtn')) return;
   var now=Date.now();
   if(now-lastTap<300){
     if(tapTimer){ clearTimeout(tapTimer); tapTimer=null; }
@@ -523,6 +526,7 @@ recFrame.addEventListener('click',function(e){
   tapTimer=setTimeout(function(){ tapTimer=null; lastTap=0; toggleStop(); }, 230);
 });
 $('recExit').addEventListener('click',function(e){ e.stopPropagation(); exitRec(); });
+recStopBtn.addEventListener('click',function(e){ e.stopPropagation(); if(tapTimer){clearTimeout(tapTimer);tapTimer=null;} lastTap=0; toggleStop(); });
 document.addEventListener('keydown',function(e){ if(e.key==='Escape' && recOn) exitRec(); });
 
 /* ── Editor events ── */
