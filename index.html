@@ -339,6 +339,7 @@
   .today-lead{font-size:13px;line-height:1.65;color:var(--ivory-dim);margin:0;word-break:keep-all}
   /* 오늘의 운세 결과 — 흐름 한 줄 + 라벨 블록 4개(해야 할 것·조심할 것·연애운·금전운) */
   .today-read{margin:22px 0 0}
+  .today-link{font-family:var(--serif);font-size:12.5px;line-height:1.7;color:rgba(233,226,211,.58);text-align:center;margin:0 4px 12px;letter-spacing:.005em;word-break:keep-all;overflow-wrap:anywhere}
   .today-flow{font-family:var(--serif);font-size:14.5px;line-height:1.8;color:rgba(233,226,211,.9);text-align:center;margin:0 2px 16px;letter-spacing:.005em;word-break:keep-all}
   .today-blocks{display:flex;flex-direction:column;gap:9px}
   .today-block{padding:13px 15px 14px;border:1px solid rgba(233,226,211,.14);border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012));text-align:left}
@@ -457,6 +458,7 @@
     <section class="hw-read" id="reading" hidden></section>
     <!-- 오늘의 운세 전용 결과 — 흐름 한 줄 + 해야 할 것·조심할 것·연애운·금전운 -->
     <section class="today-read" id="today-reading" hidden>
+      <p class="today-link" id="today-link" hidden></p>
       <p class="today-flow" id="today-flow" hidden></p>
       <div class="today-blocks" id="today-blocks"></div>
     </section>
@@ -532,7 +534,7 @@
 <script src="vendor/mqtt.min.js"></script>
 <script src="transport.js?v=20261218n"></script>
 <script src="visitlog.js?v=20261222d"></script>
-<script src="hwaseon.js?v=20261223d"></script>
+<script src="hwaseon.js?v=20261223e"></script>
 <script>
 (function(){
   "use strict";
@@ -656,6 +658,8 @@
     deck: TODAY_MODE ? 'hwaseon' : deckParam(),   // 오늘의 운세 전용은 화선 오라클 고정 · 고른 덱 키(tarot · hwaseon)
     subject: subjParam(qs('subject')),   // 질문 주제(화선 간단 리딩) — 속마음·새로운 연애·연애 중 분리
     subjectManual: subjExplicit(qs('subject')),  // 칩을 직접 골랐는지 — 아니면 질문 키워드로 자동 맞춤
+    subjectChip: subjParam(qs('subject')),       // 직접 고른 칩 주제 — 질문 기준 전환 뒤 되돌아올 자리
+    subjectFromQ: false,                 // 질문 키워드로 칩 주제가 다른 축으로 바뀌었는지
     total: 0,            // 아래 setDeck에서 링크 값으로 맞춘다
     baseCount: 3,        // 뽑는 장수
     sid: '',
@@ -880,7 +884,7 @@
       .catch(function(){ DECK_CARDS[key] = []; });
   }
 
-  Promise.all([ loadDeck('tarot', 'cards.json?v=20261218r'), loadDeck('hwaseon', 'hwaseon.json?v=20261223d') ]).then(function(){
+  Promise.all([ loadDeck('tarot', 'cards.json?v=20261218r'), loadDeck('hwaseon', 'hwaseon.json?v=20261223e') ]).then(function(){
     if(!DECK_CARDS.tarot.length && !TODAY_MODE) toast('카드 데이터를 불러오지 못했어요');
     /* 오늘의 운세 전용 — 첫 화면부터 바로 화선 오라클 1장 뽑기(질문·덱·주제 없이) */
     if(TODAY_MODE){
@@ -961,6 +965,8 @@
       return;
     }
     state.subjectManual = true;           // 직접 고른 주제가 질문 키워드보다 우선한다
+    state.subjectChip = b.dataset.subject;
+    state.subjectFromQ = false;
     [].forEach.call(this.children, function(c){ c.classList.toggle('on', c === b); });
   });
   function syncSubjectChips(){
@@ -969,7 +975,8 @@
     });
   }
   /* 질문에 주제 키워드가 있으면 그 주제 칩으로 맞춰 준다 — 8개 주제 안에서만.
-     칩을 직접 골랐으면 건드리지 않고, 걸리는 키워드가 없으면 지금 칩을 그대로 둔다.
+     칩을 직접 골랐으면 입력 중에는 건드리지 않고(뽑기 시작 때 overrideSubjectFromQuestion이 판단),
+     걸리는 키워드가 없으면 지금 칩을 그대로 둔다.
      잠긴 상태에서 오늘의 운세를 보고 있으면 키워드로 다른 주제에 넘기지 않는다 */
   function matchSubjectFromQuestion(q){
     if(state.subjectManual) return;
@@ -982,6 +989,31 @@
     syncSubjectChips();
   }
   if(el('in-q')) el('in-q').addEventListener('input', function(){ matchSubjectFromQuestion(this.value); });
+  /* 뽑기 시작 때 — 주제 칩을 직접 골랐어도 질문에서 다른 축이 뚜렷하게 잡히면
+     (예: '연애 중' 칩 + "이직할까?" → 직장/일) 질문 기준으로 그 축을 읽는다.
+     뚜렷한 키워드가 안 잡히면 직접 고른 칩 주제를 그대로 둔다. */
+  function overrideSubjectFromQuestion(q){
+    if(!state.subjectManual) return;          // 자동 맞춤은 입력할 때 matchSubjectFromQuestion이 처리
+    if(TODAY_MODE || state.topic) return;      // 오늘의 운세 전용 화면·상담 링크에는 쓰지 않는다
+    if(state.deck !== 'hwaseon') return;
+    if(todayFree() && trialLockReason()) return;
+    if(!window.HWASEON || !HWASEON.inferSubject) return;
+    q = String(q || '').trim();
+    var inf = q ? HWASEON.inferSubject(q) : null;
+    if(inf === 'today' && !/운세/.test(q)) inf = null;   // '오늘·하루'만으로는 오늘의 운세로 넘기지 않는다
+    if(inf && (inf === 'all' || !SUBJ_KEYS[inf])) inf = null;
+    if(!inf){
+      if(state.subjectFromQ){ state.subject = state.subjectChip; state.subjectFromQ = false; syncSubjectChips(); }
+      return;
+    }
+    if(inf === state.subjectChip){
+      if(state.subjectFromQ || state.subject !== state.subjectChip){ state.subject = state.subjectChip; state.subjectFromQ = false; syncSubjectChips(); }
+      return;
+    }
+    state.subject = inf;
+    state.subjectFromQ = true;
+    syncSubjectChips();
+  }
 
   el('deckChips').addEventListener('click', function(e){
     var b = e.target.closest('.chip'); if(!b) return;
@@ -1116,6 +1148,7 @@
   function startSession(){
     if(trialLockedToday()){ showLocked(); return; }
     if(!deckCards().length){ toast('카드를 불러오는 중이에요. 잠시 후 다시 눌러주세요'); return; }
+    overrideSubjectFromQuestion(state.question);
     configure();
     state.sid = randId();
     state.base = []; state.last = null;
@@ -1923,6 +1956,12 @@
     if(!c){ box.hidden = true; return; }
     var d = todayCardTexts(c);
     box.hidden = false;
+    var linkEl = el('today-link');
+    if(linkEl){
+      var lk = todayAsText(c && c.link);   // 1장 체험판과 같은 카드 상징 한 줄
+      linkEl.hidden = !lk;
+      linkEl.textContent = lk || '';
+    }
     if(flowEl){
       flowEl.hidden = !d.flow;
       flowEl.textContent = d.flow || '';
@@ -1968,8 +2007,10 @@
     var picked = hw && window.HWASEON ? HWASEON.subjectKey(state.subject) : (state.subject || SUBJ_DEFAULT);
     var eff = picked;
     if(hw && window.HWASEON && HWASEON.resolveSubject) eff = HWASEON.resolveSubject(picked, q);
-    var auto = hw && !state.subjectManual && !!q && eff !== 'all' &&
-      !!(window.HWASEON && HWASEON.inferSubject && HWASEON.inferSubject(q) === eff);   // 질문 키워드로 자동으로 붙은 주제
+    var qHit = hw && !!q && eff !== 'all' &&
+      !!(window.HWASEON && HWASEON.inferSubject && HWASEON.inferSubject(q) === eff);
+    var auto = qHit && !state.subjectManual;   // 질문 키워드로 자동으로 붙은 주제
+    var forced = qHit && state.subjectManual && state.subjectFromQ;   // 직접 고른 칩을 질문 기준으로 바꾼 주제
     var tag = el('ask-tag'), qe = el('ask-q');
     var showTag = hw && eff !== 'all';
     if(!q && !showTag){ box.hidden = true; return; }
@@ -1977,7 +2018,7 @@
     box.classList.toggle('solo', !q);
     if(tag){
       tag.hidden = !showTag;
-      tag.textContent = showTag ? '질문 주제 · ' + subjectLabel(eff) + (auto ? ' (질문 맞춤)' : '') : '';
+      tag.textContent = showTag ? '질문 주제 · ' + subjectLabel(eff) + (auto ? ' (질문 맞춤)' : (forced ? ' (질문 기준)' : '')) : '';
     }
     if(qe){
       qe.hidden = !q;
@@ -1991,11 +2032,12 @@
     if(state.deck !== 'hwaseon' || !window.HWASEON || !HWASEON.resolveSubject) return '';
     var picked = HWASEON.subjectKey(state.subject);
     var eff = HWASEON.resolveSubject(picked, q);
-    var fromQ = !!q && !state.subjectManual && eff !== 'all' &&
-      !!(HWASEON.inferSubject && HWASEON.inferSubject(q) === eff);
+    var qHit = !!q && eff !== 'all' && !!(HWASEON.inferSubject && HWASEON.inferSubject(q) === eff);
+    var fromQ = qHit && !state.subjectManual;
+    var forcedQ = qHit && state.subjectManual && state.subjectFromQ;   // 고른 칩과 다른 질문 축으로 바뀐 경우
     if(eff && eff !== 'all'){
       /* 실제로는 주제·키워드 축으로 읽었다는 걸 솔직하게 보여 준다 */
-      return (fromQ ? '질문에서 잡힌 ' : '') + '\u2018' + subjectLabel(eff) + '\u2019 흐름으로 읽었어요';
+      return (forcedQ ? '질문 기준으로 ' : (fromQ ? '질문에서 잡힌 ' : '')) + '\u2018' + subjectLabel(eff) + '\u2019 흐름으로 읽었어요';
     }
     return '\u2018' + subjectLabel(picked) + '\u2019 흐름으로 읽었어요';
   }
@@ -2081,6 +2123,7 @@
     state.question = '';
     if(el('in-q')) el('in-q').value = '';
     if(!state.subjectManual){ state.subject = SUBJ_DEFAULT; syncSubjectChips(); }   // 자동 맞춤으로 바뀐 칩은 기본으로 되돌린다
+    if(state.subjectFromQ){ state.subject = state.subjectChip; state.subjectFromQ = false; syncSubjectChips(); }   // 질문 기준 전환은 다음 질문에서 고른 칩으로 되돌린다
     el('warn').hidden = true;
     el('warn').textContent = '';
     el('revealed').innerHTML = '';
@@ -2089,6 +2132,7 @@
     if(el('today-reading')){
       el('today-reading').hidden = true;
       if(el('today-blocks')) el('today-blocks').innerHTML = '';
+      if(el('today-link')){ el('today-link').hidden = true; el('today-link').textContent = ''; }
       if(el('today-flow')){ el('today-flow').hidden = true; el('today-flow').textContent = ''; }
     }
     if(el('today-result-date')){ el('today-result-date').hidden = true; el('today-result-date').textContent = ''; }
