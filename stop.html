@@ -89,7 +89,12 @@ body.shooting .stopbtn{margin-top:20px}
 <script>
 // 화선: 질문에 중요한 카드만 추림 (온돌 제외 — 해석 기준 확정 전)
 const HWASEON_PICKS=[1,6,8,11,13,15,16,18,20,24,27,31,33,34,36,38,41,42,44,45,47,48,49,50];
-const TOPICS=[
+// ===== 질문 문구: 여기만 고치면 됨 =====
+// 날짜별로 고정하고 싶으면 'YYYY-MM-DD': '질문' 추가. 없으면 아래 목록이 날짜마다 돌아감
+const QUESTIONS_BY_DATE={
+  // '2026-12-25':'크리스마스, 그 사람 연락 올까?',
+};
+const DAILY_QUESTIONS=[
   {key:'contact',label:'오늘 그 사람 연락 올까?'},
   {key:'reunion',label:'헤어진 사람, 진짜 다시 올까?'},
   {key:'mind',label:'그 사람, 날 어떻게 생각해?'},
@@ -98,6 +103,9 @@ const TOPICS=[
   {key:'work',label:'지금 일, 버틸까 갈아탈까?'},
   {key:'today',label:'오늘 하루, 나한테 딱 한 마디'}
 ];
+const _now=new Date(), _ymd=_now.getFullYear()+'-'+String(_now.getMonth()+1).padStart(2,'0')+'-'+String(_now.getDate()).padStart(2,'0');
+const _dayIdx=Math.floor(Date.UTC(_now.getFullYear(),_now.getMonth(),_now.getDate())/86400000);
+const TOPICS=DAILY_QUESTIONS;
 // 유니버설: 메이저 22장, 오늘 한마디
 const UNIVERSAL=[
  ['fool','바보','생각보다 몸이 먼저 움직이는 날이에요. 계획에 없던 일이 오히려 길을 열어요'],
@@ -124,7 +132,7 @@ const UNIVERSAL=[
  ['world','세계','마무리되는 날이에요. 완성하려다 자기 세계에 갇히지 않게, 끝냈으면 다음으로 넘어가세요']
 ];
 
-let deck='hwaseon', topic='contact', timer=null, pool=[], idx=0, current=null, hwaseonCards={};
+let deck='hwaseon', topic=DAILY_QUESTIONS[_dayIdx%DAILY_QUESTIONS.length].key, customQuestion=QUESTIONS_BY_DATE[_ymd]||null, timer=null, pool=[], idx=0, current=null, hwaseonCards={};
 
 const $=id=>document.getElementById(id);
 const stage=$('stage'), img=$('cardImg'), hint=$('hint'), stopBtn=$('stopBtn'), result=$('result');
@@ -132,7 +140,7 @@ const stage=$('stage'), img=$('cardImg'), hint=$('hint'), stopBtn=$('stopBtn'), 
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 
 function buildTopics(){
-  $('question').textContent = deck==='hwaseon' ? (TOPICS.find(t=>t.key===topic)||{}).label : '오늘 하루, 나한테 딱 한 마디';
+  $('question').textContent = deck==='hwaseon' ? (customQuestion||(TOPICS.find(t=>t.key===topic)||{}).label) : '오늘 하루, 나한테 딱 한 마디';
 }
 
 function buildPool(){
@@ -203,7 +211,7 @@ function setDeck(d){
 }
 
 
-$('question').addEventListener('click',()=>{const i=TOPICS.findIndex(t=>t.key===topic);topic=TOPICS[(i+1)%TOPICS.length].key;buildTopics();if(current&&!timer)showResult();});
+$('question').addEventListener('click',()=>{const i=TOPICS.findIndex(t=>t.key===topic);topic=TOPICS[(i+1)%TOPICS.length].key;customQuestion=null;buildTopics();if(current&&!timer)showResult();});
 $('shootBtn').addEventListener('click',()=>{document.body.classList.add('shooting');window.scrollTo(0,0);});
 document.addEventListener('dblclick',()=>document.body.classList.remove('shooting'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('shooting');});
