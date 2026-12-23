@@ -64,7 +64,6 @@ body.shooting .stopbtn{margin-top:20px}
 
   <p class="question" id="question"></p>
   <button class="shootbtn" id="shootBtn" type="button">촬영 모드</button>
-  <div class="topics" id="topics"></div>
 
   <div class="stage running" id="stage" role="button" aria-label="카드 멈추기">
     <img id="cardImg" src="hwaseon/back.jpg" alt="카드">
@@ -133,14 +132,6 @@ const stage=$('stage'), img=$('cardImg'), hint=$('hint'), stopBtn=$('stopBtn'), 
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 
 function buildTopics(){
-  const box=$('topics'); box.innerHTML='';
-  TOPICS.forEach(t=>{
-    const b=document.createElement('button');
-    b.type='button'; b.className='topic'+(t.key===topic?' on':''); b.textContent=t.label;
-    b.onclick=()=>{topic=t.key; buildTopics(); if(current&&!timer) showResult();};
-    box.appendChild(b);
-  });
-  box.style.display = deck==='hwaseon' ? 'flex' : 'none';
   $('question').textContent = deck==='hwaseon' ? (TOPICS.find(t=>t.key===topic)||{}).label : '오늘 하루, 나한테 딱 한 마디';
 }
 
