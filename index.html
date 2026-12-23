@@ -287,6 +287,24 @@
     border-left:2px solid rgba(138,63,63,.6);word-break:keep-all;overflow-wrap:anywhere;
     text-wrap:balance;
   }
+  /* 시기 질문(언제쯤) — 결과 맨 위 강조 한 줄과 맨 아래 상담 안내 한 줄 */
+  .hw-timing{
+    display:flex;flex-direction:column;gap:6px;margin:0 0 16px;padding:12px 14px;
+    border:1px solid rgba(203,186,141,.42);border-radius:12px;
+    background:linear-gradient(180deg,rgba(203,186,141,.14),rgba(203,186,141,.04));
+  }
+  .hw-timing-label{
+    align-self:flex-start;font-family:var(--serif);font-size:10.5px;font-weight:600;
+    letter-spacing:.14em;color:#e2d8bd;
+  }
+  .hw-timing-text{
+    margin:0;font-family:var(--serif);font-size:13.5px;line-height:1.7;color:var(--ivory);
+    letter-spacing:.005em;word-break:keep-all;overflow-wrap:anywhere;
+  }
+  .hw-timing-note{
+    font-family:var(--sans);font-size:10.5px;line-height:1.65;letter-spacing:.015em;
+    color:rgba(233,226,211,.46);text-align:center;margin:12px 2px 10px;word-break:keep-all;
+  }
   .revealed{display:grid;grid-template-columns:repeat(3,1fr);justify-items:center;gap:16px 10px}
   .rcard{width:100%;max-width:132px;text-align:center;animation:deal .6s cubic-bezier(.2,.8,.3,1) both}
   .revealed.dense{gap:13px 7px}
@@ -884,7 +902,7 @@
       .catch(function(){ DECK_CARDS[key] = []; });
   }
 
-  Promise.all([ loadDeck('tarot', 'cards.json?v=20261218r'), loadDeck('hwaseon', 'hwaseon.json?v=20261223h') ]).then(function(){
+  Promise.all([ loadDeck('tarot', 'cards.json?v=20261218r'), loadDeck('hwaseon', 'hwaseon.json?v=20261224a') ]).then(function(){
     if(!DECK_CARDS.tarot.length && !TODAY_MODE) toast('카드 데이터를 불러오지 못했어요');
     /* 오늘의 운세 전용 — 첫 화면부터 바로 화선 오라클 1장 뽑기(질문·덱·주제 없이) */
     if(TODAY_MODE){
@@ -2056,6 +2074,31 @@
     return '카드 한 장의 의미와 실제 상담은 달라요';
   }
 
+  /* 시기 질문(언제쯤·몇 월·며칠·빨리…) 감지 — 질문에 시기 말이 들어가면 결과 맨 위에 카드의 시기 감각 한 줄을 띄운다 */
+  function isTimingQuestion(q){
+    q = String(q || '');
+    return /언제|언제쯤|몇\s*월|며칠|얼마나|시기|타이밍|빨리|늦게|곧|올해|내년|이번\s*달|다음\s*달|이번\s*주|다음\s*주|오늘\s*안|며칠\s*내|언제나/.test(q);
+  }
+
+  /* 시기 질문이면 결과 박스 맨 위 강조 한 줄 + 맨 아래 상담 안내 한 줄을 붙인다(1장 체험판만) */
+  function renderTimingNote(box, timing){
+    if(!box || !timing) return;
+    var tBox = document.createElement('div');
+    tBox.className = 'hw-timing';
+    var tLab = document.createElement('span');
+    tLab.className = 'hw-timing-label';
+    tLab.textContent = '시기 감각';
+    var tTxt = document.createElement('p');
+    tTxt.className = 'hw-timing-text';
+    tTxt.textContent = timing;
+    tBox.appendChild(tLab); tBox.appendChild(tTxt);
+    box.insertBefore(tBox, box.firstChild);
+    var tNote = document.createElement('p');
+    tNote.className = 'hw-timing-note';
+    tNote.textContent = '더 좁힌 날짜·월 단위 시기는 1:1 상담에서 3장 이상으로 봐요';
+    box.appendChild(tNote);
+  }
+
   /* 상세 해석 — 체험판에서는 바로 보여주고, 상담 링크(?t=)에서는 내담자 화면에 띄우지 않는다
      (?detail=1 을 붙이면 상담 링크에서도 보인다. 상담사 콘솔은 항상 전체 해석을 보여준다) */
   function renderReading(){
@@ -2088,6 +2131,11 @@
         var top = box.querySelector('.hw-top');
         if(top && top.nextSibling) box.insertBefore(lp, top.nextSibling);
         else box.appendChild(lp);
+      }
+      /* 시기 질문(예: '새로운 연애 언제쯤?')이면 1장 체험판 결과 맨 위에 카드의 시기 감각 한 줄 + 맨 아래 상담 안내 */
+      if(guest() && state.base.length === 1){
+        var c0 = state.base[0];
+        if(c0 && c0.timing && isTimingQuestion(state.question)) renderTimingNote(box, c0.timing);
       }
     }
   }
