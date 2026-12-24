@@ -317,7 +317,7 @@
       var out = cardReadLines('mind', 3);
       pushIf(out, byNum(cards, 4), '고삐 — 속마음 질문이면 상대가 나를 손안에 두려는 욕구인지, 내가 잃을까 봐 붙드는 불안인지 주체부터 가려요');
       pushIf(out, hasAny([14, 45]), '밀정·탈 — 호감이 아예 없는 건 아닐 수 있어 의도성과 진심을 가려 봐요, 말과 행동이 따로 노는지 봐요');
-      pushIf(out, byNum(cards, 32), '아지랑이 — 상대 속마음이 아니라 내 투사일 수 있어요, 상대의 실제 발언·행동이 그런지 봐요');
+      pushIf(out, byNum(cards, 32), '아지랑이 — 상대 속마음이 아니라 혼자 넘겨짚은 것일 수 있어요, 상대의 실제 발언·행동이 그런지 봐요');
       pushIf(out, byNum(cards, 41), '참회 — 후회가 있어도 재회 의사와 행동은 별개예요');
       if (!out.length) out.push('속마음 쪽을 짚는 자리가 뚜렷하지 않아요');
       return out.slice(0, 6);
@@ -944,8 +944,8 @@
     work:    { yes: '일은 풀릴 수 있어요',
                no: '일은 지금 풀리기 어려워요',
                hold: '일은 조건부예요 — 어떻게 움직이느냐에 따라 갈려요' },
-    today:   { yes: '오늘은 기운이 앞으로 나가는 날이에요 — 벌여 둔 일이 결실 쪽으로 기울 수 있어요',
-               no: '오늘은 기운이 막히기 쉬운 날이에요 — 새로 벌이기보다 지키는 쪽이 나아요',
+    today:   { yes: '오늘은 일이 앞으로 나가는 날이에요 — 벌여 둔 일이 결실로 이어질 여지가 있어요',
+               no: '오늘은 일이 막히기 쉬운 날이에요 — 새로 벌이기보다 지키는 편이 나아요',
                hold: '오늘은 방향이 아직 안 정해진 날이에요 — 어떻게 움직이느냐에 따라 갈려요' }
   };
 
@@ -1239,7 +1239,7 @@
       section(box, '자리', ['1 ' + compact]);
       section(box, a.axisTitle + ' 판독', a.axisLines.slice(0, 3));
       var mortal0 = cards.filter(function (c) { return c.verdict === 'NO' && c.grade === '치명타'; });
-      if (mortal0.length && !noV) section(box, '주의', ['치명타·단절 — ' + names(mortal0) + '. 일반 장애와 등급이 다르다.']);
+      if (mortal0.length && !noV) section(box, '주의', ['치명타·단절 — ' + names(mortal0) + ', 일반 장애와 성격이 달라요']);
       return a;
     }
 
