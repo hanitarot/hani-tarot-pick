@@ -419,7 +419,7 @@
   /* 타로(cards.json) + 화선 오라클(hwaseon.json) 두 벌을 읽어 cardMap에 합치다 */
   var HW_LIST = [];
   Promise.all([
-    fetch('cards.json?v=20261218r', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+    fetch('cards.json?v=20261224a', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
       CARD_LIST = (d.cards||[]).filter(function(c){ return c.available && c.img; });
       CARD_LIST.forEach(function(c){ cardMap[c.id] = c; });
     }).catch(function(){}),

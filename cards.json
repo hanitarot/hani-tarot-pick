@@ -361,7 +361,7 @@
       "num": "6",
       "arcana": "minor",
       "suit": "cups",
-      "img": "cards/cups_06.jpg?v=5",
+      "img": "cards/cups_06.jpg?v=6",
       "available": true
     },
     {
@@ -381,7 +381,7 @@
       "num": "8",
       "arcana": "minor",
       "suit": "cups",
-      "img": "cards/cups_08.jpg?v=5",
+      "img": "cards/cups_08.jpg?v=6",
       "available": true
     },
     {
@@ -391,7 +391,7 @@
       "num": "9",
       "arcana": "minor",
       "suit": "cups",
-      "img": "cards/cups_09.jpg?v=5",
+      "img": "cards/cups_09.jpg?v=6",
       "available": true
     },
     {
@@ -441,7 +441,7 @@
       "num": "5",
       "arcana": "minor",
       "suit": "swords",
-      "img": "cards/swords_05.jpg?v=5",
+      "img": "cards/swords_05.jpg?v=6",
       "available": true
     },
     {
@@ -471,7 +471,7 @@
       "num": "8",
       "arcana": "minor",
       "suit": "swords",
-      "img": "cards/swords_08.jpg?v=5",
+      "img": "cards/swords_08.jpg?v=6",
       "available": true
     },
     {
@@ -501,7 +501,7 @@
       "num": "2",
       "arcana": "minor",
       "suit": "pentacles",
-      "img": "cards/pentacles_02.jpg?v=5",
+      "img": "cards/pentacles_02.jpg?v=6",
       "available": true
     },
     {
@@ -511,7 +511,7 @@
       "num": "3",
       "arcana": "minor",
       "suit": "pentacles",
-      "img": "cards/pentacles_03.jpg?v=5",
+      "img": "cards/pentacles_03.jpg?v=6",
       "available": true
     },
     {
@@ -521,7 +521,7 @@
       "num": "4",
       "arcana": "minor",
       "suit": "pentacles",
-      "img": "cards/pentacles_04.jpg?v=5",
+      "img": "cards/pentacles_04.jpg?v=6",
       "available": true
     },
     {
@@ -611,7 +611,7 @@
       "num": null,
       "arcana": "court",
       "suit": "wands",
-      "img": "cards/wands_knight.jpg?v=5",
+      "img": "cards/wands_knight.jpg?v=6",
       "available": true
     },
     {
@@ -621,7 +621,7 @@
       "num": null,
       "arcana": "court",
       "suit": "wands",
-      "img": "cards/wands_queen.jpg?v=5",
+      "img": "cards/wands_queen.jpg?v=6",
       "available": true
     },
     {
@@ -661,7 +661,7 @@
       "num": null,
       "arcana": "court",
       "suit": "cups",
-      "img": "cards/cups_queen.jpg?v=5",
+      "img": "cards/cups_queen.jpg?v=6",
       "available": true
     },
     {
@@ -701,7 +701,7 @@
       "num": null,
       "arcana": "court",
       "suit": "swords",
-      "img": "cards/swords_queen.jpg?v=5",
+      "img": "cards/swords_queen.jpg?v=6",
       "available": true
     },
     {
