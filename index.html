@@ -487,7 +487,7 @@
     </div>
     <!-- 체험판 → 1:1 상담 유도 -->
     <div id="consult-box" hidden>
-      <p class="consult-lead" id="consult-lead">이 리딩은 큰 방향만 보여준 거예요. 자세한 흐름은 실제 1:1 타로 상담에서 이어서 봐드려요</p>
+      <p class="consult-lead" id="consult-lead">이 리딩은 큰 방향만 보여준 거예요, 자세한 흐름은 실제 1:1 타로 상담에서 이어서 봐드려요</p>
       <p class="consult-note" id="consult-note">카드 한 장의 의미와 실제 상담은 달라요</p>
       <button class="btn ghost price-btn" id="btn-price" type="button">상담 가격표 보기</button>
       <a class="btn accent consult-btn" id="btn-consult" href="http://pf.kakao.com/_HuttG" target="_blank" rel="noopener noreferrer">카카오톡 채널 상담하기</a>
@@ -552,7 +552,7 @@
 <script src="vendor/mqtt.min.js"></script>
 <script src="transport.js?v=20261218n"></script>
 <script src="visitlog.js?v=20261222d"></script>
-<script src="hwaseon.js?v=20261224e"></script>
+<script src="hwaseon.js?v=20261224f"></script>
 <script>
 (function(){
   "use strict";
@@ -902,7 +902,7 @@
       .catch(function(){ DECK_CARDS[key] = []; });
   }
 
-  Promise.all([ loadDeck('tarot', 'cards.json?v=20261224a'), loadDeck('hwaseon', 'hwaseon.json?v=20261224c') ]).then(function(){
+  Promise.all([ loadDeck('tarot', 'cards.json?v=20261224a'), loadDeck('hwaseon', 'hwaseon.json?v=20261224d') ]).then(function(){
     if(!DECK_CARDS.tarot.length && !TODAY_MODE) toast('카드 데이터를 불러오지 못했어요');
     /* 오늘의 운세 전용 — 첫 화면부터 바로 화선 오라클 1장 뽑기(질문·덱·주제 없이) */
     if(TODAY_MODE){
@@ -1784,14 +1784,14 @@
   /* 체험판 화선 1장에서 첫 카드의 흐름이 안 정해지면 확인용 1장을 더 뽑게 한다(최대 2장, 1회 한정)
      오늘의 운세 전용 모드는 조건부여도 무조건 1장만 뽑고 끝낸다 */
   function canOfferExtra(){
-    if(TODAY_MODE) return false;
+    if(TODAY_MODE || todayFree()) return false;
     return guest() && state.deck === 'hwaseon' && state.base.length === 1 &&
       !!state.base[0] && state.base[0].verdict === '조건부' && !state.extraUsed;
   }
 
   /* 결과 화면의 '1장 더 뽑기' — 이미 뽑은 카드는 트레이에 두고 2장째만 고르게 한다 */
   function beginExtra(){
-    if(TODAY_MODE || !state.extraOffer) return;
+    if(TODAY_MODE || todayFree() || !state.extraOffer) return;
     state.extraUsed = true;
     state.extraOffer = false;
     if(el('extra-box')) el('extra-box').hidden = true;
@@ -2063,8 +2063,8 @@
   /* 1:1 상담 유도 한 줄 — 지금 주제에 맞춰 '상담에서 뭘 더 짚어 주는지'를 구체적으로 */
   function consultLead(){
     var n = (state.base && state.base.length) || 1;
-    if(n >= 2) return '이 리딩은 ' + (n >= 3 ? n + '장' : '두 장') + '의 큰 흐름만 보여준 거예요. 자세한 흐름은 실제 1:1 타로 상담에서 이어서 봐드려요';
-    return '이 리딩은 큰 방향만 보여준 거예요. 자세한 흐름은 실제 1:1 타로 상담에서 이어서 봐드려요';
+    if(n >= 2) return '이 리딩은 ' + (n >= 3 ? n + '장' : '두 장') + '의 큰 흐름만 보여준 거예요, 자세한 흐름은 실제 1:1 타로 상담에서 이어서 봐드려요';
+    return '이 리딩은 큰 방향만 보여준 거예요, 자세한 흐름은 실제 1:1 타로 상담에서 이어서 봐드려요';
   }
   /* 하단 고정 문구 — 이미 뽑은 장수에 맞춰 '한 장' 문구를 바꾼다 */
   function consultNote(){
