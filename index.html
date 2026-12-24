@@ -552,7 +552,7 @@
 <script src="vendor/mqtt.min.js"></script>
 <script src="transport.js?v=20261218n"></script>
 <script src="visitlog.js?v=20261222d"></script>
-<script src="hwaseon.js?v=20261224g"></script>
+<script src="hwaseon.js?v=20261224h"></script>
 <script>
 (function(){
   "use strict";
@@ -904,7 +904,7 @@
       .catch(function(){ DECK_CARDS[key] = []; });
   }
 
-  Promise.all([ loadDeck('tarot', 'cards.json?v=20261224a'), loadDeck('hwaseon', 'hwaseon.json?v=20261224f') ]).then(function(){
+  Promise.all([ loadDeck('tarot', 'cards.json?v=20261224a'), loadDeck('hwaseon', 'hwaseon.json?v=20261224g') ]).then(function(){
     if(!DECK_CARDS.tarot.length && !TODAY_MODE) toast('카드 데이터를 불러오지 못했어요');
     /* 오늘의 운세 전용 — 첫 화면부터 바로 화선 오라클 1장 뽑기(질문·덱·주제 없이) */
     if(TODAY_MODE){
@@ -1982,7 +1982,8 @@
     box.hidden = false;
     var linkEl = el('today-link');
     if(linkEl){
-      var lk = todayAsText(c && c.link);   // 1장 체험판과 같은 카드 상징 한 줄
+      var ttLink = (c && c.trial && c.trial.today) ? c.trial.today.link : '';
+      var lk = todayAsText(ttLink || (c && c.link));   // 오늘 전용 상징 문장이 있으면 그걸 먼저 쓴다
       linkEl.hidden = !lk;
       linkEl.textContent = lk || '';
     }

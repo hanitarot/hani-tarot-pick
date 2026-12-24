@@ -1034,10 +1034,13 @@
       block.appendChild(head);
 
       if (o.voided) block.appendChild(el('p', 'hw-line ls', '사약 상쇄로 무효 — 이 카드의 좋은 기색과 조언은 최종 판독에 쓰지 않아요'));
-      if (lineOk(c.meaning)) block.appendChild(el('p', 'hw-line', '핵심 — ' + c.meaning));
-      if (c.link) block.appendChild(el('p', 'hw-line', plain(c.link)));
+      var ttHead = (sKey === 'today') ? trialOf(c, 'today') : null;
+      var todaySoft = !!(ttHead && ttHead.link);
+      if (!todaySoft && lineOk(c.meaning)) block.appendChild(el('p', 'hw-line', '핵심 — ' + c.meaning));
+      if (todaySoft) block.appendChild(el('p', 'hw-line', plain(ttHead.link)));
+      else if (c.link) block.appendChild(el('p', 'hw-line', plain(c.link)));
       var uni = universalOf(c, sKey);
-      if (uni && lineOk(uni)) block.appendChild(el('p', 'hw-line', '영역 — ' + uni));
+      if (!todaySoft && uni && lineOk(uni)) block.appendChild(el('p', 'hw-line', '영역 — ' + uni));
       if (sKey === 'today') {
         /* 오늘의 운세 — 관계별 reads 대신 오늘의 운세 문장(say·조언·주의)을 보여 준다 */
         var tt = trialOf(c, 'today');
