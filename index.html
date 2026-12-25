@@ -403,7 +403,7 @@
     <div class="field" id="f-deck">
       <label id="deck-label">덱</label>
       <div class="chips deck" id="deckChips">
-        <button class="chip on" data-deck="hwaseon"><b>화선 오라클</b><span id="deck-hwaseon-sub">수묵 50장 · 1장 간단 해석</span></button>
+        <button class="chip on" data-deck="hwaseon"><b>화선 오라클</b><span id="deck-hwaseon-sub">수묵 50장 · 1장 해석</span></button>
         <button class="chip" data-deck="tarot"><b>타로</b><span>시그니처 78장</span></button>
       </div>
     </div>
@@ -574,7 +574,7 @@
     hwaseon: {
       key:'hwaseon', name:'화선 오라클', full:'화선(畫宣) 오라클 50장', back:'hwaseon/back.jpg',
       lead:'화선 오라클에 마음을 물어봐요',
-      guestNote:'체험판 · 1장 간단 해석',
+      guestNote:'체험판 · 1장 해석',
       askText:'3',
       /* 화선 오라클은 3장(일자)으로만 뽑는다 */
       spreads:[{n:3,b:'3장',s:'일자'}]
@@ -1060,10 +1060,10 @@
       el('lead-note').textContent = trial ? '마음을 물어봐요' : '뽑은 카드는 상담사에게 전달돼요';
       el('lead-note').hidden = false;
     }
-    /* 덱 라벨은 항상 '덱', '1장 간단 해석'은 체험판 화선 오라클 버튼 안에만 표기 */
+    /* 덱 라벨은 항상 '덱', '1장 해석'은 체험판 화선 오라클 버튼 안에만 표기 */
     if(el('deck-label')) el('deck-label').textContent = '덱';
     if(el('deck-hwaseon-sub')){
-      el('deck-hwaseon-sub').textContent = trial ? '수묵 50장 · 1장 간단 해석' : '수묵 50장';
+      el('deck-hwaseon-sub').textContent = trial ? '수묵 50장 · 1장 해석' : '수묵 50장';
     }
   }
 
