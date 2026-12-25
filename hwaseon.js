@@ -937,7 +937,7 @@
                no: '상대 마음은 움직이지 않아요',
                hold: '상대 마음은 조건이 맞아야 움직여요' },
     newlove: { yes: '새 연애는 시작돼요',
-               no: '새 연애는 시작되지 않아요',
+               no: '아직 새 인연이 생길 시기가 아니에요',
                hold: '새 연애는 조건이 붙어야 시작돼요' },
     couple:  { yes: '관계는 이어져요',
                no: '관계는 이어지지 않아요',
@@ -1182,13 +1182,19 @@
         /* ① 질문 방향에 대한 답 — 되는 건 되고, 안 되는 건 안 된다 */
         var dirKey = fdir === 'yes' ? 'yes' : (fdir === 'no' ? 'no' : 'hold');
         var dirHead = (GUIDE[sKey] || GUIDE.all)[dirKey];
+        /* 카드·주제별 방향선 덮어쓰기 — 32 아지랑이처럼 착각 카드는 단정 대신 결을 먼저 말한다 */
+        var ovT = trialOf(c0, sKey);
+        if (ovT && ovT.dir) dirHead = plain(ovT.dir);
         var dirLine = (cards.length === 1 && c0.num === 25 && c0.verdict === '조건부' && fdir === 'yes')
           ? (SOL25_ONE[sKey] || SOL25_ONE.all) : dirHead;
         if (otherO) dirLine += (fdir === 'yes') ? ', 중간에 걸리는 게 하나 있어요' : ', 다만 한 군데는 트여 있어요';
         var lines = [{ t: dirLine }];
         /* 뽑은 카드마다 카드 이름의 상징과 해석을 이어 주는 한 문장 */
         a.cards.forEach(function (o) {
-          if (o.c && o.c.link) lines.push({ t: plain(o.c.link) });
+          if (!o.c) return;
+          var olt = trialOf(o.c, sKey);
+          if (olt && olt.link) lines.push({ t: plain(olt.link) });
+          else if (o.c.link) lines.push({ t: plain(o.c.link) });
         });
         /* ② 그렇게 읽히는 이유 — 카드×주제의 직접 리딩 문장(1장) + 두 카드가 만드는 장면 한 문장(2장) */
         var why = trialSay(c0, sKey);
