@@ -717,8 +717,9 @@
      방문 구분은 sessionStorage의 랜덤 ID(탭을 닫으면 사라짐)로 하고,
      사용 기록은 localStorage와 쿠키에 함께 남긴다(한쪽을 지워도 풀리지 않게).
      타로·화선 구분 없이 한 키로 묶는다. ?unlock=hani는 비공개 해제용이다. */
-  var TRIAL_KEY = 'hani_trial_used_v1';
-  var TRIAL_SID_KEY = 'hani_trial_sid_v1';
+  var TRIAL_KEY = 'hani_pick_trial_used_v1';
+  var TRIAL_SID_KEY = 'hani_pick_trial_sid_v1';
+  var TRIAL_COOKIE_PATH = location.pathname.replace(/[^/]*$/, '') || '/';
 
   function kstDate(){
     try{
@@ -741,13 +742,13 @@
 
   function readTrialCookie(){
     try{
-      var m = document.cookie ? document.cookie.match(/(?:^|;\s*)hani_trial_used_v1=([^;]*)/) : null;
+      var m = document.cookie ? document.cookie.match(new RegExp('(?:^|;\\s*)' + TRIAL_KEY + '=([^;]*)')) : null;
       return m ? decodeURIComponent(m[1]) : '';
     }catch(e){ return ''; }
   }
   function writeTrialCookie(json){
     var secure = location.protocol === 'https:' ? '; Secure' : '';
-    try{ document.cookie = TRIAL_KEY + '=' + encodeURIComponent(json || '') + '; Max-Age=31536000; Path=/; SameSite=Lax' + secure; }catch(e){}
+    try{ document.cookie = TRIAL_KEY + '=' + encodeURIComponent(json || '') + '; Max-Age=31536000; Path=' + TRIAL_COOKIE_PATH + '; SameSite=Lax' + secure; }catch(e){}
   }
   function parseTrial(raw){
     if(!raw) return null;
@@ -773,8 +774,8 @@
     try{ window.localStorage.removeItem(TRIAL_KEY); }catch(e){}
     var secure = location.protocol === 'https:' ? '; Secure' : '';
     try{
+      document.cookie = TRIAL_KEY + '=; Max-Age=0; Path=' + TRIAL_COOKIE_PATH + '; SameSite=Lax' + secure;
       document.cookie = TRIAL_KEY + '=; Max-Age=0; Path=/; SameSite=Lax' + secure;
-      document.cookie = TRIAL_KEY + '=; Max-Age=0; Path=' + location.pathname.replace(/[^/]*$/, '') + '; SameSite=Lax' + secure;
     }catch(e){}
   }
   /* 사용한 KST 날짜 목록 — 예전 기록에 days가 없고 date만 있으면 [rec.date]로 본다 */
