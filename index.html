@@ -775,7 +775,6 @@
     var secure = location.protocol === 'https:' ? '; Secure' : '';
     try{
       document.cookie = TRIAL_KEY + '=; Max-Age=0; Path=' + TRIAL_COOKIE_PATH + '; SameSite=Lax' + secure;
-      document.cookie = TRIAL_KEY + '=; Max-Age=0; Path=/; SameSite=Lax' + secure;
     }catch(e){}
   }
   /* 사용한 KST 날짜 목록 — 예전 기록에 days가 없고 date만 있으면 [rec.date]로 본다 */
