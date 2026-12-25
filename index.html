@@ -487,8 +487,8 @@
     </div>
     <!-- 체험판 → 1:1 상담 유도 -->
     <div id="consult-box" hidden>
-      <p class="consult-lead" id="consult-lead">직접 보는 거랑 달라요</p>
-      <p class="consult-note" id="consult-note">카드 한 장의 의미와 실제 상담은 달라요</p>
+      <p class="consult-lead" id="consult-lead">보이는 게 다가 아니에요</p>
+      <p class="consult-note" id="consult-note">혹 다른 마음이 있을 수 있어요. 직접 얘기를 들어야 그 마음까지 보여요</p>
       <button class="btn ghost price-btn" id="btn-price" type="button">상담 가격표 보기</button>
       <a class="btn accent consult-btn" id="btn-consult" href="https://pf.kakao.com/_HuttG" target="_blank" rel="noopener noreferrer">카카오톡 채널 상담하기</a>
       <div class="sns-links">
@@ -498,7 +498,7 @@
         <a href="https://www.threads.com/@hanitaro_t_21" target="_blank" rel="noopener noreferrer">스레드 · 타로</a>
       </div>
       <div class="trial-notice" id="trial-notice">
-        <p id="trial-next-q">직접 보는 거랑 달라요</p>
+        <p id="trial-next-q">보이는 게 다가 아니에요. 혹 다른 마음이 있을 수 있어요</p>
         <p>진짜 상담을 원하신다면 채널이나 디엠으로 연락 주세요</p>
       </div>
     </div>
@@ -2061,9 +2061,9 @@
   }
 
   /* 1:1 상담 유도 한 줄 — 지금 주제에 맞춰 '상담에서 뭘 더 짚어 주는지'를 구체적으로 */
-  function consultLead(){ return '직접 보는 거랑 달라요'; }
+  function consultLead(){ return '보이는 게 다가 아니에요'; }
   /* 하단 고정 문구 — 이미 뽑은 장수에 맞춰 '한 장' 문구를 바꾼다 */
-  function consultNote(){ return ''; }
+  function consultNote(){ return '혹 다른 마음이 있을 수 있어요. 직접 얘기를 들어야 그 마음까지 보여요'; }
 
   /* 시기 질문(언제쯤·몇 월·며칠·빨리…) 감지 — 질문에 시기 말이 들어가면 결과 맨 위에 카드의 시기 감각 한 줄을 띄운다 */
   function isTimingQuestion(q){
