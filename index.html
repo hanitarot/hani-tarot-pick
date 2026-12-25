@@ -127,7 +127,7 @@
   .consult-note{text-align:center;font-family:var(--serif);font-size:13.5px;font-weight:500;color:var(--ivory);margin:0 0 11px;letter-spacing:.01em}
   /* 체험판 결과 — 카카오 채널 버튼 위 작은 가격표 버튼과 메뉴판 팝업 */
   .price-btn{padding:11px 14px;font-size:12.5px;letter-spacing:.04em;margin:0 0 8px}
-  /* 흐름이 안 정해졌을 때 → 확인용 1장 더 뽑기 안내 */
+  /* 방향이 안 정해졌을 때 → 확인용 1장 더 뽑기 안내 */
   .extra-box{margin:16px 0 0;padding:14px 14px 12px;border:1px solid rgba(203,186,141,.3);border-radius:14px;background:rgba(203,186,141,.07)}
   .extra-lead{font-family:var(--serif);font-size:12.5px;line-height:1.75;color:rgba(233,226,211,.84);margin:0 0 11px;text-align:center;letter-spacing:.01em}
   .extra-btn{font-size:13.5px;padding:13px 16px;letter-spacing:.02em;margin:0}
@@ -355,7 +355,7 @@
   .today-title{font-family:var(--serif);font-size:27px;font-weight:600;letter-spacing:.05em;color:var(--ivory);margin:0 0 9px;line-height:1.3}
   .today-date{font-size:12px;letter-spacing:.09em;color:rgba(233,226,211,.62);margin:0 0 7px}
   .today-lead{font-size:13px;line-height:1.65;color:var(--ivory-dim);margin:0;word-break:keep-all}
-  /* 오늘의 운세 결과 — 흐름 한 줄 + 라벨 블록 4개(해야 할 것·조심할 것·연애운·금전운) */
+  /* 오늘의 운세 결과 — 방향 한 줄 + 라벨 블록 4개(해야 할 것·조심할 것·연애운·금전운) */
   .today-read{margin:22px 0 0}
   .today-link{font-family:var(--serif);font-size:12.5px;line-height:1.7;color:rgba(233,226,211,.58);text-align:center;margin:0 4px 12px;letter-spacing:.005em;word-break:keep-all;overflow-wrap:anywhere}
   .today-flow{font-family:var(--serif);font-size:14.5px;line-height:1.8;color:rgba(233,226,211,.9);text-align:center;margin:0 2px 16px;letter-spacing:.005em;word-break:keep-all}
@@ -432,8 +432,8 @@
     <!-- 오늘의 운세 전용 머리 — ?subject=today 로 들어오면 이 제목·날짜만 보이고 질문·덱·주제는 숨긴다 -->
     <div class="today-head" id="today-head">
       <p class="today-title">오늘의 운세</p>
-      <p class="today-date" id="today-date">오늘 하루의 흐름</p>
-      <p class="today-lead">한 장을 골라 오늘 조심할 것과 흐름을 확인해 봐요</p>
+      <p class="today-date" id="today-date">오늘 하루</p>
+      <p class="today-lead">한 장을 골라 오늘 조심할 것을 확인해 봐요</p>
     </div>
     <div class="draw-head">
       <div class="greet" id="greet">마음이 가는 카드를 골라 주세요</div>
@@ -474,20 +474,20 @@
     <div class="revealed" id="revealed"></div>
     <!-- 화선 오라클 간단 리딩 (체험판은 바로, 상담 링크는 상담사 콘솔에서) -->
     <section class="hw-read" id="reading" hidden></section>
-    <!-- 오늘의 운세 전용 결과 — 흐름 한 줄 + 해야 할 것·조심할 것·연애운·금전운 -->
+    <!-- 오늘의 운세 전용 결과 — 방향 한 줄 + 해야 할 것·조심할 것·연애운·금전운 -->
     <section class="today-read" id="today-reading" hidden>
       <p class="today-link" id="today-link" hidden></p>
       <p class="today-flow" id="today-flow" hidden></p>
       <div class="today-blocks" id="today-blocks"></div>
     </section>
-    <!-- 첫 카드의 흐름이 안 정해지면 확인용 1장 추가 뽑기 -->
+    <!-- 첫 카드의 방향이 안 정해지면 확인용 1장 추가 뽑기 -->
     <div class="extra-box" id="extra-box" hidden>
-      <p class="extra-lead" id="extra-lead">흐름이 한쪽으로 정해지지 않아 한 장 더 뽑아 봐요</p>
+      <p class="extra-lead" id="extra-lead">한쪽으로 정해지지 않아 한 장 더 뽑아 봐요</p>
       <button class="btn accent extra-btn" id="btn-extra" type="button">한 장 더 뽑기</button>
     </div>
     <!-- 체험판 → 1:1 상담 유도 -->
     <div id="consult-box" hidden>
-      <p class="consult-lead" id="consult-lead">이 리딩은 큰 방향만 보여준 거예요, 자세한 흐름은 실제 1:1 타로 상담에서 이어서 봐드려요</p>
+      <p class="consult-lead" id="consult-lead">직접 보는 거랑 달라요</p>
       <p class="consult-note" id="consult-note">카드 한 장의 의미와 실제 상담은 달라요</p>
       <button class="btn ghost price-btn" id="btn-price" type="button">상담 가격표 보기</button>
       <a class="btn accent consult-btn" id="btn-consult" href="https://pf.kakao.com/_HuttG" target="_blank" rel="noopener noreferrer">카카오톡 채널 상담하기</a>
@@ -498,7 +498,7 @@
         <a href="https://www.threads.com/@hanitaro_t_21" target="_blank" rel="noopener noreferrer">스레드 · 타로</a>
       </div>
       <div class="trial-notice" id="trial-notice">
-        <p>체험판일 뿐, 재미로 봐요</p>
+        <p id="trial-next-q">직접 보는 거랑 달라요</p>
         <p>진짜 상담을 원하신다면 채널이나 디엠으로 연락 주세요</p>
       </div>
     </div>
@@ -534,7 +534,7 @@
           <a href="https://www.threads.com/@hanitaro_t_21" target="_blank" rel="noopener noreferrer">스레드 · 타로</a>
         </div>
       </div>
-      <p class="lock-notice" id="lock-notice">체험판일 뿐, 재미로 봐요 · 진짜 상담을 원하신다면 채널이나 디엠으로 연락 주세요</p>
+      <p class="lock-notice" id="lock-notice">다음 질문까지 이어서 보려면 채널이나 디엠으로 연락 주세요</p>
     </div>
   </section>
 </div>
@@ -576,8 +576,8 @@
       lead:'화선 오라클에 마음을 물어봐요',
       guestNote:'체험판 · 1장 간단 해석',
       askText:'3',
-      /* 화선 오라클은 3장(일자 흐름)으로만 뽑는다 */
-      spreads:[{n:3,b:'3장',s:'일자 흐름'}]
+      /* 화선 오라클은 3장(일자)으로만 뽑는다 */
+      spreads:[{n:3,b:'3장',s:'일자'}]
     }
   };
   var DECK_ALIAS = { tarot:'tarot', hwaseon:'hwaseon', hwa:'hwaseon', oracle:'hwaseon', hwaseon50:'hwaseon' };
@@ -613,7 +613,7 @@
   /* ---------- 배열법 ---------- */
   /* 타로 total: 3(3카드) · 6(미니 켈틱) · 10(켈틱 크로스)
      예전 8장(미니 켈틱 + 추가 2장) 링크는 6장(미니 켈틱)으로 연다
-     화선 오라클 total: 1(한 장) · 3(일자 흐름) · 5(중심 흐름) */
+     화선 오라클 total: 1(한 장) · 3(일자) · 5(중심) */
   var BY_KEY = {
     tarot: {
       three:3, '3':3,
@@ -690,7 +690,7 @@
     last: null,
     sent: false,         // 지금 뽑은 카드를 전달했는지
     takenIdx: [],
-    extraUsed: false,    // 흐름이 안 정해져 확인용 1장을 더 뽑았는지(1회 한정)
+    extraUsed: false,    // 방향이 안 정해져 확인용 1장을 더 뽑았는지(1회 한정)
     extraOffer: false    // 결과 화면에 '1장 더 뽑기' 안내를 띄울지
   };
 
@@ -873,7 +873,7 @@
     state.subjectManual = true;
     syncSubjectChips();
     applyTodayUi();
-    if(!deckCards().length){ toast('카드를 불러오는 중이에요, 잠시 후 다시 눌러 주세요'); return; }
+    if(!deckCards().length){ toast('카드를 불러오는 중이에요 잠시 후 다시 눌러 주세요'); return; }
     state.total = resolveTotal();
     renderSpreadChips();
     startSession();
@@ -905,7 +905,7 @@
       .catch(function(){ DECK_CARDS[key] = []; });
   }
 
-  Promise.all([ loadDeck('tarot', 'cards.json?v=20261224a'), loadDeck('hwaseon', 'hwaseon.json?v=20261225i') ]).then(function(){
+  Promise.all([ loadDeck('tarot', 'cards.json?v=20261224a'), loadDeck('hwaseon', 'hwaseon.json?v=20261226a') ]).then(function(){
     if(!DECK_CARDS.tarot.length && !TODAY_MODE) toast('카드 데이터를 불러오지 못했어요');
     /* 오늘의 운세 전용 — 첫 화면부터 바로 화선 오라클 1장 뽑기(질문·덱·주제 없이) */
     if(TODAY_MODE){
@@ -1014,28 +1014,7 @@
   /* 뽑기 시작 때 — 주제 칩을 직접 골랐어도 질문에서 다른 축이 뚜렷하게 잡히면
      (예: '연애 중' 칩 + "이직할까?" → 직장/일) 질문 기준으로 그 축을 읽는다.
      뚜렷한 키워드가 안 잡히면 직접 고른 칩 주제를 그대로 둔다. */
-  function overrideSubjectFromQuestion(q){
-    if(!state.subjectManual) return;          // 자동 맞춤은 입력할 때 matchSubjectFromQuestion이 처리
-    if(TODAY_MODE || state.topic) return;      // 오늘의 운세 전용 화면·상담 링크에는 쓰지 않는다
-    if(state.deck !== 'hwaseon') return;
-    if(todayFree() && trialLockReason()) return;
-    if(!window.HWASEON || !HWASEON.inferSubject) return;
-    q = String(q || '').trim();
-    var inf = q ? HWASEON.inferSubject(q) : null;
-    if(inf === 'today' && !/운세/.test(q)) inf = null;   // '오늘·하루'만으로는 오늘의 운세로 넘기지 않는다
-    if(inf && (inf === 'all' || !SUBJ_KEYS[inf])) inf = null;
-    if(!inf){
-      if(state.subjectFromQ){ state.subject = state.subjectChip; state.subjectFromQ = false; syncSubjectChips(); }
-      return;
-    }
-    if(inf === state.subjectChip){
-      if(state.subjectFromQ || state.subject !== state.subjectChip){ state.subject = state.subjectChip; state.subjectFromQ = false; syncSubjectChips(); }
-      return;
-    }
-    state.subject = inf;
-    state.subjectFromQ = true;
-    syncSubjectChips();
-  }
+  function overrideSubjectFromQuestion(q){ return; } /* 고른 주제 우선 — 질문 키워드로 덮어쓰지 않는다 */
 
   el('deckChips').addEventListener('click', function(e){
     var b = e.target.closest('.chip'); if(!b) return;
@@ -1104,7 +1083,7 @@
     }
     return m + '월 ' + d + '일';
   }
-  function todayDateLabel(){ return todayMonthDay() + ' · 오늘 하루의 흐름'; }
+  function todayDateLabel(){ return todayMonthDay() + ' · 오늘 하루'; }
   function todayResultLabel(){ return todayMonthDay() + ' · 오늘의 운세'; }
   /* '다른 질문으로 체험하기' 링크 — 지금 주소에서 subject만 떼고 ref 등은 유지 */
   function otherTrialHref(){
@@ -1127,7 +1106,7 @@
     }
     if(el('btn-next')) el('btn-next').textContent = '오늘의 운세 다시 뽑기';
     if(el('lead-title')) el('lead-title').textContent = '오늘의 운세';
-    if(el('lead-note')) el('lead-note').textContent = '오늘 하루의 흐름';
+    if(el('lead-note')) el('lead-note').textContent = '오늘 하루';
   }
 
   /* 이름만 지정된 링크: 이름·질문 입력 칸은 숨기고 덱·배열법만 고르게 한다 */
@@ -1143,7 +1122,7 @@
   }
 
   el('btn-start').addEventListener('click', function(){
-    if(!deckCards().length){ toast('카드를 불러오는 중이에요, 잠시 후 다시 눌러 주세요'); return; }
+    if(!deckCards().length){ toast('카드를 불러오는 중이에요 잠시 후 다시 눌러 주세요'); return; }
     if(!state.total){ toast('배열법을 먼저 골라 주세요'); return; }
     if(!pickerMode){                      // 입력 칸이 숨은 모드에서는 링크의 name·q를 그대로 둔다
       if(el('in-name')) state.name = el('in-name').value.trim().slice(0,24);
@@ -1169,7 +1148,7 @@
 
   function startSession(){
     if(trialLockedToday()){ showLocked(); return; }
-    if(!deckCards().length){ toast('카드를 불러오는 중이에요, 잠시 후 다시 눌러 주세요'); return; }
+    if(!deckCards().length){ toast('카드를 불러오는 중이에요 잠시 후 다시 눌러 주세요'); return; }
     overrideSubjectFromQuestion(state.question);
     /* 오늘의 운세 칩으로 들어온 경우에도 ?subject=today 전용 화면과 같은 머리·제목·버튼으로 맞춘다 */
     if(todayView()) applyTodayUi();
@@ -1787,7 +1766,7 @@
     if(ok === false){ el('btn-retry').hidden = false; el('btn-retry').disabled = false; }
   }
 
-  /* 체험판 화선 1장에서 첫 카드의 흐름이 안 정해지면 확인용 1장을 더 뽑게 한다(최대 2장, 1회 한정)
+  /* 체험판 화선 1장에서 첫 카드의 방향이 안 정해지면 확인용 1장을 더 뽑게 한다(최대 2장, 1회 한정)
      오늘의 운세 전용 모드는 조건부여도 무조건 1장만 뽑고 끝낸다 */
   function canOfferExtra(){
     if(TODAY_MODE || todayFree()) return false;
@@ -1808,13 +1787,13 @@
     el('c-total').textContent = '2';
     el('c-now').textContent = String(state.picked.length);
     el('greet').textContent = (state.name ? withNim(state.name) + ', ' : '') + '한 장만 더 골라 주세요';
-    el('hint').textContent = '흐름이 아직 한쪽으로 안 정해졌어요 — 한 장만 더 골라 주세요';
+    el('hint').textContent = '아직 한쪽으로 안 정해졌어요 — 한 장만 더 골라 주세요';
     el('btn-send').textContent = sendLabel();
     el('btn-send').disabled = true;
     renderTray();
     show('draw');
     buildSpread();
-    toast('한 장 더 골라 흐름을 이어 볼게요');
+    toast('한 장만 더 골라 주세요');
   }
   if(el('btn-extra')) el('btn-extra').addEventListener('click', beginExtra);
 
@@ -1883,7 +1862,7 @@
       var nm = document.createElement('div'); nm.className = 'nm';
       nm.textContent = c.name || '';
       d.appendChild(shot); d.appendChild(nm);
-      /* 체험판(guest)은 길흉·등급 배지와 키워드를 띄우지 않는다 — 담백한 흐름 한 줄로만 */
+      /* 체험판(guest)은 길흉·등급 배지와 키워드를 띄우지 않는다 — 담백한 방향 한 줄로만 */
       if(c.verdict && !guest()){
         var vd = document.createElement('div');
         vd.className = 'vd ' + verdictClass(c.verdict);
@@ -1943,7 +1922,7 @@
     var tObj = (tt && typeof tt === 'object') ? tt : {};
     var day = (c && c.today && typeof c.today === 'object') ? c.today : {};
     var nm = c ? c.name : '';
-    /* 오늘 하루의 흐름 — 기존 trial.today.say */
+    /* 오늘 하루 — 기존 trial.today.say */
     var flow = todayAsText(c && (c.today_flow || c.today_say)) || todayAsText(day.flow || day.say) ||
                (typeof tt === 'string' ? todayAsText(tt) : todayAsText(tObj.say || tObj.flow));
     /* 오늘 해야 할 것 */
@@ -2040,7 +2019,7 @@
     if(hw && window.HWASEON && HWASEON.resolveSubject) eff = HWASEON.resolveSubject(picked, q);
     var qHit = hw && !!q && eff !== 'all' &&
       !!(window.HWASEON && HWASEON.inferSubject && HWASEON.inferSubject(q) === eff);
-    var auto = qHit && !state.subjectManual;   // 질문 키워드로 자동으로 붙은 주제
+    var auto = qHit && !state.subjectManual;   // 질문 키워드로  붙은 주제
     var forced = qHit && state.subjectManual && state.subjectFromQ;   // 직접 고른 칩을 질문 기준으로 바꾼 주제
     var tag = el('ask-tag'), qe = el('ask-q');
     var showTag = hw && eff !== 'all';
@@ -2068,24 +2047,15 @@
     var forcedQ = qHit && state.subjectManual && state.subjectFromQ;   // 고른 칩과 다른 질문 축으로 바뀐 경우
     if(eff && eff !== 'all'){
       /* 실제로는 주제·키워드 축으로 읽었다는 걸 솔직하게 보여 준다 */
-      return (forcedQ ? '질문 기준으로 ' : (fromQ ? '질문에서 잡힌 ' : '')) + '\u2018' + subjectLabel(eff) + '\u2019 흐름으로 읽었어요';
+      return (forcedQ ? '질문 기준으로 ' : (fromQ ? '질문에서 잡힌 ' : '')) + '\u2018' + subjectLabel(eff) + '\u2019 주제로 읽었어요';
     }
-    return '\u2018' + subjectLabel(picked) + '\u2019 흐름으로 읽었어요';
+    return '\u2018' + subjectLabel(picked) + '\u2019 주제로 읽었어요';
   }
 
   /* 1:1 상담 유도 한 줄 — 지금 주제에 맞춰 '상담에서 뭘 더 짚어 주는지'를 구체적으로 */
-  function consultLead(){
-    var n = (state.base && state.base.length) || 1;
-    if(n >= 2) return '이 리딩은 ' + (n >= 3 ? n + '장' : '두 장') + '의 큰 흐름만 보여준 거예요, 자세한 흐름은 실제 1:1 타로 상담에서 이어서 봐드려요';
-    return '이 리딩은 큰 방향만 보여준 거예요, 자세한 흐름은 실제 1:1 타로 상담에서 이어서 봐드려요';
-  }
+  function consultLead(){ return '직접 보는 거랑 달라요'; }
   /* 하단 고정 문구 — 이미 뽑은 장수에 맞춰 '한 장' 문구를 바꾼다 */
-  function consultNote(){
-    var n = (state.base && state.base.length) || 1;
-    if(n >= 3) return '카드 세 장의 흐름과 실제 상담은 달라요';
-    if(n === 2) return '카드 두 장의 조합과 실제 상담은 달라요';
-    return '카드 한 장의 의미와 실제 상담은 달라요';
-  }
+  function consultNote(){ return ''; }
 
   /* 시기 질문(언제쯤·몇 월·며칠·빨리…) 감지 — 질문에 시기 말이 들어가면 결과 맨 위에 카드의 시기 감각 한 줄을 띄운다 */
   function isTimingQuestion(q){
