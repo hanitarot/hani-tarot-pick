@@ -484,7 +484,7 @@
     </section>
     <!-- 체험판 → 1:1 상담 유도 -->
     <div id="consult-box" hidden>
-      <p class="consult-hook" id="consult-hook">조건이 맞아야 열리는 쪽이에요, 다음은 그 조건을 맞추는 순서를 정하는 거예요</p>
+      <p class="consult-hook" id="consult-hook">2027년은 한 해의 결을 미리 보고 순서를 잡는 때예요</p>
       <p class="consult-note" id="consult-note">이 연락이 어디까지 이어질지, 상대가 먼저 움직일 사람인지가 궁금하면 1:1 상담에서 짚어 봐요</p>
       <a class="btn accent consult-btn" id="btn-consult" href="https://pf.kakao.com/_HuttG" target="_blank" rel="noopener noreferrer">카카오톡 채널로 이어서 묻기</a>
       <button class="btn ghost consult-copy" id="btn-copy" type="button">상담용 요약 복사해서 채널에 붙여넣기</button>
@@ -549,7 +549,7 @@
 <script src="vendor/mqtt.min.js"></script>
 <script src="transport.js?v=20261218n"></script>
 <script src="visitlog.js?v=20261222d"></script>
-<script src="hwaseon.js?v=20261227e"></script>
+<script src="hwaseon.js?v=20261227f"></script>
 <script>
 (function(){
   "use strict";
@@ -809,6 +809,7 @@
   function trialLockState(){
     if(state.topic) return '';
     if(todayFree()) return '';
+    if(TRIAL_UNLOCK) return '';
     return trialLockReason();
   }
   function trialLockedToday(){ return !!trialLockState(); }
@@ -833,6 +834,7 @@
   function markTrial(status){
     if(state.topic) return;
     if(todayFree()) return;          // 오늘의 운세는 체험 횟수를 차감하지 않는다
+    if(TRIAL_UNLOCK) return;         // 비공개 해제(?unlock=hani) 중에는 횟수를 차감하지 않는다
     var rec = trialSummary(status);
     var uses = trialUses(readTrial());
     /* 한 번 뽑는 동안 차감은 한 번만 — 첫 카드 뽑을 때('draw') 세고, 결과 확정('done')은 기록만 갱신한다 */
@@ -885,8 +887,13 @@
   }
   if(el('btn-today-free')) el('btn-today-free').addEventListener('click', enterTodayFree);
 
-  var TRIAL_UNLOCK = (qs('unlock') || '').trim().toLowerCase() === 'hani';
-  if(TRIAL_UNLOCK){
+  /* ?unlock=hani 비공개 해제 · 주소에서 지워도 같은 탭에서는 유지되게 sessionStorage에 남긴다 */
+  var TRIAL_UNLOCK_KEY = 'hani_trial_unlock_v1';
+  var TRIAL_UNLOCK = false;
+  try{ TRIAL_UNLOCK = window.sessionStorage.getItem(TRIAL_UNLOCK_KEY) === '1'; }catch(e){}
+  if((qs('unlock') || '').trim().toLowerCase() === 'hani'){
+    TRIAL_UNLOCK = true;
+    try{ window.sessionStorage.setItem(TRIAL_UNLOCK_KEY, '1'); }catch(e){}
     clearTrial();
     /* 해제 파라미터는 주소창에서 지운다 — 새로 들어온 방문처럼 열리고, 주소가 남아 헷갈리지 않게 */
     try{
@@ -910,7 +917,7 @@
       .catch(function(){ DECK_CARDS[key] = []; });
   }
 
-  Promise.all([ loadDeck('tarot', 'cards.json?v=20261224a'), loadDeck('hwaseon', 'hwaseon.json?v=20261227e') ]).then(function(){
+  Promise.all([ loadDeck('tarot', 'cards.json?v=20261224a'), loadDeck('hwaseon', 'hwaseon.json?v=20261227f') ]).then(function(){
     if(!DECK_CARDS.tarot.length && !TODAY_MODE) toast('카드 데이터를 불러오지 못했어요');
     /* 오늘의 운세 전용 — 첫 화면부터 바로 화선 오라클 1장 뽑기(질문·덱·주제 없이) */
     if(TODAY_MODE){
@@ -2060,10 +2067,16 @@
     yes: '열리는 쪽으로 나왔어요, 다음은 그다음 단계와 시기를 정하는 거예요',
     cond: '조건이 맞아야 열리는 쪽이에요, 다음은 그 조건을 맞추는 순서를 정하는 거예요',
     no: '지금은 막힌 쪽으로 나왔어요, 다음은 내 몫을 정리하고 다른 길을 정하는 거예요',
-    today: '오늘 하루 방향은 나왔어요, 걸리는 일이 생기면 그때 이어서 봐요'
+    today: '오늘 하루 방향은 나왔어요, 걸리는 일이 생기면 그때 이어서 봐요',
+    year2027: '2027년은 한 해의 결을 미리 보고 순서를 잡는 때예요'
   };
   function consultHook(){
     if(todayView()) return HOOK.today;
+    /* 2027 운은 카드마다 결이 달라서 열림·조건부·막힘 고정 3분류로 덮지 않고 한 해를 보는 자리 문구로 둔다 */
+    var k = state.subject;
+    if(window.HWASEON && HWASEON.subjectKey) k = HWASEON.subjectKey(k);
+    if(window.HWASEON && HWASEON.resolveSubject) k = HWASEON.resolveSubject(k, state.question || '');
+    if(k === 'year2027') return HOOK.year2027;
     var c = state.base && state.base[0];
     if(!c || !c.verdict) return HOOK.cond;
     if(c.verdict === 'YES') return HOOK.yes;
