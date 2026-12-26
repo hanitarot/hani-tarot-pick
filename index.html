@@ -123,14 +123,9 @@
   .sns-links a{color:rgba(233,226,211,.42);text-decoration:none;border-bottom:1px solid rgba(233,226,211,.12);padding-bottom:1px}
   .sns-links a:active{color:rgba(233,226,211,.72);border-bottom-color:rgba(233,226,211,.3)}
   .sns-links .dot{color:rgba(233,226,211,.18);font-size:9px}
-  .consult-lead{text-align:center;font-size:12.5px;line-height:1.7;color:var(--ivory-dim);margin:16px 2px 8px;letter-spacing:.01em;text-wrap:balance}
   .consult-note{text-align:center;font-family:var(--serif);font-size:13.5px;font-weight:500;color:var(--ivory);margin:0 0 11px;letter-spacing:.01em}
   /* 체험판 결과 — 카카오 채널 버튼 위 작은 가격표 버튼과 메뉴판 팝업 */
   .price-btn{padding:11px 14px;font-size:12.5px;letter-spacing:.04em;margin:0 0 8px}
-  /* 방향이 안 정해졌을 때 → 확인용 1장 더 뽑기 안내 */
-  .extra-box{margin:16px 0 0;padding:14px 14px 12px;border:1px solid rgba(203,186,141,.3);border-radius:14px;background:rgba(203,186,141,.07)}
-  .extra-lead{font-family:var(--serif);font-size:12.5px;line-height:1.75;color:rgba(233,226,211,.84);margin:0 0 11px;text-align:center;letter-spacing:.01em}
-  .extra-btn{font-size:13.5px;padding:13px 16px;letter-spacing:.02em;margin:0}
   /* 체험판 1회 사용 후 잠금 안내 */
   .lock-card{margin:6px 0 0;padding:26px 18px 18px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));text-align:center}
   .lock-eyebrow{display:inline-block;font-size:10.5px;font-weight:500;letter-spacing:.12em;color:rgba(233,226,211,.58);padding:3px 11px;border:1px solid rgba(233,226,211,.16);border-radius:999px;background:rgba(255,255,255,.02);margin:0 0 14px}
@@ -480,15 +475,9 @@
       <p class="today-flow" id="today-flow" hidden></p>
       <div class="today-blocks" id="today-blocks"></div>
     </section>
-    <!-- 첫 카드의 방향이 안 정해지면 확인용 1장 추가 뽑기 -->
-    <div class="extra-box" id="extra-box" hidden>
-      <p class="extra-lead" id="extra-lead">한쪽으로 정해지지 않아 한 장 더 뽑아 봐요</p>
-      <button class="btn accent extra-btn" id="btn-extra" type="button">한 장 더 뽑기</button>
-    </div>
     <!-- 체험판 → 1:1 상담 유도 -->
     <div id="consult-box" hidden>
-      <p class="consult-lead" id="consult-lead">연락이 닿을 수 있는 자리라도, 진짜 의미 있는 연락인지 어떻게 받아야 할지는 1:1 상담에서 자세히 봐요</p>
-      <p class="consult-note" id="consult-note">상대가 먼저 움직일 사람인지, 내가 언제 기다림을 끊어야 하는지도 같이 짚어 봐요</p>
+      <p class="consult-note" id="consult-note">이 연락이 어디까지 이어질지, 상대가 먼저 움직일 사람인지가 궁금하면 1:1 상담에서 짚어 봐요</p>
       <button class="btn ghost price-btn" id="btn-price" type="button">상담 가격표 보기</button>
       <a class="btn accent consult-btn" id="btn-consult" href="https://pf.kakao.com/_HuttG" target="_blank" rel="noopener noreferrer">카카오톡 채널 상담하기</a>
       <div class="sns-links">
@@ -551,7 +540,7 @@
 <script src="vendor/mqtt.min.js"></script>
 <script src="transport.js?v=20261218n"></script>
 <script src="visitlog.js?v=20261222d"></script>
-<script src="hwaseon.js?v=20261226b"></script>
+<script src="hwaseon.js?v=20261226d"></script>
 <script>
 (function(){
   "use strict";
@@ -688,9 +677,7 @@
     minPick: 3,
     last: null,
     sent: false,         // 지금 뽑은 카드를 전달했는지
-    takenIdx: [],
-    extraUsed: false,    // 방향이 안 정해져 확인용 1장을 더 뽑았는지(1회 한정)
-    extraOffer: false    // 결과 화면에 '1장 더 뽑기' 안내를 띄울지
+    takenIdx: []
   };
 
   var el = function(id){ return document.getElementById(id); };
@@ -903,7 +890,7 @@
       .catch(function(){ DECK_CARDS[key] = []; });
   }
 
-  Promise.all([ loadDeck('tarot', 'cards.json?v=20261224a'), loadDeck('hwaseon', 'hwaseon.json?v=20261226c') ]).then(function(){
+  Promise.all([ loadDeck('tarot', 'cards.json?v=20261224a'), loadDeck('hwaseon', 'hwaseon.json?v=20261226d') ]).then(function(){
     if(!DECK_CARDS.tarot.length && !TODAY_MODE) toast('카드 데이터를 불러오지 못했어요');
     /* 오늘의 운세 전용 — 첫 화면부터 바로 화선 오라클 1장 뽑기(질문·덱·주제 없이) */
     if(TODAY_MODE){
@@ -1763,8 +1750,6 @@
   function finishSend(ok){
     renderResult();
     setDone(ok);
-    state.extraOffer = canOfferExtra();
-    if(el('extra-box')) el('extra-box').hidden = !state.extraOffer;
     if(el('consult-box')) el('consult-box').hidden = !guest();
     /* 체험판은 결과가 확정될 때마다 오늘의 기록(카드 이름·질문)을 갱신한다 */
     if(guest()) markTrial('done');
@@ -1772,36 +1757,6 @@
     if(ok === false){ el('btn-retry').hidden = false; el('btn-retry').disabled = false; }
   }
 
-  /* 체험판 화선 1장에서 첫 카드의 방향이 안 정해지면 확인용 1장을 더 뽑게 한다(최대 2장, 1회 한정)
-     오늘의 운세 전용 모드는 조건부여도 무조건 1장만 뽑고 끝낸다 */
-  function canOfferExtra(){
-    if(TODAY_MODE || todayFree()) return false;
-    return guest() && state.deck === 'hwaseon' && state.base.length === 1 &&
-      !!state.base[0] && state.base[0].verdict === '조건부' && !state.extraUsed;
-  }
-
-  /* 결과 화면의 '1장 더 뽑기' — 이미 뽑은 카드는 트레이에 두고 2장째만 고르게 한다 */
-  function beginExtra(){
-    if(TODAY_MODE || todayFree() || !state.extraOffer) return;
-    state.extraUsed = true;
-    state.extraOffer = false;
-    if(el('extra-box')) el('extra-box').hidden = true;
-    if(el('reading')){ el('reading').hidden = true; el('reading').innerHTML = ''; }
-    state.baseCount = 2;
-    state.limit = 2;
-    state.minPick = 2;
-    el('c-total').textContent = '2';
-    el('c-now').textContent = String(state.picked.length);
-    el('greet').textContent = (state.name ? withNim(state.name) + ', ' : '') + '한 장만 더 골라 주세요';
-    el('hint').textContent = '아직 한쪽으로 안 정해졌어요 — 한 장만 더 골라 주세요';
-    el('btn-send').textContent = sendLabel();
-    el('btn-send').disabled = true;
-    renderTray();
-    show('draw');
-    buildSpread();
-    toast('한 장만 더 골라 주세요');
-  }
-  if(el('btn-extra')) el('btn-extra').addEventListener('click', beginExtra);
 
   function setDone(ok){
     if(ok === true){
@@ -2043,35 +1998,19 @@
     }
   }
 
-  /* 간단 리딩 위에 붙는 한 줄 — 이 리딩이 무엇으로 읽힌 것인지 */
-  function askLine(){
-    var q = (state.question || '').trim();
-    if(state.deck !== 'hwaseon' || !window.HWASEON || !HWASEON.resolveSubject) return '';
-    var picked = HWASEON.subjectKey(state.subject);
-    var eff = HWASEON.resolveSubject(picked, q);
-    var qHit = !!q && eff !== 'all' && !!(HWASEON.inferSubject && HWASEON.inferSubject(q) === eff);
-    var fromQ = qHit && !state.subjectManual;
-    var forcedQ = qHit && state.subjectManual && state.subjectFromQ;   // 고른 칩과 다른 질문 축으로 바뀐 경우
-    if(eff && eff !== 'all'){
-      /* 실제로는 주제·키워드 축으로 읽었다는 걸 솔직하게 보여 준다 */
-      return (forcedQ ? '질문 기준으로 ' : (fromQ ? '질문에서 잡힌 ' : '')) + '\u2018' + subjectLabel(eff) + '\u2019 주제로 읽었어요';
-    }
-    return '\u2018' + subjectLabel(picked) + '\u2019 주제로 읽었어요';
-  }
-
-  /* 1:1 상담 유도 두 줄 — 지금 주제(또는 오늘의 운세·아지랑이)에 맞춘 실제 궁금증으로 */
+  /* 하단 궁금증 한 줄 — 지금 주제(또는 오늘의 운세·아지랑이)에 맞춘 실제 궁금증 하나만 남긴다 */
   var CONSULT = {
-    contact: ['연락이 닿을 수 있는 자리라도, 진짜 의미 있는 연락인지 어떻게 받아야 할지는 1:1 상담에서 자세히 봐요', '상대가 먼저 움직일 사람인지, 내가 언제 기다림을 끊어야 하는지도 같이 짚어 봐요'],
-    reunion: ['그 사람이 행동이 없는 진짜 이유와 속마음이 궁금하면 1:1 상담에서 이어서 봐요', '다시 만났을 때 예전 문제가 또 반복될지도 같이 짚어 봐요'],
-    mind: ['그 마음이 호감인지 의무감인지, 언제 행동으로 드러나는지는 1:1 상담에서 자세히 봐요', '상대가 어디까지 마음을 열 수 있는지, 내가 어디서 멈춰야 할지도 같이 봐요'],
-    newlove: ['새 인연이 들어올 문턱이 무엇인지, 지금 스치는 사람이 오래 갈 사람인지는 1:1 상담에서 이어서 봐요', '지금 정리해야 할 자리가 있는지도 같이 짚어 봐요'],
-    couple: ['두 사람 사이에서 꼭 바꿔야 할 한 가지와 오래 이어 갈 방법은 1:1 상담에서 자세히 봐요', '내가 양보할 것과 끝까지 지켜야 할 선도 같이 정리해 봐요'],
-    money: ['어느 숫자와 날짜를 먼저 확인해야 할지, 새는 지출을 어디부터 막아야 할지는 1:1 상담에서 자세히 봐요', '들어온 돈을 어디에 둘지도 같이 짚어 봐요'],
-    work: ['그 자리를 잡을 조건과 시기, 무엇을 양보하고 무엇을 지킬지는 1:1 상담에서 자세히 봐요', '버틸지 옮길지 가르는 기준도 같이 세워 봐요'],
-    today: ['오늘 하루 더 궁금한 점이 있으면 1:1 상담에서 이어서 봐요', '오늘 놓치기 쉬운 신호가 무엇인지도 같이 짚어 봐요'],
-    azirengi: ['눈앞에 보이는 사실과 내 기대를 갈라 놓고, 내가 놓친 것이 무엇인지는 1:1 상담에서 자세히 봐요', '확인된 것만 손에 쥐고 어떻게 움직일지도 같이 짚어 봐요']
+    contact: '이 연락이 어디까지 이어질지, 상대가 먼저 움직일 사람인지가 궁금하면 1:1 상담에서 짚어 봐요',
+    reunion: '돌아오지 않는 진짜 이유와, 다시 만나도 예전 문제가 반복될지가 궁금하면 1:1 상담에서 이어서 봐요',
+    mind: '그 마음이 호감인지 의무감인지, 언제 행동으로 드러나는지가 궁금하면 1:1 상담에서 자세히 봐요',
+    newlove: '지금 스치는 사람이 오래 갈 사람인지, 새 인연의 문턱이 무엇인지가 궁금하면 1:1 상담에서 이어서 봐요',
+    couple: '꼭 바꿔야 할 한 가지와 오래 이어 갈 방법이 궁금하면 1:1 상담에서 자세히 봐요',
+    money: '어느 숫자와 날짜를 먼저 확인해야 할지, 새는 지출을 어디부터 막아야 할지가 궁금하면 1:1 상담에서 자세히 봐요',
+    work: '그 자리를 잡을 조건과 시기, 버틸지 옮길지 가르는 기준이 궁금하면 1:1 상담에서 자세히 봐요',
+    today: '오늘 하루 놓치기 쉬운 신호가 무엇인지 궁금하면 1:1 상담에서 이어서 봐요',
+    azirengi: '눈앞에 보인 것 중 무엇이 사실이고 무엇이 내 기대인지가 궁금하면 1:1 상담에서 같이 갈라 봐요'
   };
-  function consultPair(){
+  function consultLine(){
     var c = state.base && state.base[0];
     if(c && c.num === 32 && c.name === '아지랑이') return CONSULT.azirengi;
     if(todayView()) return CONSULT.today;
@@ -2080,11 +2019,8 @@
     if(window.HWASEON && HWASEON.resolveSubject) k = HWASEON.resolveSubject(k, state.question || '');
     return CONSULT[k] || CONSULT.contact;
   }
-  function consultLead(){ return consultPair()[0]; }
-  function consultNote(){ return consultPair()[1]; }
   function updateConsult(){
-    if(el('consult-lead')) el('consult-lead').textContent = consultLead();
-    if(el('consult-note')) el('consult-note').textContent = consultNote();
+    if(el('consult-note')) el('consult-note').textContent = consultLine();
   }
 
   /* 시기 질문(언제쯤·몇 월·며칠·빨리…) 감지 — 질문에 시기 말이 들어가면 결과 맨 위에 카드의 시기 감각 한 줄을 띄운다 */
@@ -2119,10 +2055,7 @@
     if(!box) return;
     var detail = qs('detail') === '1';
     var show = state.deck === 'hwaseon' && state.base.length && (guest() || detail);
-    if(el('consult-lead')){
-      el('consult-lead').textContent = consultLead();
-    }
-    if(el('consult-note')) el('consult-note').textContent = consultNote();
+    updateConsult();
     if(!show){ box.hidden = true; box.innerHTML = ''; return; }
     box.hidden = false;
     if(window.HWASEON){
@@ -2132,19 +2065,9 @@
           subject: state.subject,
           compact: !(detail && !guest()),            // 체험판은 3~4줄 간단 리딩만
           noVerdict: guest(),                        // 체험판은 YES/NO·등급 배지를 띄우지 않는다
-          title: guest() ? '체험판 간단 리딩' : '간단 리딩'
+          title: '간단 리딩'
         });
       }catch(e){ box.textContent = ''; box.hidden = true; return; }
-      /* 리딩 제목 아래에 '무슨 질문·주제로 읽었는지' 한 줄 */
-      var line = askLine();
-      if(line){
-        var lp = document.createElement('p');
-        lp.className = 'hw-ask';
-        lp.textContent = line;
-        var top = box.querySelector('.hw-top');
-        if(top && top.nextSibling) box.insertBefore(lp, top.nextSibling);
-        else box.appendChild(lp);
-      }
       /* 시기 질문(예: '새로운 연애 언제쯤?')이면 1장 체험판 결과 맨 위에 카드의 시기 감각 한 줄 + 맨 아래 상담 안내 */
       if(guest() && state.base.length === 1){
         var c0 = state.base[0];
@@ -2207,9 +2130,6 @@
     el('q-line').textContent = '';
     el('done-title').textContent = guest() ? '뽑은 카드' : '전달 완료';
     el('done-sub').textContent = guest() ? '결과를 확인해 봐요' : '카드가 상담사에게 전달됐어요';
-    state.extraUsed = false;
-    state.extraOffer = false;
-    if(el('extra-box')) el('extra-box').hidden = true;
     if(el('greet')) el('greet').textContent = '카드를 골라 주세요';
     if(el('hint')) el('hint').textContent = '';
     if(el('c-total')) el('c-total').textContent = '1';

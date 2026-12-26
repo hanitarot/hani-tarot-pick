@@ -333,8 +333,8 @@
       pushIf(out, byNum(cards, 32), '아지랑이 — 친절·업무적 호의·예의·농담을 호감으로 바꿔 읽는 지점을 조심해요, 다음 약속·개인적 관심·자기 개방이 실제 신호예요');
       pushIf(out, byNum(cards, 23), '삼거리 — 한 명을 못 고르고 양쪽을 재면 미루는 동안 양쪽 다 상해요');
       pushIf(out, hasAny([49, 39, 33]), pickNums([49, 39, 33]) + ' — 새 만남 초반엔 과한 무게예요, 생활 결합·공식 지위·깊은 끈이 아니라 빠르게 붙으려 한다는 결로 읽어요');
-      pushIf(out, byNum(cards, 41), '참회 — 새 사람에게 뉘우침은 전제가 없어요, 과거를 돌아본 뒤 가볍게 시작하는 조건으로만 읽어요');
-      pushIf(out, byNum(cards, 29), '심마니 — 눈앞의 가벼운 호감보다 오래 찾던 기준에 맞는 사람인지 천천히 확인해요');
+      pushIf(out, byNum(cards, 41), '참회 — 새 사람에게 뉘우침은 전제가 없어요, 과거를 돌아본 뒤 조심스럽게 시작하는 조건으로만 읽어요');
+      pushIf(out, byNum(cards, 29), '심마니 — 눈앞의 호감보다 오래 찾던 기준에 맞는 사람인지 천천히 확인해요');
       if (!out.length) out.push('새 인연 쪽을 짚는 자리가 뚜렷하지 않아요');
       return out.slice(0, 6);
     }
@@ -1189,13 +1189,8 @@
           ? (SOL25_ONE[sKey] || SOL25_ONE.all) : dirHead;
         if (otherO) dirLine += (fdir === 'yes') ? ', 중간에 걸리는 게 하나 있어요' : ', 다만 한 군데는 트여 있어요';
         var lines = [{ t: dirLine }];
-        /* 뽑은 카드마다 카드 이름의 상징과 해석을 이어 주는 한 문장 */
-        a.cards.forEach(function (o) {
-          if (!o.c) return;
-          var olt = trialOf(o.c, sKey);
-          if (olt && olt.link) lines.push({ t: plain(olt.link) });
-          else if (o.c.link) lines.push({ t: plain(o.c.link) });
-        });
+        /* 5박자 리딩 — 판정(위) → 장면·심리(say) → 행동(조언) → 주의 → 궁금증 한 줄(하단)
+           카드 상징 링크(c.link)는 주제와 무관한 문장이라 체험판 리딩 본문에는 싣지 않는다 */
         /* ② 그렇게 읽히는 이유 — 카드×주제의 직접 리딩 문장(1장) + 두 카드가 만드는 장면 한 문장(2장) */
         var why = trialSay(c0, sKey);
         if (cards.length === 2) {
@@ -1347,7 +1342,7 @@
     var box = document.createElement('div');
     var a = render(box, cards, {
       question: opts.question || '', subject: opts.subject || 'all',
-      compact: true, noVerdict: true, title: '체험판 간단 리딩'
+      compact: true, noVerdict: true, title: '간단 리딩'
     });
     var sec = box.querySelector('.hw-sec');
     var lines = [], lis = sec ? sec.querySelectorAll('li') : [];
