@@ -127,6 +127,9 @@
   .sns-links a:active{color:rgba(233,226,211,.72);border-bottom-color:rgba(233,226,211,.3)}
   .sns-links .dot{color:rgba(233,226,211,.18);font-size:9px}
   .consult-note{text-align:center;font-family:var(--serif);font-size:13.5px;font-weight:500;color:var(--ivory);margin:0 0 11px;letter-spacing:.01em}
+  .consult-hook{text-align:center;font-family:var(--serif);font-size:15px;font-weight:600;line-height:1.65;color:var(--ivory);margin:18px 0 6px;word-break:keep-all}
+  .consult-sub{display:block;text-align:center;text-decoration:none;margin-top:8px}
+  .consult-copy{margin-top:8px}
   /* 체험판 결과 — 카카오 채널 버튼 위 작은 가격표 버튼과 메뉴판 팝업 */
   .price-btn{padding:11px 14px;font-size:12.5px;letter-spacing:.04em;margin:0 0 8px}
   /* 체험판 1회 사용 후 잠금 안내 */
@@ -481,9 +484,12 @@
     </section>
     <!-- 체험판 → 1:1 상담 유도 -->
     <div id="consult-box" hidden>
+      <p class="consult-hook" id="consult-hook">조건이 맞아야 열리는 쪽이에요, 다음은 그 조건을 맞추는 순서를 정하는 거예요</p>
       <p class="consult-note" id="consult-note">이 연락이 어디까지 이어질지, 상대가 먼저 움직일 사람인지가 궁금하면 1:1 상담에서 짚어 봐요</p>
+      <a class="btn accent consult-btn" id="btn-consult" href="https://pf.kakao.com/_HuttG" target="_blank" rel="noopener noreferrer">카카오톡 채널로 이어서 묻기</a>
+      <button class="btn ghost consult-copy" id="btn-copy" type="button">상담용 요약 복사해서 채널에 붙여넣기</button>
+      <a class="btn ghost consult-sub" href="https://hanitarot.github.io/hanitarot/uni3/">조금 더 자세한 타로 3장+화선 1장 · 무료 3회</a>
       <button class="btn ghost price-btn" id="btn-price" type="button">상담 가격표 보기</button>
-      <a class="btn accent consult-btn" id="btn-consult" href="https://pf.kakao.com/_HuttG" target="_blank" rel="noopener noreferrer">카카오톡 채널 상담하기</a>
       <div class="sns-links">
         <a href="https://www.instagram.com/lhan21_h/" target="_blank" rel="noopener noreferrer">인스타 · 개인</a><span class="dot" aria-hidden="true">·</span>
         <a href="https://www.instagram.com/hanitaro_t_21/" target="_blank" rel="noopener noreferrer">인스타 · 타로후기</a><span class="dot" aria-hidden="true">·</span>
@@ -491,13 +497,12 @@
         <a href="https://www.threads.com/@hanitaro_t_21" target="_blank" rel="noopener noreferrer">스레드 · 타로</a>
       </div>
       <div class="trial-notice" id="trial-notice">
-        <p>진짜 상담을 원하신다면 채널이나 디엠으로 연락 주세요</p>
+        <p>궁금한 건 채널로 바로 물어보세요 · 문의환영</p>
       </div>
     </div>
 
     <div class="btn-row">
-      <button class="btn ghost" id="btn-copy">결과 텍스트 복사</button>
-      <button class="btn primary" id="btn-next">다음 질문 뽑기</button>
+      <button class="btn ghost" id="btn-next">다음 질문 뽑기</button>
     </div>
     <a class="today-other-link" id="today-other-link" href="index.html" hidden>다른 질문으로 체험하기</a>
     <button class="btn primary" id="btn-retry" style="margin-top:10px" hidden>다시 전달하기</button>
@@ -2038,7 +2043,23 @@
     if(window.HWASEON && HWASEON.resolveSubject) k = HWASEON.resolveSubject(k, state.question || '');
     return CONSULT[k] || CONSULT.contact;
   }
+  /* 결론 유형별 CTA 훅 — 열린 판·조건부·막힌 판마다 다음 질문을 다르게 연다 */
+  var HOOK = {
+    yes: '열리는 쪽으로 나왔어요, 다음은 그다음 단계와 시기를 정하는 거예요',
+    cond: '조건이 맞아야 열리는 쪽이에요, 다음은 그 조건을 맞추는 순서를 정하는 거예요',
+    no: '지금은 막힌 쪽으로 나왔어요, 다음은 내 몫을 정리하고 다른 길을 정하는 거예요',
+    today: '오늘 하루 방향은 나왔어요, 걸리는 일이 생기면 그때 이어서 봐요'
+  };
+  function consultHook(){
+    if(todayView()) return HOOK.today;
+    var c = state.base && state.base[0];
+    if(!c || !c.verdict) return HOOK.cond;
+    if(c.verdict === 'YES') return HOOK.yes;
+    if(c.verdict === 'NO') return HOOK.no;
+    return HOOK.cond;
+  }
   function updateConsult(){
+    if(el('consult-hook')) el('consult-hook').textContent = consultHook();
     if(el('consult-note')) el('consult-note').textContent = consultLine();
   }
 
@@ -2097,17 +2118,17 @@
   }
 
   el('btn-copy').addEventListener('click', function(){
-    var hw = state.deck === 'hwaseon';
-    var lines = [hw ? '화선 오라클 50 · 카드 뽑기' : 'HANITAROT 카드 뽑기'];
-    if(state.name) lines.push('이름: ' + state.name);
+    var lines = ['[하니타로 무료 체험 요약]'];
+    var k = state.subject;
+    if(window.HWASEON && HWASEON.subjectKey) k = HWASEON.subjectKey(k);
+    if(k && k !== 'all') lines.push('주제: ' + subjectLabel(k));
     if(state.question) lines.push('질문: ' + state.question);
-    state.base.forEach(function(c, i){
-      var s = (i+1) + '. ' + c.name;
-      if(c.verdict) s += ' — ' + c.verdict + (c.grade ? '(' + c.grade + ')' : '') + (c.keyword ? ' · ' + c.keyword : '');
-      lines.push(s);
-    });
+    lines.push('뽑은 카드: ' + state.base.map(function(c){ return c.name; }).join(', '));
+    var read = el('reading');
+    if(read && read.innerText && read.innerText.trim()) lines.push('결과: ' + read.innerText.trim().replace(/\n{2,}/g, '\n'));
+    lines.push('이어서 묻고 싶은 것: ' + consultLine());
     var text = lines.join('\n');
-    var done = function(){ toast('결과를 복사했어요'); };
+    var done = function(){ toast('복사했어요, 채널에 붙여넣어 보내세요'); };
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).then(done).catch(function(){ fallbackCopy(text, done); });
     }else{
