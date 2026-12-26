@@ -91,6 +91,10 @@
   .chips.subject{grid-template-columns:repeat(4,1fr)}
   .chips.subject .chip{padding:10px 0}
   .chips.subject .chip b{font-size:12px;letter-spacing:0}
+  /* 오늘의 운세 — 무제한 무료라 4×2 주제 칸과 따로 한 줄로 둔다 */
+  .chip.today-chip{width:100%;margin-top:7px;flex-direction:row;justify-content:center;gap:7px;padding:10px 0}
+  .chip.today-chip b{font-size:12px;letter-spacing:0}
+  .chip.today-chip span{font-size:10.5px}
   #f-subject{margin-top:-6px}
   .chip{
     flex:1;appearance:none;background:rgba(255,255,255,.02);border:1px solid var(--line);color:var(--ivory-dim);
@@ -412,8 +416,9 @@
         <button class="chip" data-subject="couple"><b>연애 중</b></button>
         <button class="chip" data-subject="money"><b>금전</b></button>
         <button class="chip" data-subject="work"><b>직장/일</b></button>
-        <button class="chip" data-subject="today"><b>오늘의 운세</b></button>
+        <button class="chip" data-subject="year2027"><b>2027 운</b></button>
       </div>
+      <button class="chip today-chip" id="todayChip" type="button" data-subject="today"><b>오늘의 운세</b><span>무제한 무료 · 하루 한 장</span></button>
     </div>
     <div class="field" id="f-spread">
       <label>배열법</label>
@@ -540,7 +545,7 @@
 <script src="vendor/mqtt.min.js"></script>
 <script src="transport.js?v=20261218n"></script>
 <script src="visitlog.js?v=20261222d"></script>
-<script src="hwaseon.js?v=20261226d"></script>
+<script src="hwaseon.js?v=20261226e"></script>
 <script>
 (function(){
   "use strict";
@@ -640,7 +645,7 @@
      체험판 주제 칩에서 종합(all)을 뺐으니, 값이 없거나 all이면 첫 주제(연락운)로 연다.
      today(오늘의 운세)는 체험판 횟수와 관계없이 무제한 열려 있다 */
   var SUBJ_DEFAULT = 'contact';
-  var SUBJ_KEYS = { contact:1, reunion:1, mind:1, newlove:1, couple:1, money:1, work:1, today:1 };
+  var SUBJ_KEYS = { contact:1, reunion:1, mind:1, newlove:1, couple:1, money:1, work:1, year2027:1, today:1 };
   function subjParam(v){
     v = (v || '').trim();
     if(v === 'love') v = 'newlove';
@@ -890,7 +895,7 @@
       .catch(function(){ DECK_CARDS[key] = []; });
   }
 
-  Promise.all([ loadDeck('tarot', 'cards.json?v=20261224a'), loadDeck('hwaseon', 'hwaseon.json?v=20261226d') ]).then(function(){
+  Promise.all([ loadDeck('tarot', 'cards.json?v=20261224a'), loadDeck('hwaseon', 'hwaseon.json?v=20261226e') ]).then(function(){
     if(!DECK_CARDS.tarot.length && !TODAY_MODE) toast('카드 데이터를 불러오지 못했어요');
     /* 오늘의 운세 전용 — 첫 화면부터 바로 화선 오라클 1장 뽑기(질문·덱·주제 없이) */
     if(TODAY_MODE){
@@ -959,11 +964,11 @@
     syncChips();
     el('btn-start').disabled = false;
   });
-  el('subjectChips').addEventListener('click', function(e){
-    var b = e.target.closest('.chip'); if(!b) return;
+  /* 질문 주제 칩 선택 — 4×2 주제 칸(연락운~2027 운)과 오늘의 운세 칩이 같이 쓴다 */
+  function pickSubjectChip(b){
     var prev = state.subject;
     state.subject = b.dataset.subject;
-    /* 잠긴 상태에서 다른 7개 주제를 고르려 하면 잠금 안내 — 오늘의 운세만 열려 있다 */
+    /* 잠긴 상태에서 다른 주제를 고르려 하면 잠금 안내 — 오늘의 운세만 열려 있다 */
     if(trialLockState()){
       state.subject = prev;
       syncSubjectChips();
@@ -972,17 +977,31 @@
     }
     state.subjectManual = true;           // 직접 고른 주제가 질문 키워드보다 우선한다
     state.subjectChip = b.dataset.subject;
+    state.subjectFromQ = false;
     if(state.subject === 'today'){
+      /* 오늘의 운세 — 따로 떼어 둔 무제한 칩은 누르면 바로 오늘 1장 뽑기로 들어간다 */
+      TODAY_MODE = true;
       if(state.deck !== 'hwaseon') setDeck('hwaseon');
       applyTodayUi();
+      syncSubjectChips();
+      if(!deckCards().length){ toast('카드를 불러오는 중이에요 잠시 후 다시 눌러 주세요'); return; }
+      state.total = resolveTotal();
+      renderSpreadChips();
+      startSession();
+      return;
     }
-    state.subjectFromQ = false;
-    [].forEach.call(this.children, function(c){ c.classList.toggle('on', c === b); });
+    syncSubjectChips();
+  }
+  el('subjectChips').addEventListener('click', function(e){
+    var b = e.target.closest('.chip'); if(!b) return;
+    pickSubjectChip(b);
   });
+  if(el('todayChip')) el('todayChip').addEventListener('click', function(){ pickSubjectChip(this); });
   function syncSubjectChips(){
     [].forEach.call(el('subjectChips').children, function(c){
       c.classList.toggle('on', c.dataset.subject === state.subject);
     });
+    if(el('todayChip')) el('todayChip').classList.toggle('on', state.subject === 'today');
   }
   /* 질문에 주제 키워드가 있으면 그 주제 칩으로 맞춰 준다 — 8개 주제 안에서만.
      칩을 직접 골랐으면 입력 중에는 건드리지 않고(뽑기 시작 때 overrideSubjectFromQuestion이 판단),
@@ -1963,7 +1982,7 @@
     var k = key || SUBJ_DEFAULT;
     var list = (window.HWASEON && HWASEON.SUBJECTS) || [];
     for(var i = 0; i < list.length; i++){ if(list[i].k === k) return list[i].t; }
-    var map = { contact:'연락운', reunion:'재회', mind:'속마음', newlove:'새로운 연애', couple:'연애 중', money:'금전', work:'직장/일' };
+    var map = { contact:'연락운', reunion:'재회', mind:'속마음', newlove:'새로운 연애', couple:'연애 중', money:'금전', work:'직장/일', year2027:'2027 운' };
     return map[k] || '연락운';
   }
 
@@ -2007,6 +2026,7 @@
     couple: '꼭 바꿔야 할 한 가지와 오래 이어 갈 방법이 궁금하면 1:1 상담에서 자세히 봐요',
     money: '어느 숫자와 날짜를 먼저 확인해야 할지, 새는 지출을 어디부터 막아야 할지가 궁금하면 1:1 상담에서 자세히 봐요',
     work: '그 자리를 잡을 조건과 시기, 버틸지 옮길지 가르는 기준이 궁금하면 1:1 상담에서 자세히 봐요',
+    year2027: '2027년 한 해에 무엇부터 손대야 할지, 어느 시기에 움직여야 할지가 궁금하면 1:1 상담에서 자세히 봐요',
     today: '오늘 하루 놓치기 쉬운 신호가 무엇인지 궁금하면 1:1 상담에서 이어서 봐요',
     azirengi: '눈앞에 보인 것 중 무엇이 사실이고 무엇이 내 기대인지가 궁금하면 1:1 상담에서 같이 갈라 봐요'
   };
@@ -2071,7 +2091,8 @@
       /* 시기 질문(예: '새로운 연애 언제쯤?')이면 1장 체험판 결과 맨 위에 카드의 시기 감각 한 줄 + 맨 아래 상담 안내 */
       if(guest() && state.base.length === 1){
         var c0 = state.base[0];
-        if(c0 && c0.timing && isTimingQuestion(state.question)) renderTimingNote(box, c0.timing);
+        var effSubj = (window.HWASEON && HWASEON.resolveSubject) ? HWASEON.resolveSubject(HWASEON.subjectKey(state.subject), state.question) : state.subject;
+        if(c0 && c0.timing && isTimingQuestion(state.question) && effSubj !== 'year2027') renderTimingNote(box, c0.timing);
       }
     }
   }

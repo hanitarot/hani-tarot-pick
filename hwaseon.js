@@ -266,7 +266,7 @@
 
     /* ---------- 축 판독 ---------- */
     var axis = axisPre;
-    var axisTitle = { contact: '연락', reunion: '재회', mind: '속마음', newlove: '새로운 연애', couple: '연애 중', money: '금전', work: '직장·일', today: '오늘의 운세', flow: '관계' }[axis];
+    var axisTitle = { contact: '연락', reunion: '재회', mind: '속마음', newlove: '새로운 연애', couple: '연애 중', money: '금전', work: '직장·일', year2027: '2027 운', today: '오늘의 운세', flow: '관계' }[axis];
     var axisLines = [];
 
     var hasAny = function (nums) { return nums.some(function (k) { return !!byNum(cards, k); }); };
@@ -395,6 +395,19 @@
       return out.slice(0, 6);
     }
 
+    /* 2027 운 — 카드별 2027년 한 해 문장을 그대로 축 판독으로 보여 준다 */
+    function year2027Lines() {
+      var out = [];
+      cards.forEach(function (c) {
+        if (out.length >= 3) return;
+        var t = trialOf(c, 'year2027');
+        var txt = (t && t.say) ? plain(t.say) : coreOf(c);
+        if (txt) out.push(c.name + ' — ' + txt);
+      });
+      if (!out.length) out.push('2027년을 짚는 자리가 뚜렷하지 않아요');
+      return out.slice(0, 6);
+    }
+
     if (axis === 'contact') axisLines = contactLines();
     else if (axis === 'reunion') axisLines = reunionLines();
     else if (axis === 'mind') axisLines = mindLines();
@@ -402,6 +415,7 @@
     else if (axis === 'couple') axisLines = coupleLines();
     else if (axis === 'work') axisLines = workLines();
     else if (axis === 'money') axisLines = moneyLines();
+    else if (axis === 'year2027') axisLines = year2027Lines();
     else if (axis === 'today') axisLines = todayLines();
     else axisLines = contactLines().concat(reunionLines()).slice(0, 4);
 
@@ -596,7 +610,7 @@
     };
   }
 
-  /* 질문 주제 — 종합 · 연락운 · 재회 · 속마음 · 새로운 연애 · 연애 중 · 금전 · 직장/일 · 오늘의 운세 */
+  /* 질문 주제 — 종합 · 연락운 · 재회 · 속마음 · 새로운 연애 · 연애 중 · 금전 · 직장/일 · 2027 운 · 오늘의 운세 */
   var SUBJECTS = [
     { k:'all', t:'종합' },
     { k:'contact', t:'연락운' },
@@ -606,13 +620,15 @@
     { k:'couple', t:'연애 중' },
     { k:'money', t:'금전' },
     { k:'work', t:'직장/일' },
+    { k:'year2027', t:'2027 운' },
     { k:'today', t:'오늘의 운세' }
   ];
 
   /* 예전 링크의 subject 값도 살린다 — love(연애/속마음)는 새로운 연애로 연다 */
   var SUBJ_ALIAS = {
     love:'newlove', 'new':'newlove', 'new-love':'newlove', dating:'newlove',
-    inlove:'couple', ongoing:'couple', 'in-relationship':'couple', relationship:'couple'
+    inlove:'couple', ongoing:'couple', 'in-relationship':'couple', relationship:'couple',
+    '2027':'year2027', y2027:'year2027', year2027:'year2027'
   };
   function subjectKey(subject) {
     var s = (subject || '').trim();
@@ -624,6 +640,10 @@
      읽을지 정한다. 주제를 직접 고른 경우에는 쓰지 않는다 — 고른 주제가 언제나 우선이다.
      한 낱말이 여러 축에 걸리므로 점수를 더해 가장 높은 축을 고르고, 동점이면 아래 배열 순서를 따른다. */
   var Q_SIGNALS = [
+    /* 2027 운 — 2027·새해·내년·한 해를 묻는 질문은 다른 주제보다 무겁게 둔다
+       ('수술 후 2027년 잘 보낼 수 있을까요?' 같은 새해 안부 질문이 직장/일·오늘의 운세로 빠지지 않게) */
+    { k:'year2027', w:8, re:/2027|이천이십칠/ },
+    { k:'year2027', w:6, re:/새해|신년|내년|총운|한 ?해/ },
     /* 오늘의 운세 — '오늘의 운세·운세'는 확실히, '오늘·하루'는 다른 주제 신호가 없을 때만 잡히게 낮춘다 */
     { k:'today', w:5, re:/오늘의 ?운세|오늘 ?운세|운세/ },
     { k:'today', w:3, re:/오늘|하루/ },
@@ -689,7 +709,7 @@
   function axisOf(q, subject) {
     var key = subjectKey(subject);
     if (key && key !== 'all') {
-      return /^(contact|reunion|mind|newlove|couple|money|work|today)$/.test(key) ? key : 'flow';
+      return /^(contact|reunion|mind|newlove|couple|money|work|year2027|today)$/.test(key) ? key : 'flow';
     }
     return inferSubject(q) || 'flow';
   }
@@ -948,6 +968,9 @@
     work:    { yes: '일은 풀려요',
                no: '일은 풀리지 않아요',
                hold: '일은 조건이 붙어야 풀려요' },
+    year2027: { yes: '2027년은 열리는 해예요',
+               no: '2027년은 막히는 해예요',
+               hold: '2027년은 조건을 맞춰야 열려요' },
     today:   { yes: '오늘은 일이 앞으로 나가는 날이에요 — 벌여 둔 일이 결실로 이어질 여지가 있어요',
                no: '오늘은 일이 막히기 쉬운 날이에요 — 새로 벌이기보다 지키는 편이 나아요',
                hold: '오늘은 방향이 아직 안 정해진 날이에요 — 어떻게 움직이느냐에 따라 갈려요' }
@@ -963,6 +986,7 @@
     couple:  '큰 걸림돌이 없으면 관계가 이어질 수 있어요 — 내가 먼저 청하고 상대가 응답할 때예요',
     money:   '큰 걸림돌이 없으면 돈이 들어와요 — 내가 먼저 청할 때예요',
     work:    '큰 걸림돌이 없으면 일이 풀려요 — 내가 먼저 청할 때예요',
+    year2027: '큰 걸림돌이 없으면 2027년은 열려요 — 내가 먼저 청할 때예요',
     today:   '큰 걸림돌이 없으면 풀릴 여지가 있어요 — 오늘 내가 먼저 청할 때예요'
   };
   /* 둘 다 조건부인 2장에서 두 번째 카드 문장의 '조건부' 반복을 덜어 낸다 */
@@ -981,10 +1005,10 @@
 
   /* 질문 주제 라벨 — 리딩 줄 앞에 붙는 짧은 이름 */
   var LBL = { all: '종합', contact: '연락운', reunion: '재회', mind: '속마음',
-              newlove: '새로운 연애', couple: '연애 중', money: '금전', work: '직장/일', today: '오늘의 운세' };
+              newlove: '새로운 연애', couple: '연애 중', money: '금전', work: '직장/일', year2027: '2027 운', today: '오늘의 운세' };
   /* 간단 리딩 박스 제목 — 축 이름 + 방향 */
   var QTITLE = { contact: '연락', reunion: '재회', mind: '속마음', newlove: '새로운 연애',
-                 couple: '연애 중', money: '금전', work: '직장·일', today: '오늘의 운세' };
+                 couple: '연애 중', money: '금전', work: '직장·일', year2027: '2027 운', today: '오늘의 운세' };
 
   /* 질문 주제에 맞는 카드 문장 고르기 (1~2장 맛보기용) — 종합은 속마음, 없으면 첫 문장 */
   function readOf(c, subject) {
