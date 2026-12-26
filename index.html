@@ -417,7 +417,7 @@
         <button class="chip" data-subject="work"><b>직장/일</b></button>
         <button class="chip" data-subject="year2027"><b>2027 운</b></button>
       </div>
-      <button class="chip today-chip" id="todayChip" type="button" data-subject="today"><b>오늘의 운세</b><span>무제한 무료 · 하루 한 장</span></button>
+      <button class="chip today-chip" id="todayChip" type="button" data-subject="today"><b>오늘의 운세</b><span>횟수 제한 없이 무료</span></button>
     </div>
     <div class="field" id="f-spread">
       <label>배열법</label>
@@ -829,7 +829,7 @@
     var rec = readTrial();
     var reason = trialLockReason();
     var title = el('lock-title');
-    if(title) title.textContent = reason === 'limit' ? '무료 체험(총 5일)을 모두 사용했어요' : '오늘 무료 체험을 이미 사용했어요';
+    if(title) title.textContent = reason === 'limit' ? '다른 주제 무료 체험(총 5일)을 모두 사용했어요' : '다른 주제 무료 체험을 오늘 이미 사용했어요';
     var body = el('lock-body') || document.querySelector('#s-locked .lock-body');
     if(body) body.textContent = '오늘의 운세를 뺀 체험판은 하루 한 번, 총 5일까지 이용할 수 있어요';
     var prev = el('lock-prev');
