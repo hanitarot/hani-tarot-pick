@@ -727,7 +727,7 @@
     '.hw-sec{margin:0 0 12px}',
     '.hw-sec h4{margin:0 0 5px;font-family:var(--sans);font-size:10.5px;font-weight:500;letter-spacing:.1em;color:rgba(233,226,211,.4)}',
     '.hw-sec ul{margin:0;padding:0 0 0 2px;list-style:none}',
-    '.hw-sec li{position:relative;padding-left:9px;font-size:11.5px;line-height:1.72;color:rgba(233,226,211,.66);margin:0 0 3px}',
+    '.hw-sec li{white-space:pre-line;position:relative;padding-left:9px;font-size:11.5px;line-height:1.72;color:rgba(233,226,211,.66);margin:0 0 3px}',
     '.hw-sec li::before{content:"";position:absolute;left:0;top:.68em;width:3px;height:3px;border-radius:50%;background:rgba(233,226,211,.34)}',
     '.hw-sec li b{color:rgba(233,226,211,.9);font-weight:400}',
     '.hw-sec.big li{font-size:12.6px;line-height:1.82;color:rgba(233,226,211,.8);margin:0 0 7px;padding-left:10px}',
@@ -1213,7 +1213,7 @@
         var dirLine = (cards.length === 1 && c0.num === 25 && c0.verdict === '조건부' && fdir === 'yes' && !(ovT && ovT.lead))
           ? (SOL25_ONE[sKey] || SOL25_ONE.all) : dirHead;
         if (otherO) dirLine += (fdir === 'yes') ? ', 중간에 걸리는 게 하나 있어요' : ', 다만 한 군데는 트여 있어요';
-        var lines = [{ t: dirLine }];
+        var lines = [{ t: sKey === 'year2027' ? dirLine.replace(/,\s+/g, '\n') : dirLine }];
         /* 5박자 리딩 — 판정(위) → 장면·심리(say) → 행동(조언) → 주의 → 궁금증 한 줄(하단)
            카드 상징 링크(c.link)는 주제와 무관한 문장이라 체험판 리딩 본문에는 싣지 않는다 */
         /* ② 그렇게 읽히는 이유 — 카드×주제의 직접 리딩 문장(1장) + 두 카드가 만드는 장면 한 문장(2장) */
@@ -1262,7 +1262,7 @@
             why = why.slice(wHead.length + 2);
           }
         }
-        if (why) lines.push({ t: why });
+        if (why) lines.push({ t: sKey === 'year2027' ? why.replace(/,\s+/g, '\n') : why });
         /* ③ 현실 행동 조언 — 결론 쪽 카드의 지침, 두 장 방향이 갈리면 반대 카드 기색만 뒤에 얹는다 */
         var guide = '';
         if (yak0) {
@@ -1290,7 +1290,7 @@
           var gHead = guide.split(', ')[0];
           if (gHead.length > 6 && why && why.indexOf(gHead) >= 0) guide = guide.slice(gHead.length + 2);
         }
-        if (guide) lines.push({ t: guide });
+        if (guide) lines.push({ t: sKey === 'year2027' ? guide.replace(/,\s+/g, '\n') : guide });
         /* 문장이 두 줄로 겹치지 않게 한 번만 쓴다 */
         var seenT = {};
         lines = lines.filter(function (ln) {
@@ -1310,6 +1310,7 @@
           if (ct) {
             ct = ct.split(', ').filter(function (cl) { return cl.length <= 12 || lineText.indexOf(cl) < 0; }).join(', ');
           }
+          if (ct && sKey === 'year2027') ct = ct.replace(/,\s+/g, '\n');
           if (ct && cauList.indexOf(ct) < 0) cauList.push(ct);
         });
         if (!cauList.length && !noV && c0.verdict === 'NO' && c0.grade === '치명타') cauList.push('치명타·단절 카드 — 일반 장애와 등급이 다르게 읽어요');
