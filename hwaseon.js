@@ -1209,7 +1209,8 @@
         /* 카드·주제별 방향선 덮어쓰기 — 32 아지랑이처럼 착각 카드는 단정 대신 결을 먼저 말한다 */
         var ovT = trialOf(c0, sKey);
         if (ovT && ovT.dir) dirHead = plain(ovT.dir);
-        var dirLine = (cards.length === 1 && c0.num === 25 && c0.verdict === '조건부' && fdir === 'yes')
+        else if (ovT && ovT.lead) dirHead = plain(ovT.lead);   /* 2027 운 — 카드 성격별 첫 줄 */
+        var dirLine = (cards.length === 1 && c0.num === 25 && c0.verdict === '조건부' && fdir === 'yes' && !(ovT && ovT.lead))
           ? (SOL25_ONE[sKey] || SOL25_ONE.all) : dirHead;
         if (otherO) dirLine += (fdir === 'yes') ? ', 중간에 걸리는 게 하나 있어요' : ', 다만 한 군데는 트여 있어요';
         var lines = [{ t: dirLine }];
