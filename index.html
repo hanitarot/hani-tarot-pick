@@ -544,7 +544,7 @@
 <script src="vendor/mqtt.min.js"></script>
 <script src="transport.js?v=20261218n"></script>
 <script src="visitlog.js?v=20261222d"></script>
-<script src="hwaseon.js?v=20261226o"></script>
+<script src="hwaseon.js?v=20261226p"></script>
 <script>
 (function(){
   "use strict";
@@ -894,7 +894,7 @@
       .catch(function(){ DECK_CARDS[key] = []; });
   }
 
-  Promise.all([ loadDeck('tarot', 'cards.json?v=20261224a'), loadDeck('hwaseon', 'hwaseon.json?v=20261226o') ]).then(function(){
+  Promise.all([ loadDeck('tarot', 'cards.json?v=20261224a'), loadDeck('hwaseon', 'hwaseon.json?v=20261226p') ]).then(function(){
     if(!DECK_CARDS.tarot.length && !TODAY_MODE) toast('카드 데이터를 불러오지 못했어요');
     /* 오늘의 운세 전용 — 첫 화면부터 바로 화선 오라클 1장 뽑기(질문·덱·주제 없이) */
     if(TODAY_MODE){
@@ -2023,10 +2023,10 @@
     mind: '그 마음이 호감인지 의무감인지, 언제 행동으로 드러나는지가 궁금하면 1:1 상담에서 자세히 봐요',
     newlove: '지금 스치는 사람이 오래 갈 사람인지, 새 인연의 문턱이 무엇인지가 궁금하면 1:1 상담에서 이어서 봐요',
     couple: '꼭 바꿔야 할 한 가지와 오래 이어 갈 방법이 궁금하면 1:1 상담에서 자세히 봐요',
-    money: '어느 숫자와 날짜를 먼저 확인해야 할지, 새는 지출을 어디부터 막아야 할지가 궁금하면 1:1 상담에서 자세히 봐요',
+    money: '돈이 언제 들어올지, 지금 새는 돈이 어디서 새는지가 궁금하면 1:1 상담에서 자세히 봐요',
     work: '그 자리를 잡을 조건과 시기, 버틸지 옮길지 가르는 기준이 궁금하면 1:1 상담에서 자세히 봐요',
     year2027: '2027년 한 해에 무엇부터 손대야 할지, 어느 시기에 움직여야 할지가 궁금하면 1:1 상담에서 자세히 봐요',
-    today: '오늘 하루 놓치기 쉬운 신호가 무엇인지 궁금하면 1:1 상담에서 이어서 봐요',
+    today: '오늘 건넨 말 한마디가 어디까지 이어질지가 궁금하면 1:1 상담에서 이어서 봐요',
     azirengi: '눈앞에 보인 것 중 무엇이 사실이고 무엇이 내 기대인지가 궁금하면 1:1 상담에서 같이 갈라 봐요'
   };
   function consultLine(){
