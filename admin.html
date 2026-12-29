@@ -37,13 +37,17 @@
   .rule{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:16px 0 20px}
 
   /* 방문자 수(투데이·누적) — index.html 집계를 읽기만 한다 */
-  .visits{display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px;margin:14px 0 0;padding:8px 10px 8px 12px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.032),rgba(255,255,255,.012));font-size:11.5px;line-height:1.4;letter-spacing:.03em;color:var(--ivory-faint)}
+  .visits{display:flex;align-items:center;gap:10px;margin:14px 0 0;padding:8px 10px 8px 12px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.032),rgba(255,255,255,.012));font-size:11.5px;line-height:1.4;letter-spacing:.03em;color:var(--ivory-faint)}
+  .visits .vrows{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:5px}
+  .visits .vrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+  .visits .vsrc{flex:0 0 auto;display:inline-block;min-width:56px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);background:rgba(233,226,211,.05);color:var(--ivory-dim);font-size:10px;letter-spacing:.04em;text-align:center;white-space:nowrap}
+  .visits .vsrc.ai{border-color:rgba(143,170,205,.6);background:rgba(143,170,205,.14);color:#c8d8ec}
   .visits .lab{white-space:nowrap}
   .visits .fig{display:inline-flex;align-items:baseline;gap:2px}
   .visits b{font-family:var(--serif);font-size:14px;font-weight:600;color:var(--ivory);font-variant-numeric:tabular-nums}
   .visits .unit{color:rgba(233,226,211,.38)}
   .visits .sep{color:rgba(233,226,211,.2)}
-  .visits .date{margin-left:auto;font-size:10.5px;letter-spacing:.08em;color:rgba(233,226,211,.26);font-variant-numeric:tabular-nums}
+  .visits .date{flex:0 0 auto;font-size:10.5px;letter-spacing:.08em;color:rgba(233,226,211,.26);font-variant-numeric:tabular-nums;white-space:nowrap}
   .visits button{flex:0 0 auto;width:26px;height:24px;padding:0;border-radius:8px;font-size:13px;line-height:1;color:rgba(233,226,211,.45);display:inline-flex;align-items:center;justify-content:center}
   .visits button:active{color:var(--ivory)}
   .visits button.busy{opacity:.35}
@@ -146,6 +150,10 @@
     border:1px solid rgba(138,63,63,.55);border-radius:3px;padding:0 2.5px;margin-right:3px;
   }
   .cards.extras{margin-top:14px;align-items:flex-start}
+  /* AI 타로(웨이트 3장+화선 1장 = 4장) — 모바일에서도 4장이 한 줄에 같은 폭으로 선다 */
+  .cards.ai-cards{flex-wrap:nowrap}
+  .cards.ai-cards .cc{flex:1 1 0;max-width:104px;min-width:0}
+  @media (max-width:560px){.cards.ai-cards .cc{flex:1 1 0;max-width:none}}
   @media (max-width:560px){
     .app{padding-left:14px;padding-right:14px}
     .entry{padding:15px 10px 13px}
@@ -153,6 +161,8 @@
   .tag{display:inline-block;margin-left:7px;padding:2px 7px;border-radius:999px;border:1px solid rgba(138,63,63,.7);background:rgba(138,63,63,.18);color:#e0bcbc;font-family:var(--sans);font-size:9.5px;letter-spacing:.1em;vertical-align:middle}
   /* 체험판(공개 링크) 수신 — 유료 상담 기록과 한눈에 구분되게 금빛 배지 */
   .tag.trial{border-color:rgba(203,186,141,.85);background:rgba(203,186,141,.22);color:#ecd9a8;letter-spacing:.08em}
+  .tag.ai{border-color:rgba(143,170,205,.75);background:rgba(143,170,205,.16);color:#c8d8ec;letter-spacing:.08em}
+  .tag.rev{border-color:rgba(233,226,211,.35);background:rgba(233,226,211,.08);color:rgba(233,226,211,.66);letter-spacing:.08em}
   .tag.subj{border-color:rgba(233,226,211,.3);background:rgba(233,226,211,.07);color:rgba(233,226,211,.72)}
   .hintline{font-size:11px;line-height:1.65;color:var(--ivory-faint);letter-spacing:.02em;margin:8px 1px 0}
   .empty{color:var(--ivory-faint);font-size:12.5px;line-height:1.9;text-align:center;padding:26px 10px;letter-spacing:.02em}
@@ -264,9 +274,10 @@
     <div class="status"><span class="dot" id="dot"></span><span id="statusText">연결 준비</span></div>
   </header>
   <div class="visits" id="visits" aria-live="polite">
-    <span class="lab">오늘 방문(투데이)</span><span class="fig"><b id="vToday">—</b><span class="unit">명</span></span>
-    <span class="sep">·</span>
-    <span class="lab">누적</span><span class="fig"><b id="vTotal">—</b><span class="unit">명</span></span>
+    <div class="vrows">
+      <div class="vrow"><span class="vsrc">화선 1장</span><span class="lab">오늘</span><span class="fig"><b id="vToday">—</b><span class="unit">명</span></span><span class="sep">·</span><span class="lab">누적</span><span class="fig"><b id="vTotal">—</b><span class="unit">명</span></span></div>
+      <div class="vrow"><span class="vsrc ai">AI 타로</span><span class="lab">오늘</span><span class="fig"><b id="vTodayAI">—</b><span class="unit">명</span></span><span class="sep">·</span><span class="lab">누적</span><span class="fig"><b id="vTotalAI">—</b><span class="unit">명</span></span></div>
+    </div>
     <span class="date" id="vDate"></span>
     <button id="vRefresh" type="button" title="새로고침" aria-label="방문 수 새로고침">&#8635;</button>
   </div>
@@ -314,7 +325,7 @@
     <div class="warnbox" id="topicWarn" hidden></div>
     <div class="btnrow" style="align-items:center;margin-top:16px">
       <span class="toggle"><input type="checkbox" id="sound"><i></i>새 카드 알림음</span>
-      <span class="toggle"><input type="checkbox" id="trialFeed" checked><i></i>체험판 수신</span>
+      <span class="toggle"><input type="checkbox" id="trialFeed" checked><i></i>체험판·AI 타로 수신</span>
       <button class="dim" id="btn-test" style="flex:0 0 auto">테스트 전송</button>
       <button class="dim" id="btn-clear" style="flex:0 0 auto">기록 삭제</button>
     </div>
@@ -602,8 +613,17 @@
       var d = document.createElement('div');
       d.className = 'entry' + (i === 0 && h._fresh ? ' fresh' : '');
       var top = document.createElement('div'); top.className = 'entry-top';
+      var isAI = (h.app === 'hanitarot-ai');
       var who = document.createElement('div'); who.className = 'who';
-      who.textContent = h.trial ? '체험판 방문' : (h.name ? h.name : '이름 없음');
+      who.textContent = isAI ? 'AI 타로 상담' : (h.trial ? '체험판 방문' : (h.name ? h.name : '이름 없음'));
+      if(isAI){
+        var at = document.createElement('span'); at.className = 'tag ai'; at.textContent = 'AI 타로';
+        who.appendChild(at);
+        if(h.env === 'review'){
+          var rt = document.createElement('span'); rt.className = 'tag rev'; rt.textContent = '검수';
+          who.appendChild(rt);
+        }
+      }
       if(h.trial){
         var tt = document.createElement('span'); tt.className = 'tag trial'; tt.textContent = '체험판';
         who.appendChild(tt);
@@ -612,11 +632,11 @@
         var dtag = document.createElement('span'); dtag.className = 'tag'; dtag.textContent = '화선';
         who.appendChild(dtag);
       }
-      if(h.subject && h.subject !== 'all' && window.HWASEON){
+      if(h.subject && h.subject !== 'all' && (isAI || window.HWASEON)){
         var st = document.createElement('span'); st.className = 'tag subj';
-        var sl = '종합';
-        (HWASEON.SUBJECTS || []).forEach(function(s){ if(s.k === h.subject) sl = s.t; });
-        st.textContent = '주제 · ' + sl + (h.trial ? ' (질문 맞춤)' : '');
+        var sl = isAI ? String(h.subject) : '종합';
+        if(!isAI) (HWASEON.SUBJECTS || []).forEach(function(s){ if(s.k === h.subject) sl = s.t; });
+        st.textContent = '주제 · ' + sl + (!isAI && h.trial ? ' (질문 맞춤)' : '');
         who.appendChild(st);
       }
       if(h.kind === 'extra' || h._extraAt){
@@ -636,14 +656,21 @@
         if(h.deck !== 'hwaseon' || base.length !== 3 || !window.HWASEON) return '';
         return HWASEON.POS[p - 1] || '';
       };
+      /* AI 타로(상담사 콘솔 수신) — 카드 위에 자리 라벨(원인·현재·결과·보조·판정)을 붙인다 */
+      var aiPosOf = function(c){
+        if(!isAI) return '';
+        var l = c.label || '';
+        if(c.verdict) l += (l ? ' · ' : '') + c.verdict;
+        return l;
+      };
       var lay = spreadLayout(h, base.length);
       var box = document.createElement('div');
-      box.className = lay ? ('spread-grid ' + lay.cls) : 'cards';
+      box.className = lay ? ('spread-grid ' + lay.cls) : (isAI ? 'cards ai-cards' : 'cards');
       if(!lay){
         base.forEach(function(c, k){
           var p = (c && c.pos) ? parseInt(c.pos, 10) : (k + 1);
           if(isNaN(p)) p = k + 1;
-          box.appendChild(cardNode(c, String(p), false, posOf(p)));
+          box.appendChild(cardNode(c, String(p), false, isAI ? aiPosOf(c) : posOf(p)));
         });
       } else {
         /* 한 칸에 두 장(1·2번)이 오면 묶어서 겹쳐 놓는다 */
@@ -708,7 +735,7 @@
         }
         catch(e){ if(readBox.parentNode) readBox.parentNode.removeChild(readBox); }
       }
-      if(base.length && remainExtra > 0){
+      if(!isAI && base.length && remainExtra > 0){
         var act = document.createElement('div'); act.className = 'entry-act';
         var ab = document.createElement('button');
         ab.type = 'button';
@@ -839,8 +866,9 @@
     if(!id || seen[id]) return false;
     var data;
     try{ data = JSON.parse(raw); }catch(e){ return false; }
-    if(!data || data.app !== 'hanitarot-pick') return false;
-    if(source === 'trial' && !trialOn) return false;        // 체험판 수신을 끈 상태
+    /* 공개 피드(trial-feed-2026)는 체험판(hanitarot-pick)과 AI 타로(hanitarot-ai) 두 앱이 함께 쓴다 */
+    if(!data || (data.app !== 'hanitarot-pick' && data.app !== 'hanitarot-ai')) return false;
+    if(source === 'trial' && !trialOn) return false;        // 공개 피드 수신을 끈 상태
     for(var i = 0; i < history.length; i++){
       if(history[i] && history[i].id === id){ rememberSeen(id); return false; }
     }
@@ -898,7 +926,7 @@
       trialOn = this.checked;
       localStorage.setItem(LS_TRIAL, trialOn ? '1' : '0');
       connectTrial();
-      toast(trialOn ? '체험판 카드도 함께 받습니다' : '체험판 수신을 껐어요');
+      toast(trialOn ? '체험판·AI 타로 피드도 함께 받습니다' : '체험판·AI 타로 수신을 껐어요');
     });
   }
   function pollNow(){ if(rtTopic !== topic) connect(); }   // 토픽이 바뀌었으면 다시 붙는다
@@ -973,7 +1001,7 @@
     saveHistory();
     renderFeed();
     if(soundOn) chime();
-    if(!entry.trial) document.title = '● ' + (entry.name || '새 카드') + ' · HANITARoT';
+    if(!entry.trial) document.title = '● ' + (entry.app === 'hanitarot-ai' ? 'AI 타로' : (entry.name || '새 카드')) + ' · HANITARoT';
   }
 
   /* ---------- 내가 추가카드 뽑기 (상담사 직접 뽑기) ---------- */
@@ -1281,18 +1309,21 @@
   "use strict";
   /* 카운터: countapi.mileshilliard.com (무료·무인증·CORS). 키 하나가 카운터 하나다. */
   var API = 'https://countapi.mileshilliard.com/api/v1/get/';
-  var PREFIX = 'hanitarot-pick-';
+  var PREFIX = 'hanitarot-pick-';        /* 체험판(화선 1장) — hani-tarot-pick index.html 집계 */
+  var PREFIX_AI = 'hanitarot-ai-';       /* AI 타로 — hanitarot-ai ailog.js 집계(검수 모드 제외) */
   /* 2026-12-18 교체 전 기존 카운터(abacus)의 마지막 값. 새 카운터가 0부터 시작하므로 이어서 표시한다.
-     누적은 항상 더하고, 오늘(투데이)은 교체한 날 하루만 더한다. */
+     누적은 항상 더하고, 오늘(투데이)은 교체한 날 하루만 더한다. (체험판 카운터에만 적용 — AI 타로는 0부터) */
   var BASE_TOTAL = 248;
   var BASE_DAY = { '2026-12-18': 233 };
   var CACHE_KEY = 'hv_admin_visits_v1';
   var box = document.getElementById('visits');
   var eToday = document.getElementById('vToday');
   var eTotal = document.getElementById('vTotal');
+  var eTodayAI = document.getElementById('vTodayAI');
+  var eTotalAI = document.getElementById('vTotalAI');
   var eDate = document.getElementById('vDate');
   var btn = document.getElementById('vRefresh');
-  if(!box || !eToday || !eTotal || !btn) return;
+  if(!box || !eToday || !eTotal || !eTodayAI || !eTotalAI || !btn) return;
 
   function kstDay(){
     try{
@@ -1330,14 +1361,16 @@
     var c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
     if(c && typeof c === 'object') last = c;
   }catch(e){ last = null; }
-  var shownToday = null, shownTotal = null;
+  var shownToday = null, shownTotal = null, shownTodayAI = null, shownTotalAI = null;
   if(last){
     if(last.day === kstDay() && typeof last.today === 'number'){ shownToday = last.today; eToday.textContent = fmt(shownToday); }
     if(typeof last.total === 'number'){ shownTotal = last.total; eTotal.textContent = fmt(shownTotal); }
+    if(last.day === kstDay() && typeof last.todayAI === 'number'){ shownTodayAI = last.todayAI; eTodayAI.textContent = fmt(shownTodayAI); }
+    if(typeof last.totalAI === 'number'){ shownTotalAI = last.totalAI; eTotalAI.textContent = fmt(shownTotalAI); }
   }
-  function saveCache(day, today, total){
+  function saveCache(day, today, total, todayAI, totalAI){
     try{
-      last = {day: day, today: today, total: total};
+      last = {day: day, today: today, total: total, todayAI: todayAI, totalAI: totalAI};
       localStorage.setItem(CACHE_KEY, JSON.stringify(last));
     }catch(e){}
   }
@@ -1351,19 +1384,26 @@
     eDate.textContent = day.slice(5).replace('-', '/') + ' 기준';
     Promise.all([
       readKey(PREFIX + 'day-' + day).catch(function(){ return null; }),
-      readKey(PREFIX + 'all').catch(function(){ return null; })
+      readKey(PREFIX + 'all').catch(function(){ return null; }),
+      readKey(PREFIX_AI + 'day-' + day).catch(function(){ return null; }),
+      readKey(PREFIX_AI + 'all').catch(function(){ return null; })
     ]).then(function(v){
-      var rawToday = v[0], rawAll = v[1];
+      var rawToday = v[0], rawAll = v[1], rawTodayAI = v[2], rawAllAI = v[3];
       var t = (rawToday !== null) ? rawToday + (BASE_DAY[day] || 0) : null;
       var a = (rawAll !== null) ? rawAll + BASE_TOTAL : null;
+      var tAI = rawTodayAI, aAI = rawAllAI;
       if(t !== null){ shownToday = t; eToday.textContent = fmt(t); }
       else if(shownToday !== null){ eToday.textContent = fmt(shownToday); }   /* 캐시된 마지막 값 유지 */
       if(a !== null){ shownTotal = a; eTotal.textContent = fmt(a); }
       else if(shownTotal !== null){ eTotal.textContent = fmt(shownTotal); }
-      var bad = (t === null || a === null);
+      if(tAI !== null){ shownTodayAI = tAI; eTodayAI.textContent = fmt(tAI); }
+      else if(shownTodayAI !== null){ eTodayAI.textContent = fmt(shownTodayAI); }
+      if(aAI !== null){ shownTotalAI = aAI; eTotalAI.textContent = fmt(aAI); }
+      else if(shownTotalAI !== null){ eTotalAI.textContent = fmt(shownTotalAI); }
+      var bad = (t === null || a === null || tAI === null || aAI === null);
       box.classList.toggle('err', bad);
-      box.title = bad ? '방문 수를 불러오지 못했어요. ↻ 를 눌러 다시 시도해 주세요.' : '오늘·누적 방문자 수 (자동 새로고침 1분)';
-      if(!bad) saveCache(day, t, a);
+      box.title = bad ? '방문 수를 불러오지 못했어요. ↻ 를 눌러 다시 시도해 주세요.' : '오늘·누적 방문자 수 · 화선 1장(체험판) / AI 타로 (자동 새로고침 1분)';
+      if(!bad) saveCache(day, t, a, tAI, aAI);
     }).catch(function(){}).then(function(){
       busy = false;
       btn.classList.remove('busy');
