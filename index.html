@@ -553,7 +553,7 @@
 <script src="vendor/mqtt.min.js"></script>
 <script src="transport.js?v=20261218n"></script>
 <script src="visitlog.js?v=20261222d"></script>
-<script src="hwaseon.js?v=20261229a"></script>
+<script src="hwaseon.js?v=20261229b"></script>
 <script>
 (function(){
   "use strict";
@@ -921,7 +921,7 @@
       .catch(function(){ DECK_CARDS[key] = []; });
   }
 
-  Promise.all([ loadDeck('tarot', 'cards.json?v=20261224a'), loadDeck('hwaseon', 'hwaseon.json?v=20261229a') ]).then(function(){
+  Promise.all([ loadDeck('tarot', 'cards.json?v=20261224a'), loadDeck('hwaseon', 'hwaseon.json?v=20261229b') ]).then(function(){
     if(!DECK_CARDS.tarot.length && !TODAY_MODE) toast('카드 데이터를 불러오지 못했어요');
     /* 오늘의 운세 전용 — 첫 화면부터 바로 화선 오라클 1장 뽑기(질문·덱·주제 없이) */
     if(TODAY_MODE){
@@ -2044,19 +2044,56 @@
     }
   }
 
-  /* 하단 궁금증 한 줄 — 지금 주제(또는 오늘의 운세·아지랑이)에 맞춘 실제 궁금증 하나만 남긴다 */
+  /* 하단 궁금증 한 줄 — 지금 주제와 결론 방향(YES·조건부·NO)에 맞춘 실제 궁금증 하나만 남긴다
+     (열린 판에 '돌아오지 않는 이유'처럼 반대 결론을 전제하는 문구가 붙지 않게 방향별로 나눈다) */
   var CONSULT = {
-    contact: '이 연락이 어디까지 이어질지, 상대가 먼저 움직일 사람인지가 궁금하면 1:1 상담에서 짚어 봐요',
-    reunion: '돌아오지 않는 진짜 이유와, 다시 만나도 예전 문제가 반복될지가 궁금하면 1:1 상담에서 이어서 봐요',
-    mind: '그 마음이 호감인지 의무감인지, 언제 행동으로 드러나는지가 궁금하면 1:1 상담에서 자세히 봐요',
-    newlove: '지금 스치는 사람이 오래 갈 사람인지, 새 인연의 문턱이 무엇인지가 궁금하면 1:1 상담에서 이어서 봐요',
-    couple: '꼭 바꿔야 할 한 가지와 오래 이어 갈 방법이 궁금하면 1:1 상담에서 자세히 봐요',
-    money: '돈이 언제 들어올지, 지금 새는 돈이 어디서 새는지가 궁금하면 1:1 상담에서 자세히 봐요',
-    work: '그 자리를 잡을 조건과 시기, 버틸지 옮길지 가르는 기준이 궁금하면 1:1 상담에서 자세히 봐요',
+    contact: {
+      yes: '이 연락이 어디까지 이어질지, 상대가 먼저 움직일 사람인지가 궁금하면 1:1 상담에서 짚어 봐요',
+      cond: '연락이 오려면 어떤 계기가 필요한지, 그 계기를 내가 만들 수 있는지가 궁금하면 1:1 상담에서 짚어 봐요',
+      no: '연락이 왜 끊겼는지, 내가 먼저 움직이면 달라질 여지가 있는지가 궁금하면 1:1 상담에서 짚어 봐요'
+    },
+    reunion: {
+      yes: '다시 만나면 예전 문제를 어디서부터 풀어야 할지, 그 시기가 언제인지가 궁금하면 1:1 상담에서 이어서 봐요',
+      cond: '상대가 움직이려면 무엇이 풀려야 할지, 그 조건이 채워지는 때가 언제인지가 궁금하면 1:1 상담에서 이어서 봐요',
+      no: '돌아오지 않는 진짜 이유와, 다시 만나도 예전 문제가 반복될지가 궁금하면 1:1 상담에서 이어서 봐요'
+    },
+    mind: {
+      yes: '그 마음이 호감인지 의무감인지, 언제 행동으로 드러나는지가 궁금하면 1:1 상담에서 자세히 봐요',
+      cond: '그 마음이 열리려면 뭐가 필요한지, 언제 행동으로 드러나는지가 궁금하면 1:1 상담에서 자세히 봐요',
+      no: '그 마음이 어디서 닫혔는지, 내가 바꿀 수 있는 게 있는지가 궁금하면 1:1 상담에서 자세히 봐요'
+    },
+    newlove: {
+      yes: '지금 스치는 사람이 오래 갈 사람인지, 새 인연의 문턱이 무엇인지가 궁금하면 1:1 상담에서 이어서 봐요',
+      cond: '새 인연이 닿으려면 뭐가 필요한지, 그 문턱이 열리는 때가 언제인지가 궁금하면 1:1 상담에서 이어서 봐요',
+      no: '새 인연이 왜 막혀 있는지, 문턱이 열리는 때가 언제인지가 궁금하면 1:1 상담에서 이어서 봐요'
+    },
+    couple: {
+      yes: '꼭 바꿔야 할 한 가지와 오래 이어 갈 방법이 궁금하면 1:1 상담에서 자세히 봐요',
+      cond: '걸린 문제가 실제로 풀리는지, 꼭 바꿔야 할 한 가지가 무엇인지가 궁금하면 1:1 상담에서 자세히 봐요',
+      no: '관계가 어디서부터 어긋났는지, 내가 정리해야 할 몫이 무엇인지가 궁금하면 1:1 상담에서 자세히 봐요'
+    },
+    money: {
+      yes: '돈이 언제 들어올지, 지금 새는 돈이 어디서 새는지가 궁금하면 1:1 상담에서 자세히 봐요',
+      cond: '막힌 돈이 풀릴 조건과 시기, 지금 새는 돈이 어디서 새는지가 궁금하면 1:1 상담에서 자세히 봐요',
+      no: '돈이 왜 막혔는지, 어디부터 정리하면 길이 트이는지가 궁금하면 1:1 상담에서 자세히 봐요'
+    },
+    work: {
+      yes: '그 자리를 잡을 조건과 시기, 버틸지 옮길지 가르는 기준이 궁금하면 1:1 상담에서 자세히 봐요',
+      cond: '그 자리가 풀릴 조건과 시기, 지금 갖춰야 할 게 뭔지가 궁금하면 1:1 상담에서 자세히 봐요',
+      no: '지금 자리를 버틸지 옮길지, 무엇부터 정리하면 길이 트이는지가 궁금하면 1:1 상담에서 자세히 봐요'
+    },
     year2027: '2027년 한 해에 무엇부터 손대야 할지, 어느 시기에 움직여야 할지가 궁금하면 1:1 상담에서 자세히 봐요',
     today: '이 기운이 언제까지 이어질지, 다음에 뭘 조심해야 할지가 궁금하면 1:1 상담에서 날짜와 순서까지 봐요',
     azirengi: '눈앞에 보인 것 중 무엇이 사실이고 무엇이 내 기대인지가 궁금하면 1:1 상담에서 같이 갈라 봐요'
   };
+  /* 결론 방향 — consultHook·consultLine이 같은 기준을 쓰도록 한 곳에서 정한다 */
+  function consultDir(){
+    var c = state.base && state.base[0];
+    if(!c || !c.verdict) return 'cond';
+    if(c.verdict === 'YES') return 'yes';
+    if(c.verdict === 'NO') return 'no';
+    return 'cond';
+  }
   function consultLine(){
     var c = state.base && state.base[0];
     if(c && c.num === 32 && c.name === '아지랑이') return CONSULT.azirengi;
@@ -2064,7 +2101,9 @@
     var k = state.subject;
     if(window.HWASEON && HWASEON.subjectKey) k = HWASEON.subjectKey(k);
     if(window.HWASEON && HWASEON.resolveSubject) k = HWASEON.resolveSubject(k, state.question || '');
-    return CONSULT[k] || CONSULT.contact;
+    var v = CONSULT[k] || CONSULT.contact;
+    if(typeof v === 'string') return v;
+    return v[consultDir()] || v.cond || v.yes || v.no;
   }
   /* 결론 유형별 CTA 훅 — 열린 판·조건부·막힌 판마다 다음 질문을 다르게 연다 */
   var HOOK = {

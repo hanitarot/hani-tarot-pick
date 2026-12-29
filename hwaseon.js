@@ -977,6 +977,20 @@
                hold: '오늘은 방향이 아직 안 정해진 날이에요 — 어떻게 움직이느냐에 따라 갈려요' }
   };
 
+  /* 1장 간단 리딩에서 판정 단답 줄(GUIDE)을 남겨야 하는 카드 — say 첫 절이 판정이 아니라 장면·이유로 시작하는 카드만 적는다.
+     여기 없는 카드는 say 첫 절이 이미 그 주제의 판정('연락은 막혀 있어요'·'재회는 …할 때만 이뤄져요' 등)을 말하므로,
+     앞의 판정 단답 불릿을 빼고 say가 결론부터 읽히게 둔다. (같은 결론이 두 줄로 겹치지 않게) */
+  var SAY_NOT_VERDICT = {
+    all:     [4, 5, 12, 14, 16, 19, 21, 26, 47],
+    contact: [4, 5, 12, 14, 16, 19, 42, 44, 45],
+    reunion: [32],
+    mind:    [2, 26, 32],
+    newlove: [2, 3, 4, 6, 7, 10, 12, 14, 16, 18, 19, 21, 26, 32, 42, 44, 45],
+    couple:  [7, 32],
+    money:   [1, 6, 7, 10, 14, 16, 19, 32, 44],
+    work:    [1, 6, 7, 10, 14, 16, 19, 32, 44]
+  };
+
   /* 솟대(25) 1장 전용 첫 줄 — 조건부·YES 우위 카드라 단정형 대신 조건을 붙여 말한다 */
   var SOL25_ONE = {
     all:     '큰 걸림돌이 없으면 열려요 — 내가 먼저 청할 때예요',
@@ -1214,7 +1228,7 @@
         var dirLine = (cards.length === 1 && c0.num === 25 && c0.verdict === '조건부' && fdir === 'yes' && !(ovT && ovT.lead))
           ? (SOL25_ONE[sKey] || SOL25_ONE.all) : dirHead;
         if (otherO) dirLine += (fdir === 'yes') ? ', 중간에 걸리는 게 하나 있어요' : ', 다만 한 군데는 트여 있어요';
-        var lines = [{ t: sKey === 'year2027' ? dirLine.replace(/,\s+/g, '\n') : dirLine }];
+        var lines = [];
         /* 5박자 리딩 — 판정(위) → 장면·심리(say) → 행동(조언) → 주의 → 궁금증 한 줄(하단)
            카드 상징 링크(c.link)는 주제와 무관한 문장이라 체험판 리딩 본문에는 싣지 않는다 */
         /* ② 그렇게 읽히는 이유 — 카드×주제의 직접 리딩 문장(1장) + 두 카드가 만드는 장면 한 문장(2장) */
@@ -1254,9 +1268,15 @@
           }
           }
         }
+        /* 1장 리딩에서는 카드 문장(why)의 첫 절이 이미 그 주제의 판정을 말한다 — 판정 단답 줄(GUIDE)을 앞에 또 두지 않는다.
+           (예: '재회가 돼요' 다음에 '재회가 크게 열려요…'가 또 나와 같은 결론이 두 줄로 겹치던 자리)
+           say 첫 절이 장면·이유로 시작하는 카드(SAY_NOT_VERDICT)만 판정 줄을 남긴다. */
+        var keepVerdictLine = !(cards.length === 1 && sKey !== 'year2027' && sKey !== 'today' && !otherO &&
+          !(ovT && (ovT.dir || ovT.lead)) && (SAY_NOT_VERDICT[sKey] || []).indexOf(c0.num) < 0 && why);
+        if (keepVerdictLine) lines.push({ t: sKey === 'year2027' ? dirLine.replace(/,\s+/g, '\n') : dirLine });
         /* 첫 줄(GUIDE)과 본문 첫머리가 같은 판정이면 본문에서 되풀이하지 않는다 */
-        if (why && dirHead && why.indexOf(dirHead + ', ') === 0) why = why.slice(dirHead.length + 2);
-        else if (why && why.indexOf(', ') > 0) {
+        if (keepVerdictLine && why && dirHead && why.indexOf(dirHead + ', ') === 0) why = why.slice(dirHead.length + 2);
+        else if (keepVerdictLine && why && why.indexOf(', ') > 0) {
           var wHead = why.split(', ')[0];
           if (/^(연락은|연락이|재회는|상대 마음은|속마음은|새 연애는|연애는|관계는|돈은|직장 일은|일은)/.test(wHead) &&
               /(와요|오지 않아요|안 와요|돼요|안 돼요|있어요|움직이지 않아요|시작돼요|시작되지 않아요|이어져요|이어지지 않아요|들어와요|들어오지 않아요|풀려요|풀리지 않아요|열려요|열리지 않아요|조건부예요|닫혀 있어요|따뜻해요|여유가 있어요)$/.test(wHead)) {
