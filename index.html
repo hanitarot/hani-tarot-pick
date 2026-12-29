@@ -76,12 +76,14 @@
   .field > label{display:block;font-size:11.5px;font-weight:500;letter-spacing:.09em;color:var(--ivory-faint);margin-bottom:8px}
   .field > label span{color:rgba(233,226,211,.25)}
   input[type=text],textarea{
-    width:100%;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;
+    width:100%;background:rgba(255,255,255,.07);border:1px solid rgba(233,226,211,.3);border-radius:12px;
     color:var(--ivory);font-family:var(--sans);font-size:16px;padding:13px 14px;outline:none;transition:border-color .2s;
   }
   textarea{resize:none;line-height:1.6}
-  input[type=text]:focus,textarea:focus{border-color:rgba(233,226,211,.42)}
-  input::placeholder,textarea::placeholder{color:rgba(233,226,211,.24)}
+  input[type=text]:focus,textarea:focus{border-color:rgba(233,226,211,.6)}
+  input::placeholder,textarea::placeholder{color:rgba(233,226,211,.6);opacity:1}
+  .q-guide{margin:8px 2px 0;font-size:11.5px;line-height:1.62;letter-spacing:.005em;color:rgba(233,226,211,.58);word-break:keep-all}
+  .deck-note{margin:8px 2px 0;font-size:11px;line-height:1.55;letter-spacing:.015em;color:rgba(233,226,211,.52);word-break:keep-all}
 
   .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
   .chips.deck{grid-template-columns:repeat(2,1fr)}
@@ -400,6 +402,7 @@
     <div class="field" id="f-q">
       <label>질문 <span>· 선택</span></label>
       <textarea id="in-q" rows="2" placeholder="지금 마음에 있는 질문 (없으면 비워두세요)" maxlength="200"></textarea>
+      <p class="q-guide" id="q-guide">1장 체험판은 '연락 올까? / 오늘 조심할 점 / 지금 상대 마음 한 줄' 같은 짧은 질문에 맞아요, 이유·시기·복합 상황은 3장+ 또는 1:1 상담에서 자세히 봐요</p>
     </div>
     <div class="field" id="f-deck">
       <label id="deck-label">덱</label>
@@ -407,6 +410,7 @@
         <button class="chip on" data-deck="hwaseon"><b>화선 오라클</b><span id="deck-hwaseon-sub">수묵 50장 · 1장 해석</span></button>
         <button class="chip" data-deck="tarot"><b>타로</b><span>시그니처 78장</span></button>
       </div>
+      <p class="deck-note" id="deck-note">화선: 직답·분위기 한 줄 / 타로: 흐름과 심리</p>
     </div>
     <div class="field" id="f-subject" hidden>
       <label>질문 주제</label>
@@ -549,7 +553,7 @@
 <script src="vendor/mqtt.min.js"></script>
 <script src="transport.js?v=20261218n"></script>
 <script src="visitlog.js?v=20261222d"></script>
-<script src="hwaseon.js?v=20261227i"></script>
+<script src="hwaseon.js?v=20261229a"></script>
 <script>
 (function(){
   "use strict";
@@ -917,7 +921,7 @@
       .catch(function(){ DECK_CARDS[key] = []; });
   }
 
-  Promise.all([ loadDeck('tarot', 'cards.json?v=20261224a'), loadDeck('hwaseon', 'hwaseon.json?v=20261227i') ]).then(function(){
+  Promise.all([ loadDeck('tarot', 'cards.json?v=20261224a'), loadDeck('hwaseon', 'hwaseon.json?v=20261229a') ]).then(function(){
     if(!DECK_CARDS.tarot.length && !TODAY_MODE) toast('카드 데이터를 불러오지 못했어요');
     /* 오늘의 운세 전용 — 첫 화면부터 바로 화선 오라클 1장 뽑기(질문·덱·주제 없이) */
     if(TODAY_MODE){

@@ -733,6 +733,7 @@
     '.hw-sec.big li{font-size:12.6px;line-height:1.82;color:rgba(233,226,211,.8);margin:0 0 7px;padding-left:10px}',
     '.hw-sec.big li::before{top:.78em}',
     '.hw-sec.big li b{color:#efe8d8}',
+    '.hw-consult-note{margin:2px 0 10px;padding-top:10px;border-top:1px solid rgba(233,226,211,.1);font-size:11px;line-height:1.65;color:rgba(233,226,211,.55);letter-spacing:.005em;word-break:keep-all}',
     '.hw-cards{margin-top:14px;border-top:1px solid rgba(233,226,211,.12);padding-top:12px}',
     '.hw-cards-sum{cursor:pointer;font-size:11px;letter-spacing:.06em;color:rgba(233,226,211,.55);list-style:none;padding:2px 0}',
     '.hw-cards-sum::-webkit-details-marker{display:none}',
@@ -1314,7 +1315,8 @@
           if (ct && cauList.indexOf(ct) < 0) cauList.push(ct);
         });
         if (!cauList.length && !noV && c0.verdict === 'NO' && c0.grade === '치명타') cauList.push('치명타·단절 카드 — 일반 장애와 등급이 다르게 읽어요');
-        if (cauList.length) section(box, '주의', cauList);
+        if (cauList.length) section(box, '같이 볼 포인트', cauList);
+        if (noV) box.appendChild(el('p', 'hw-consult-note', '내 상황에서 왜 그런지·앞으로 어떻게 달라질지는 1:1 상담에서 3장+로 자세히 봐요'));
         return a;
       }
       var compact = a.cards.map(function (o) {
