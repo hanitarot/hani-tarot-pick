@@ -1310,12 +1310,12 @@
   /* 카운터: countapi.mileshilliard.com (무료·무인증·CORS). 키 하나가 카운터 하나다. */
   var API = 'https://countapi.mileshilliard.com/api/v1/get/';
   var PREFIX = 'hanitarot-pick-';        /* 체험판(화선 1장) — hani-tarot-pick index.html 집계 */
-  var PREFIX_AI = 'hanitarot-ai-';       /* AI 타로 — hanitarot-ai ailog.js 집계(검수 모드 제외) */
+  var PREFIX_AI = 'ai_tarot_real_';     /* AI 타로 실방문자 전용 키 — hanitarot-ai ailog.js 집계(검수·자동화·당일 중복 제외). 2026-12-31 이전 오염 키(hanitarot-ai-*)는 읽지 않는다 */
   /* 2026-12-18 교체 전 기존 카운터(abacus)의 마지막 값. 새 카운터가 0부터 시작하므로 이어서 표시한다.
      누적은 항상 더하고, 오늘(투데이)은 교체한 날 하루만 더한다. (체험판 카운터에만 적용 — AI 타로는 0부터) */
   var BASE_TOTAL = 248;
   var BASE_DAY = { '2026-12-18': 233 };
-  var CACHE_KEY = 'hv_admin_visits_v1';
+  var CACHE_KEY = 'hv_admin_visits_v2';   /* v2: AI 타로 키 교체(ai_tarot_real_*) 전 캐시(오염 숫자)를 버리기 위해 올림 */
   var box = document.getElementById('visits');
   var eToday = document.getElementById('vToday');
   var eTotal = document.getElementById('vTotal');
