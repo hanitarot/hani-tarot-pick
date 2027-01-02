@@ -921,7 +921,7 @@
       .catch(function(){ DECK_CARDS[key] = []; });
   }
 
-  Promise.all([ loadDeck('tarot', 'cards.json?v=20261224a'), loadDeck('hwaseon', 'hwaseon.json?v=20270101c') ]).then(function(){
+  Promise.all([ loadDeck('tarot', 'cards.json?v=20261224a'), loadDeck('hwaseon', 'hwaseon.json?v=20270102a') ]).then(function(){
     if(!DECK_CARDS.tarot.length && !TODAY_MODE) toast('카드 데이터를 불러오지 못했어');
     /* 오늘의 운세 전용 — 첫 화면부터 바로 화선 오라클 1장 뽑기(질문·덱·주제 없이) */
     if(TODAY_MODE){
@@ -2083,7 +2083,7 @@
       no: '지금 자리를 버틸지 옮길지, 무엇부터 정리하면 길이 트이는지가 궁금하면 1:1 상담에서 자세히 봐'
     },
     year2027: '2027년 한 해에 무엇부터 손대야 할지, 어느 시기에 움직여야 할지가 궁금하면 1:1 상담에서 자세히 봐',
-    today: '이 기운이 언제까지 이어질지, 다음에 뭘 조심해야 할지가 궁금하면 1:1 상담에서 날짜와 순서까지 봐',
+    today: '상황별 구체 흐름은 1:1 상담에서 같이 짚어봐',
     azirengi: '눈앞에 보인 것 중 무엇이 사실이고 무엇이 내 기대인지가 궁금하면 1:1 상담에서 같이 갈라 봐'
   };
   /* 결론 방향 — consultHook·consultLine이 같은 기준을 쓰도록 한 곳에서 정한다 */
