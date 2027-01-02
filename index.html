@@ -166,7 +166,7 @@
   /* 뽑기 화면 */
   .draw-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:6px}
   .greet{font-family:var(--serif);font-size:15px;font-weight:500;line-height:1.6;color:var(--ivory-dim)}
-  .counter{font-family:var(--serif);font-size:15px;color:var(--ivory-faint);letter-spacing:.05em;white-space:nowrap}
+  .counter{font-family:var(--serif);font-size:15px;color:var(--ivory-faint);letter-spacing:0;white-space:nowrap}
   .counter b{color:var(--ivory);font-weight:600;font-size:19px}
   .question{
     font-family:var(--serif);font-size:13px;line-height:1.7;color:rgba(233,226,211,.55);
@@ -489,10 +489,10 @@
     <!-- 체험판 → 1:1 상담 유도 -->
     <div id="consult-box" hidden>
       <p class="consult-hook" id="consult-hook">2027년은 한 해의 결을 미리 보고 순서를 잡는 때야</p>
-      <p class="consult-note" id="consult-note">이 연락이 어디까지 이어질지, 상대가 먼저 움직일 사람인지가 궁금하면 1:1 상담에서 짚어 봐</p>
+      <p class="consult-note" id="consult-note">이 카드가 네 상황에서 어떤 뜻인지 궁금하면 1:1 상담에서 직접 짚어 봐</p>
       <a class="btn accent consult-btn" id="btn-consult" href="https://pf.kakao.com/_HuttG" target="_blank" rel="noopener noreferrer">카카오톡 채널로 이어서 묻기</a>
       <button class="btn ghost consult-copy" id="btn-copy" type="button">상담용 요약 복사해서 채널에 붙여넣기</button>
-      <a class="btn ghost consult-sub" href="https://hanitarot.github.io/hanitarot/uni3/">조금 더 자세한 타로 3장+화선 1장 · 무료 3회</a>
+      <a class="btn ghost consult-sub" href="https://hanitarot.github.io/hanitarot/uni3/">조금 더 자세한 타로 3장+화선 1장 · 무료 1회</a>
       <button class="btn ghost price-btn" id="btn-price" type="button">상담 가격표 보기</button>
       <div class="sns-links">
         <a href="https://www.instagram.com/lhan21_h/" target="_blank" rel="noopener noreferrer">인스타 · 개인</a><span class="dot" aria-hidden="true">·</span>
@@ -2047,6 +2047,7 @@
   /* 하단 궁금증 한 줄 — 지금 주제와 결론 방향(YES·조건부·NO)에 맞춘 실제 궁금증 하나만 남긴다
      (열린 판에 '돌아오지 않는 이유'처럼 반대 결론을 전제하는 문구가 붙지 않게 방향별로 나눈다) */
   var CONSULT = {
+    default: '이 카드가 네 상황에서 어떤 뜻인지 궁금하면 1:1 상담에서 직접 짚어 봐',
     contact: {
       yes: '이 연락이 어디까지 이어질지, 상대가 먼저 움직일 사람인지가 궁금하면 1:1 상담에서 짚어 봐',
       cond: '연락이 오려면 어떤 계기가 필요한지, 그 계기를 내가 만들 수 있는지가 궁금하면 1:1 상담에서 짚어 봐',
@@ -2101,7 +2102,7 @@
     var k = state.subject;
     if(window.HWASEON && HWASEON.subjectKey) k = HWASEON.subjectKey(k);
     if(window.HWASEON && HWASEON.resolveSubject) k = HWASEON.resolveSubject(k, state.question || '');
-    var v = CONSULT[k] || CONSULT.contact;
+    var v = CONSULT[k] || CONSULT.default;
     if(typeof v === 'string') return v;
     return v[consultDir()] || v.cond || v.yes || v.no;
   }
